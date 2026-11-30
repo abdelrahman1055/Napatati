@@ -1,0 +1,6 @@
+{
+  "name": "نباتاتي",
+  "description": "تطبيق بسيط بالعربي لمتابعة مواعيد سقي وتسميد نباتاتك المنزلية مع تذكير يومي الساعة 8 صباحاً.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
