@@ -258,6 +258,9 @@ fun HomeScreen(
                             onFertilizeClick = { onFertilizeClick(plant) }
                         )
                     }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        AuthorCredit()
+                    }
                 }
             } else {
                 LazyColumn(
@@ -295,6 +298,9 @@ fun HomeScreen(
                             onWateredClick = { onWateredClick(plant) },
                             onFertilizeClick = { onFertilizeClick(plant) }
                         )
+                    }
+                    item(key = "author_credit") {
+                        AuthorCredit()
                     }
                 }
             }
@@ -704,5 +710,30 @@ private fun EmptyPlantsState(
                 style = MaterialTheme.typography.labelLarge
             )
         }
+    }
+}
+
+
+@Composable
+private fun AuthorCredit() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.author_credit_name),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = stringResource(R.string.author_credit_email),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }
