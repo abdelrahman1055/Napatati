@@ -6,7 +6,6 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
 import android.util.Log
-import com.example.BuildConfig
 import com.example.i18n.AppStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +29,7 @@ import kotlin.math.roundToInt
 
 const val PRIMARY_GEMINI_MODEL = "gemini-3.8-flash"
 const val FALLBACK_GEMINI_MODEL = "gemini-3.5-flash-lite"
+const val PROXY_BASE_URL = "https://napatati-proxy.abdelrahman1055.workers.dev"
 const val PER_ATTEMPT_TIMEOUT_MS = 45_000L
 const val MAX_AI_IMAGE_DIMENSION_PX = 1024
 val HIGH_DEMAND_RETRY_DELAYS_MS: List<Long> = listOf(2_000L, 4_000L, 8_000L)
@@ -48,6 +48,9 @@ class GeminiHttpException(val statusCode: Int, message: String) : IOException(me
 object GeminiRetryHelper {
 
     private const val TAG = "GeminiDirectClient"
+
+    // Random id per app process, used by the proxy for per-device rate limiting. Not a secret.
+    private val deviceId: String = java.util.UUID.randomUUID().toString()
 
     private val highDemandKeywords = listOf(
         "503",
@@ -234,14 +237,8 @@ object GeminiRetryHelper {
         imageBase64Jpeg: String,
         responseSchema: JSONObject
     ): String = withContext(Dispatchers.IO) {
-        val apiKey = BuildConfig.GEMINI_API_KEY.trim()
-        if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
-            throw MissingApiKeyException()
-        }
-
-        val endpoint = URL(
-            "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
-        )
+        // The Gemini key is NOT in the app. Requests go to a Cloudflare Worker proxy that holds it.
+        val endpoint = URL("$PROXY_BASE_URL/v1beta/models/$modelName:generateContent")
 
         val requestPayload = JSONObject().apply {
             put(
@@ -283,6 +280,7 @@ object GeminiRetryHelper {
             readTimeout = 45_000
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+            setRequestProperty("X-Device-Id", deviceId)
         }
 
         try {
@@ -380,3 +378,4 @@ object GeminiRetryHelper {
         return false
     }
 }
+
