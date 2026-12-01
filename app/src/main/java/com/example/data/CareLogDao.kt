@@ -12,4 +12,7 @@ interface CareLogDao {
 
     @Insert
     suspend fun insertLog(log: CareLogEntity)
+
+    @Query("DELETE FROM care_logs")
+    suspend fun deleteAllLogs()
 }

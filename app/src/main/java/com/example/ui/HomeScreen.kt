@@ -5,10 +5,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -49,6 +46,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,6 +54,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,15 +68,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.PlantItem
+import com.example.data.PlantTipsCatalog
+import com.example.i18n.AppStrings
+import com.example.i18n.LocalAppStrings
 import com.example.ui.components.ClimateSettingsBar
-import com.example.ui.components.FertilizingStatusText
+import com.example.ui.components.OptionalFertilizingTipDialog
 import com.example.ui.components.PlantPhotoThumbnail
 import com.example.ui.components.WateringStatusBadge
 
@@ -93,8 +97,10 @@ fun HomeScreen(
     onFertilizeClick: (PlantItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
     val topGlowColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
     val baseBackground = MaterialTheme.colorScheme.background
+    var fertilizingTipPlant by remember { mutableStateOf<PlantItem?>(null) }
 
     Scaffold(
         modifier = modifier
@@ -137,12 +143,12 @@ fun HomeScreen(
                         }
                         Column {
                             Text(
-                                text = stringResource(R.string.app_name),
+                                text = strings.appName,
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = stringResource(R.string.home_subtitle),
+                                text = strings.homeSubtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -156,7 +162,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.PhotoCamera,
-                            contentDescription = stringResource(R.string.identify_plant_title),
+                            contentDescription = strings.identifyPlantTitle,
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -170,7 +176,7 @@ fun HomeScreen(
                             } else {
                                 Icons.Rounded.NotificationsOff
                             },
-                            contentDescription = stringResource(R.string.cd_reminder_settings),
+                            contentDescription = strings.cdReminderSettings,
                             tint = if (uiState.reminderEnabled) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -196,7 +202,7 @@ fun HomeScreen(
                 },
                 text = {
                     Text(
-                        text = stringResource(R.string.add_plant),
+                        text = strings.addPlant,
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -213,6 +219,7 @@ fun HomeScreen(
 
             if (!uiState.isLoading && uiState.plants.isEmpty()) {
                 EmptyPlantsState(
+                    strings = strings,
                     hasNotificationPermission = hasNotificationPermission,
                     onRequestNotificationPermission = onRequestNotificationPermission,
                     onIdentifyPlantClick = onIdentifyPlantClick,
@@ -231,11 +238,15 @@ fun HomeScreen(
                 ) {
                     if (!hasNotificationPermission) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            NotificationPermissionBanner(onEnableClick = onRequestNotificationPermission)
+                            NotificationPermissionBanner(
+                                strings = strings,
+                                onEnableClick = onRequestNotificationPermission
+                            )
                         }
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         SummaryStatsRow(
+                            strings = strings,
                             totalCount = uiState.totalCount,
                             needWaterCount = uiState.needWaterTodayCount,
                             healthyCount = uiState.healthyCount
@@ -248,15 +259,19 @@ fun HomeScreen(
                         )
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        IdentifyPlantBanner(onClick = onIdentifyPlantClick)
+                        IdentifyPlantBanner(strings = strings, onClick = onIdentifyPlantClick)
                     }
                     items(uiState.plants, key = { it.entity.id }) { plant ->
                         PlantCard(
+                            strings = strings,
                             plant = plant,
                             onCardClick = { onPlantClick(plant.entity.id) },
                             onWateredClick = { onWateredClick(plant) },
-                            onFertilizeClick = { onFertilizeClick(plant) }
+                            onFertilizingTipClick = { fertilizingTipPlant = plant }
                         )
+                    }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        DeveloperFooterText(strings.developedByFooter)
                     }
                 }
             } else {
@@ -269,11 +284,15 @@ fun HomeScreen(
                 ) {
                     if (!hasNotificationPermission) {
                         item(key = "perm_banner") {
-                            NotificationPermissionBanner(onEnableClick = onRequestNotificationPermission)
+                            NotificationPermissionBanner(
+                                strings = strings,
+                                onEnableClick = onRequestNotificationPermission
+                            )
                         }
                     }
                     item(key = "summary_row") {
                         SummaryStatsRow(
+                            strings = strings,
                             totalCount = uiState.totalCount,
                             needWaterCount = uiState.needWaterTodayCount,
                             healthyCount = uiState.healthyCount
@@ -286,24 +305,55 @@ fun HomeScreen(
                         )
                     }
                     item(key = "identify_banner") {
-                        IdentifyPlantBanner(onClick = onIdentifyPlantClick)
+                        IdentifyPlantBanner(strings = strings, onClick = onIdentifyPlantClick)
                     }
                     items(uiState.plants, key = { it.entity.id }) { plant ->
                         PlantCard(
+                            strings = strings,
                             plant = plant,
                             onCardClick = { onPlantClick(plant.entity.id) },
                             onWateredClick = { onWateredClick(plant) },
-                            onFertilizeClick = { onFertilizeClick(plant) }
+                            onFertilizingTipClick = { fertilizingTipPlant = plant }
                         )
+                    }
+                    item(key = "developer_footer") {
+                        DeveloperFooterText(strings.developedByFooter)
                     }
                 }
             }
         }
     }
+
+    fertilizingTipPlant?.let { plant ->
+        val matchedTip = remember(plant.entity.name, uiState.tips) {
+            PlantTipsCatalog.findBestMatch(plant.entity.name, uiState.tips)
+        }
+        OptionalFertilizingTipDialog(
+            plantName = plant.entity.name,
+            matchedTip = matchedTip,
+            onLogFertilized = { onFertilizeClick(plant) },
+            onDismiss = { fertilizingTipPlant = null }
+        )
+    }
+}
+
+@Composable
+private fun DeveloperFooterText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 8.dp)
+            .testTag("home_developer_footer")
+    )
 }
 
 @Composable
 private fun NotificationPermissionBanner(
+    strings: AppStrings,
     onEnableClick: () -> Unit
 ) {
     Surface(
@@ -325,7 +375,7 @@ private fun NotificationPermissionBanner(
                 modifier = Modifier.size(22.dp)
             )
             Text(
-                text = stringResource(R.string.notification_permission_banner),
+                text = strings.notificationPermissionBanner,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.weight(1f)
@@ -335,7 +385,7 @@ private fun NotificationPermissionBanner(
                 modifier = Modifier.testTag("enable_notifications_button")
             ) {
                 Text(
-                    text = stringResource(R.string.enable_notifications),
+                    text = strings.enableNotifications,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -345,6 +395,7 @@ private fun NotificationPermissionBanner(
 
 @Composable
 private fun SummaryStatsRow(
+    strings: AppStrings,
     totalCount: Int,
     needWaterCount: Int,
     healthyCount: Int
@@ -354,14 +405,14 @@ private fun SummaryStatsRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         StatPill(
-            label = stringResource(R.string.stat_total_plants),
+            label = strings.statTotalPlants,
             count = totalCount,
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
         )
         StatPill(
-            label = stringResource(R.string.stat_need_water_today),
+            label = strings.statNeedWaterToday,
             count = needWaterCount,
             containerColor = if (needWaterCount > 0) {
                 MaterialTheme.colorScheme.errorContainer
@@ -376,7 +427,7 @@ private fun SummaryStatsRow(
             modifier = Modifier.weight(1f)
         )
         StatPill(
-            label = stringResource(R.string.stat_healthy_plants),
+            label = strings.statHealthyPlants,
             count = healthyCount,
             containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -423,10 +474,11 @@ private fun StatPill(
 
 @Composable
 private fun PlantCard(
+    strings: AppStrings,
     plant: PlantItem,
     onCardClick: () -> Unit,
     onWateredClick: () -> Unit,
-    onFertilizeClick: () -> Unit
+    onFertilizingTipClick: () -> Unit
 ) {
     val isOverdue = plant.isWaterOverdue
     val cardContainer = if (isOverdue) {
@@ -461,7 +513,7 @@ private fun PlantCard(
             ) {
                 PlantPhotoThumbnail(
                     photoPath = plant.entity.photoPath,
-                    contentDescription = stringResource(R.string.cd_plant_photo, plant.entity.name),
+                    contentDescription = plant.entity.name,
                     size = 76.dp,
                     cornerRadius = 18.dp
                 )
@@ -480,18 +532,12 @@ private fun PlantCard(
 
                     WateringStatusBadge(daysUntilWatering = plant.daysUntilWatering)
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FertilizingStatusText(daysUntilFertilizing = plant.daysUntilFertilizing)
-                        if (plant.isClimateAdjusted) {
-                            Text(
-                                text = "• ${stringResource(R.string.climate_adjusted_badge)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                    if (plant.isClimateAdjusted) {
+                        Text(
+                            text = "• ${strings.climateAdjustedBadge}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
             }
@@ -524,22 +570,18 @@ private fun PlantCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = stringResource(R.string.watered_button),
+                        text = strings.wateredButton,
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
 
-                FilledTonalButton(
-                    onClick = onFertilizeClick,
+                OutlinedButton(
+                    onClick = onFertilizingTipClick,
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier
                         .height(48.dp)
-                        .testTag("fertilize_button_${plant.entity.id}")
+                        .testTag("fertilize_tip_button_${plant.entity.id}")
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Spa,
@@ -548,7 +590,7 @@ private fun PlantCard(
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
-                        text = stringResource(R.string.fertilized_button),
+                        text = strings.fertilizingTipButton,
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -559,6 +601,7 @@ private fun PlantCard(
 
 @Composable
 private fun IdentifyPlantBanner(
+    strings: AppStrings,
     onClick: () -> Unit
 ) {
     Surface(
@@ -590,12 +633,12 @@ private fun IdentifyPlantBanner(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.identify_plant_title),
+                    text = strings.identifyPlantTitle,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = stringResource(R.string.take_photo_camera),
+                    text = strings.takePhotoCamera,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -611,6 +654,7 @@ private fun IdentifyPlantBanner(
 
 @Composable
 private fun EmptyPlantsState(
+    strings: AppStrings,
     hasNotificationPermission: Boolean,
     onRequestNotificationPermission: () -> Unit,
     onIdentifyPlantClick: () -> Unit,
@@ -628,25 +672,28 @@ private fun EmptyPlantsState(
             exit = fadeOut()
         ) {
             Column {
-                NotificationPermissionBanner(onEnableClick = onRequestNotificationPermission)
-                Spacer(modifier = Modifier.height(20.dp))
+                NotificationPermissionBanner(
+                    strings = strings,
+                    onEnableClick = onRequestNotificationPermission
+                )
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
 
         Image(
             painter = painterResource(id = R.drawable.img_empty_plants),
-            contentDescription = stringResource(R.string.empty_title),
+            contentDescription = strings.emptyTitle,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth(0.85f)
-                .height(210.dp)
+                .height(200.dp)
                 .clip(RoundedCornerShape(26.dp))
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = stringResource(R.string.empty_title),
+            text = strings.emptyTitle,
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
@@ -655,13 +702,13 @@ private fun EmptyPlantsState(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = stringResource(R.string.empty_subtitle),
+            text = strings.emptySubtitle,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         Button(
             onClick = onAddPlantClick,
@@ -678,7 +725,7 @@ private fun EmptyPlantsState(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.add_plant),
+                text = strings.addPlant,
                 style = MaterialTheme.typography.labelLarge
             )
         }
@@ -700,9 +747,12 @@ private fun EmptyPlantsState(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.identify_plant_title),
+                text = strings.identifyPlantTitle,
                 style = MaterialTheme.typography.labelLarge
             )
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        DeveloperFooterText(strings.developedByFooter)
     }
 }

@@ -44,6 +44,8 @@
     <string name="enable_notifications">تفعيل</string>
     <string name="notification_channel_name">تذكير السقي اليومي</string>
     <string name="notification_channel_desc">إشعار يومي الساعة 8 صباحاً بالنباتات التي تحتاج إلى سقي</string>
+    <string name="notification_calendar_channel_name">تقويم الزراعة الأسبوعي</string>
+    <string name="notification_calendar_channel_desc">إشعار أسبوعي بالنباتات المناسبة للزراعة في مصر هذا الشهر</string>
     <string name="notification_title">وقت سقي نباتاتك</string>
     <string name="notification_body_single">نبتة %1$s تحتاج للسقي اليوم</string>
     <string name="notification_body_multiple">تحتاج للسقي اليوم: %1$s</string>
@@ -80,8 +82,15 @@
     <string name="analyze_another_photo">تحليل صورة أخرى</string>
     <string name="camera_permission_denied">يرجى السماح بصلاحية الكاميرا لتصوير النبتة، أو يمكنك اختيار صورة من المعرض.</string>
     <string name="identify_not_a_plant">لم نتمكن من رؤية نبتة واضحة في هذه الصورة. جرّب تصوير النبتة عن قرب في إضاءة واضحة.</string>
-    <string name="identify_error_timeout">استغرق التحليل وقتاً أطول من المعتاد. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.</string>
-    <string name="identify_error_generic">تعذر تحليل الصورة حالياً. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.</string>
+    <string name="identify_error_timeout">استغرق التحليل وقتاً أطول من المعتاد. تأكد من الاتصال بالإنترنت ثم اضغط على «إعادة المحاولة».</string>
+    <string name="identify_error_generic">تعذر تحليل الصورة حالياً. تأكد من الاتصال بالإنترنت ثم اضغط على «إعادة المحاولة».</string>
+    <string name="ai_error_high_demand">الخدمة تشهد ضغطاً كبيراً حالياً حتى بعد إعادة المحاولة. يرجى الانتظار لحظات ثم الضغط على «إعادة المحاولة».</string>
+    <string name="ai_error_network">تعذر الاتصال بالإنترنت. يرجى التحقق من الشبكة ثم الضغط على «إعادة المحاولة».</string>
+    <string name="ai_error_unreadable_image">تعذر قراءة الصورة المختارة. جرّب اختيار صورة أخرى أو التقاط صورة جديدة.</string>
+    <string name="ai_error_bad_response">تعذر قراءة نتيجة التحليل هذه المرة. يرجى الضغط على «إعادة المحاولة» أو تجربة صورة أوضح.</string>
+    <string name="ai_error_verification">تعذر إتمام التحقق من الخدمة حالياً. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.</string>
+    <string name="ai_retrying_high_demand">الخادم مزدحم حالياً، جاري إعادة المحاولة تلقائياً (%1$d من 3)…</string>
+    <string name="ai_fallback_lighter_model">جاري المحاولة بنموذج بديل أخف وأسرع…</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="label_watering_method">طريقة وموعد السقي</string>
     <string name="label_sun_exposure">التعرض للشمس</string>
@@ -102,7 +111,7 @@
     <string name="nav_diagnose">تشخيص</string>
     <string name="nav_egypt_calendar">تقويم مصر</string>
     <string name="diagnose_disease_title">تشخيص المرض</string>
-    <string name="diagnose_disease_subtitle">صوّر ورقة أو جزءاً متضرراً من النبتة (اصفرار، بقع، ذبول) وسيقوم Gemini بتحليل السبب وطريقة العلاج</string>
+    <string name="diagnose_disease_subtitle">صوّر ورقة أو جزءاً متضرراً من النبتة (اصفرار، بقع، ذبول) وسيقوم التطبيق بتحليل السبب وطريقة العلاج</string>
     <string name="diagnose_disclaimer">تنبيه: هذا التشخيص تقريبي ومبدئي بالذكاء الاصطناعي ولا يغني عن استشارة مهندس زراعي مختص في الحالات الشديدة.</string>
     <string name="analyzing_disease">جاري فحص النبتة وتشخيص المشكلة…</string>
     <string name="analyzing_disease_hint">يتم تحليل الأعراض وتحديد السبب المحتمل وخطة العلاج</string>

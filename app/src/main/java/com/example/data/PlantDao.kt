@@ -26,6 +26,9 @@ interface PlantDao {
     @Query("UPDATE plants SET lastFertilizedEpochDay = :epochDay WHERE id = :id")
     suspend fun markFertilized(id: Long, epochDay: Long)
 
+    @Query("UPDATE plants SET lastPrunedEpochDay = :epochDay WHERE id = :id")
+    suspend fun markPruned(id: Long, epochDay: Long)
+
     @Query("DELETE FROM plants WHERE id = :id")
     suspend fun deletePlantById(id: Long)
 }

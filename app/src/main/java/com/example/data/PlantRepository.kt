@@ -1,6 +1,8 @@
 package com.example.data
 
 import android.net.Uri
+import com.example.ai.PlantDiagnosisResult
+import com.example.ai.PlantIdentificationResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -8,6 +10,7 @@ data class PlantItem(
     val entity: PlantEntity,
     val daysUntilWatering: Int,
     val daysUntilFertilizing: Int,
+    val daysUntilPruning: Int = 30,
     val effectiveWateringIntervalDays: Int = entity.wateringIntervalDays,
     val effectiveFertilizingIntervalDays: Int = entity.fertilizingIntervalDays,
     val isClimateAdjusted: Boolean = false
@@ -17,12 +20,15 @@ data class PlantItem(
     val needsWaterTodayOrOverdue: Boolean get() = daysUntilWatering <= 0
     val isFertilizeOverdue: Boolean get() = daysUntilFertilizing < 0
     val isFertilizeDueToday: Boolean get() = daysUntilFertilizing == 0
+    val needsPruneTodayOrOverdue: Boolean get() = daysUntilPruning <= 0
 }
 
 class PlantRepository(
     private val plantDao: PlantDao,
     private val careLogDao: CareLogDao,
     private val plantTipDao: PlantTipDao,
+    private val diagnosisHistoryDao: DiagnosisHistoryDao,
+    private val identificationHistoryDao: IdentificationHistoryDao,
     private val photoStorage: PlantPhotoStorage
 ) {
 
@@ -32,9 +38,7 @@ class PlantRepository(
         }
     }
 
-    fun observeAllTips(): Flow<List<PlantTipEntity>> {
-        return plantTipDao.observeAllTips()
-    }
+    fun observeAllTips(): Flow<List<PlantTipEntity>> = plantTipDao.observeAllTips()
 
     fun observePlants(climateFlow: Flow<ClimateSettings>): Flow<List<PlantItem>> {
         return combine(plantDao.observeAllPlants(), climateFlow) { entities, climate ->
@@ -48,9 +52,12 @@ class PlantRepository(
         }
     }
 
-    fun observeCareLogs(plantId: Long): Flow<List<CareLogEntity>> {
-        return careLogDao.observeLogsForPlant(plantId)
-    }
+    suspend fun getAllPlantsOnce(): List<PlantEntity> = plantDao.getAllPlantsOnce()
+
+    suspend fun getPlantById(id: Long): PlantEntity? = plantDao.getPlantById(id)
+
+    fun observeCareLogs(plantId: Long): Flow<List<CareLogEntity>> =
+        careLogDao.observeLogsForPlant(plantId)
 
     suspend fun getPlantsNeedingWaterToday(climate: ClimateSettings = ClimateSettings()): List<PlantItem> {
         val today = DateUtils.todayEpochDay()
@@ -65,10 +72,16 @@ class PlantRepository(
         name: String,
         wateringIntervalDays: Int,
         fertilizingIntervalDays: Int,
+        pruningIntervalDays: Int = 30,
+        waterReminderEnabled: Boolean = true,
+        fertilizeReminderEnabled: Boolean = false,
+        pruneReminderEnabled: Boolean = false,
+        reminderHour: Int = 8,
+        reminderMinute: Int = 0,
         selectedPhotoUri: Uri?,
         existingPhotoPath: String?,
         removePhoto: Boolean
-    ) {
+    ): PlantEntity {
         val today = DateUtils.todayEpochDay()
         val existing = if (editingId != null) plantDao.getPlantById(editingId) else null
 
@@ -92,7 +105,13 @@ class PlantRepository(
                 name = name.trim(),
                 photoPath = finalPhotoPath,
                 wateringIntervalDays = wateringIntervalDays.coerceAtLeast(1),
-                fertilizingIntervalDays = fertilizingIntervalDays.coerceAtLeast(1)
+                fertilizingIntervalDays = fertilizingIntervalDays.coerceAtLeast(1),
+                pruningIntervalDays = pruningIntervalDays.coerceAtLeast(1),
+                waterReminderEnabled = waterReminderEnabled,
+                fertilizeReminderEnabled = fertilizeReminderEnabled,
+                pruneReminderEnabled = pruneReminderEnabled,
+                reminderHour = reminderHour.coerceIn(0, 23),
+                reminderMinute = reminderMinute.coerceIn(0, 59)
             )
         } else {
             PlantEntity(
@@ -101,25 +120,79 @@ class PlantRepository(
                 wateringIntervalDays = wateringIntervalDays.coerceAtLeast(1),
                 fertilizingIntervalDays = fertilizingIntervalDays.coerceAtLeast(1),
                 lastWateredEpochDay = today,
-                lastFertilizedEpochDay = today
+                lastFertilizedEpochDay = today,
+                pruningIntervalDays = pruningIntervalDays.coerceAtLeast(1),
+                lastPrunedEpochDay = today,
+                waterReminderEnabled = waterReminderEnabled,
+                fertilizeReminderEnabled = fertilizeReminderEnabled,
+                pruneReminderEnabled = pruneReminderEnabled,
+                reminderHour = reminderHour.coerceIn(0, 23),
+                reminderMinute = reminderMinute.coerceIn(0, 59)
             )
         }
 
-        plantDao.upsertPlant(entity)
+        val insertedId = plantDao.upsertPlant(entity)
+        val resolvedId = if (entity.id != 0L) entity.id else insertedId
+        return entity.copy(id = resolvedId)
     }
 
-    suspend fun addPlantFromCalendar(entry: EgyptPlantingEntry) {
+    suspend fun addPlantFromCalendar(entry: EgyptPlantingEntry): PlantEntity {
         val today = DateUtils.todayEpochDay()
-        plantDao.upsertPlant(
-            PlantEntity(
-                name = entry.name,
-                photoPath = null,
-                wateringIntervalDays = entry.defaultWateringDays.coerceAtLeast(1),
-                fertilizingIntervalDays = entry.defaultFertilizingDays.coerceAtLeast(1),
-                lastWateredEpochDay = today,
-                lastFertilizedEpochDay = today
-            )
+        val entity = PlantEntity(
+            name = entry.name,
+            photoPath = null,
+            wateringIntervalDays = entry.defaultWateringDays.coerceAtLeast(1),
+            fertilizingIntervalDays = entry.defaultFertilizingDays.coerceAtLeast(1),
+            lastWateredEpochDay = today,
+            lastFertilizedEpochDay = today,
+            pruningIntervalDays = 30,
+            lastPrunedEpochDay = today
         )
+        val id = plantDao.upsertPlant(entity)
+        return entity.copy(id = id)
+    }
+
+    suspend fun addPlantFromIdentification(
+        name: String,
+        wateringDays: Int,
+        fertilizingDays: Int,
+        photoUri: Uri?
+    ): PlantEntity {
+        return savePlant(
+            editingId = null,
+            name = name,
+            wateringIntervalDays = wateringDays,
+            fertilizingIntervalDays = fertilizingDays,
+            selectedPhotoUri = photoUri,
+            existingPhotoPath = null,
+            removePhoto = false
+        )
+    }
+
+    suspend fun updatePlantReminders(
+        plantId: Long,
+        waterReminderEnabled: Boolean,
+        fertilizeReminderEnabled: Boolean,
+        pruneReminderEnabled: Boolean,
+        reminderHour: Int,
+        reminderMinute: Int,
+        wateringIntervalDays: Int,
+        fertilizingIntervalDays: Int,
+        pruningIntervalDays: Int
+    ): PlantEntity? {
+        val existing = plantDao.getPlantById(plantId) ?: return null
+        val updated = existing.copy(
+            waterReminderEnabled = waterReminderEnabled,
+            fertilizeReminderEnabled = fertilizeReminderEnabled,
+            pruneReminderEnabled = pruneReminderEnabled,
+            reminderHour = reminderHour.coerceIn(0, 23),
+            reminderMinute = reminderMinute.coerceIn(0, 59),
+            wateringIntervalDays = wateringIntervalDays.coerceAtLeast(1),
+            fertilizingIntervalDays = fertilizingIntervalDays.coerceAtLeast(1),
+            pruningIntervalDays = pruningIntervalDays.coerceAtLeast(1)
+        )
+        plantDao.upsertPlant(updated)
+        return updated
     }
 
     suspend fun markWatered(id: Long) {
@@ -146,6 +219,18 @@ class PlantRepository(
         )
     }
 
+    suspend fun markPruned(id: Long) {
+        val now = System.currentTimeMillis()
+        plantDao.markPruned(id = id, epochDay = DateUtils.todayEpochDay(now))
+        careLogDao.insertLog(
+            CareLogEntity(
+                plantId = id,
+                actionType = CareActionType.PRUNE.name,
+                timestampMillis = now
+            )
+        )
+    }
+
     suspend fun saveDiagnosisToPlantLog(
         plantId: Long,
         issueTitle: String,
@@ -159,11 +244,11 @@ class PlantRepository(
         val combinedDetails = buildString {
             append(probableCause)
             if (stepsText.isNotBlank()) {
-                append("\n\nالعلاج:\n")
+                append("\n\n")
                 append(stepsText)
             }
             if (preventionTip.isNotBlank()) {
-                append("\n\nالوقاية: ")
+                append("\n\n")
                 append(preventionTip)
             }
         }
@@ -181,6 +266,92 @@ class PlantRepository(
     suspend fun deletePlant(plant: PlantEntity) {
         plantDao.deletePlantById(plant.id)
         photoStorage.deletePhoto(plant.photoPath)
+    }
+
+    suspend fun clearAllCareLogs() {
+        careLogDao.deleteAllLogs()
+    }
+
+    // --- Diagnosis History ---
+
+    fun observeDiagnosisHistory(): Flow<List<DiagnosisHistoryEntity>> =
+        diagnosisHistoryDao.observeAll()
+
+    suspend fun saveDiagnosisHistory(
+        photoUri: Uri?,
+        result: PlantDiagnosisResult
+    ): Long {
+        val savedPhoto = if (photoUri != null) {
+            photoStorage.saveHistoryPhotoFromUri(photoUri)
+        } else {
+            null
+        }
+        val entity = DiagnosisHistoryEntity(
+            photoPath = savedPhoto,
+            diseaseName = result.issueTitle,
+            severityLevel = result.severityLevel,
+            probableCause = result.probableCause,
+            treatmentStepsText = result.treatmentSteps.joinToString("\n"),
+            preventionTip = result.preventionTip,
+            timestampMillis = System.currentTimeMillis()
+        )
+        return diagnosisHistoryDao.insert(entity)
+    }
+
+    suspend fun deleteDiagnosisHistory(item: DiagnosisHistoryEntity) {
+        diagnosisHistoryDao.deleteById(item.id)
+        photoStorage.deleteHistoryPhoto(item.photoPath)
+    }
+
+    suspend fun clearDiagnosisHistory() {
+        diagnosisHistoryDao.deleteAll()
+    }
+
+    // --- Identification History ---
+
+    fun observeIdentificationHistory(): Flow<List<IdentificationHistoryEntity>> =
+        identificationHistoryDao.observeAll()
+
+    suspend fun saveIdentificationHistory(
+        photoUri: Uri?,
+        result: PlantIdentificationResult
+    ): Long {
+        val savedPhoto = if (photoUri != null) {
+            photoStorage.saveHistoryPhotoFromUri(photoUri)
+        } else {
+            null
+        }
+        val entity = IdentificationHistoryEntity(
+            photoPath = savedPhoto,
+            arabicName = result.arabicName,
+            englishName = result.englishName,
+            wateringMethod = result.wateringMethod,
+            wateringIntervalDays = result.wateringIntervalDays,
+            sunExposure = result.sunExposure,
+            soilType = result.soilType,
+            fertilizingInfo = result.fertilizingInfo,
+            fertilizingIntervalDays = result.fertilizingIntervalDays,
+            temperatureRange = result.temperatureRange,
+            seasonalAdvice = result.seasonalAdvice,
+            tipsText = result.tipsAndCommonProblems.joinToString("\n"),
+            timestampMillis = System.currentTimeMillis()
+        )
+        return identificationHistoryDao.insert(entity)
+    }
+
+    suspend fun deleteIdentificationHistory(item: IdentificationHistoryEntity) {
+        identificationHistoryDao.deleteById(item.id)
+        photoStorage.deleteHistoryPhoto(item.photoPath)
+    }
+
+    suspend fun clearIdentificationHistory() {
+        identificationHistoryDao.deleteAll()
+    }
+
+    suspend fun clearAllHistoriesAndPhotos() {
+        diagnosisHistoryDao.deleteAll()
+        identificationHistoryDao.deleteAll()
+        photoStorage.clearAllHistoryPhotos()
     }
 
     companion object {
@@ -202,10 +373,13 @@ class PlantRepository(
             )
             val nextWaterDay = lastWateredEpochDay + effectiveWatering
             val nextFertilizeDay = lastFertilizedEpochDay + effectiveFertilizing
+            val basePrunedDay = if (lastPrunedEpochDay > 0L) lastPrunedEpochDay else lastWateredEpochDay
+            val nextPruneDay = basePrunedDay + pruningIntervalDays.coerceAtLeast(1)
             return PlantItem(
                 entity = this,
                 daysUntilWatering = (nextWaterDay - todayEpochDay).toInt(),
                 daysUntilFertilizing = (nextFertilizeDay - todayEpochDay).toInt(),
+                daysUntilPruning = (nextPruneDay - todayEpochDay).toInt(),
                 effectiveWateringIntervalDays = effectiveWatering,
                 effectiveFertilizingIntervalDays = effectiveFertilizing,
                 isClimateAdjusted = effectiveWatering != wateringIntervalDays ||

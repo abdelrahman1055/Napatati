@@ -8,14 +8,22 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [PlantEntity::class, CareLogEntity::class, PlantTipEntity::class],
-    version = 2,
+    entities = [
+        PlantEntity::class,
+        CareLogEntity::class,
+        PlantTipEntity::class,
+        DiagnosisHistoryEntity::class,
+        IdentificationHistoryEntity::class
+    ],
+    version = 3,
     exportSchema = false
 )
 abstract class NabatatiDatabase : RoomDatabase() {
     abstract fun plantDao(): PlantDao
     abstract fun careLogDao(): CareLogDao
     abstract fun plantTipDao(): PlantTipDao
+    abstract fun diagnosisHistoryDao(): DiagnosisHistoryDao
+    abstract fun identificationHistoryDao(): IdentificationHistoryDao
 
     companion object {
         @Volatile
@@ -28,6 +36,54 @@ abstract class NabatatiDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE plants ADD COLUMN pruningIntervalDays INTEGER NOT NULL DEFAULT 30")
+                db.execSQL("ALTER TABLE plants ADD COLUMN lastPrunedEpochDay INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE plants ADD COLUMN waterReminderEnabled INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE plants ADD COLUMN fertilizeReminderEnabled INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE plants ADD COLUMN pruneReminderEnabled INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE plants ADD COLUMN reminderHour INTEGER NOT NULL DEFAULT 8")
+                db.execSQL("ALTER TABLE plants ADD COLUMN reminderMinute INTEGER NOT NULL DEFAULT 0")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS diagnosis_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        photoPath TEXT,
+                        diseaseName TEXT NOT NULL,
+                        severityLevel TEXT NOT NULL,
+                        probableCause TEXT NOT NULL,
+                        treatmentStepsText TEXT NOT NULL,
+                        preventionTip TEXT NOT NULL,
+                        timestampMillis INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS identification_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        photoPath TEXT,
+                        arabicName TEXT NOT NULL,
+                        englishName TEXT NOT NULL,
+                        wateringMethod TEXT NOT NULL,
+                        wateringIntervalDays INTEGER NOT NULL,
+                        sunExposure TEXT NOT NULL,
+                        soilType TEXT NOT NULL,
+                        fertilizingInfo TEXT NOT NULL,
+                        fertilizingIntervalDays INTEGER NOT NULL,
+                        temperatureRange TEXT NOT NULL,
+                        seasonalAdvice TEXT NOT NULL,
+                        tipsText TEXT NOT NULL,
+                        timestampMillis INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): NabatatiDatabase {
             return instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -35,7 +91,7 @@ abstract class NabatatiDatabase : RoomDatabase() {
                     NabatatiDatabase::class.java,
                     "nabatati.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }

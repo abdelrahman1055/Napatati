@@ -32,6 +32,10 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.TipsAndUpdates
@@ -50,6 +54,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -65,17 +70,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.ClimateSettings
 import com.example.data.PlantEntity
 import com.example.data.PlantTipEntity
 import com.example.data.PlantTipsCatalog
 import com.example.data.WeatherSeasonAdvisor
+import com.example.i18n.AppStrings
+import com.example.i18n.LocalAppStrings
 import com.example.ui.components.PlantPhotoThumbnail
+import java.util.Locale
 
 private val QUICK_PLANT_NAMES = listOf(
     "نعناع", "بوتس", "ريحان", "صبار", "لافندر", "فل", "مونستيرا", "جلد النمر"
@@ -101,6 +107,12 @@ fun AddEditPlantScreen(
         name: String,
         wateringDays: Int,
         fertilizingDays: Int,
+        pruningDays: Int,
+        waterReminderEnabled: Boolean,
+        fertilizeReminderEnabled: Boolean,
+        pruneReminderEnabled: Boolean,
+        reminderHour: Int,
+        reminderMinute: Int,
         selectedPhotoUri: Uri?,
         existingPhotoPath: String?,
         removePhoto: Boolean
@@ -109,6 +121,7 @@ fun AddEditPlantScreen(
 ) {
     BackHandler { onBack() }
 
+    val strings = LocalAppStrings.current
     val isEditing = existingPlant != null
     var plantName by remember(existingPlant?.id, prefill) {
         mutableStateOf(existingPlant?.name ?: prefill?.name.orEmpty())
@@ -120,6 +133,26 @@ fun AddEditPlantScreen(
     var fertilizingDays by remember(existingPlant?.id, prefill) {
         mutableIntStateOf(existingPlant?.fertilizingIntervalDays ?: prefill?.fertilizingIntervalDays ?: 14)
     }
+    var pruningDays by remember(existingPlant?.id, prefill) {
+        mutableIntStateOf(existingPlant?.pruningIntervalDays ?: 30)
+    }
+    var waterReminderEnabled by remember(existingPlant?.id, prefill) {
+        mutableStateOf(existingPlant?.waterReminderEnabled ?: true)
+    }
+    var fertilizeReminderEnabled by remember(existingPlant?.id, prefill) {
+        mutableStateOf(existingPlant?.fertilizeReminderEnabled ?: false)
+    }
+    var pruneReminderEnabled by remember(existingPlant?.id, prefill) {
+        mutableStateOf(existingPlant?.pruneReminderEnabled ?: false)
+    }
+    var reminderHour by remember(existingPlant?.id, prefill) {
+        mutableIntStateOf(existingPlant?.reminderHour ?: 8)
+    }
+    var reminderMinute by remember(existingPlant?.id, prefill) {
+        mutableIntStateOf(existingPlant?.reminderMinute ?: 0)
+    }
+    var showOptionalSection by remember { mutableStateOf(false) }
+
     var userCustomizedIntervals by remember(existingPlant?.id, prefill) {
         mutableStateOf(isEditing || prefill != null)
     }
@@ -159,7 +192,6 @@ fun AddEditPlantScreen(
         }
     }
 
-    // Automatically apply recommended watering & fertilizing schedule when typing a matching plant name
     LaunchedEffect(matchedTip?.id, recommendedWaterDays, recommendedFertilizeDays) {
         if (!userCustomizedIntervals && recommendedWaterDays != null && recommendedFertilizeDays != null) {
             wateringDays = recommendedWaterDays
@@ -193,15 +225,13 @@ fun AddEditPlantScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back)
+                            contentDescription = strings.cdBack
                         )
                     }
                 },
                 title = {
                     Text(
-                        text = stringResource(
-                            if (isEditing) R.string.edit_plant else R.string.add_plant
-                        ),
+                        text = if (isEditing) strings.editPlant else strings.addPlant,
                         style = MaterialTheme.typography.titleLarge
                     )
                 }
@@ -240,7 +270,7 @@ fun AddEditPlantScreen(
                         PlantPhotoThumbnail(
                             photoPath = effectivePhotoPath,
                             photoUri = selectedPhotoUri,
-                            contentDescription = stringResource(R.string.choose_photo),
+                            contentDescription = strings.choosePhoto,
                             size = 84.dp,
                             cornerRadius = 18.dp
                         )
@@ -270,9 +300,7 @@ fun AddEditPlantScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = stringResource(
-                                        if (hasPhoto) R.string.change_photo else R.string.choose_photo
-                                    )
+                                    text = if (hasPhoto) strings.changePhoto else strings.choosePhoto
                                 )
                             }
 
@@ -292,7 +320,7 @@ fun AddEditPlantScreen(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = stringResource(R.string.remove_photo),
+                                        text = strings.removePhoto,
                                         color = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -309,11 +337,11 @@ fun AddEditPlantScreen(
                             plantName = it
                             if (it.isNotBlank()) nameError = false
                         },
-                        label = { Text(stringResource(R.string.plant_name_label)) },
-                        placeholder = { Text(stringResource(R.string.plant_name_hint)) },
+                        label = { Text(strings.plantNameLabel) },
+                        placeholder = { Text(strings.plantNameHint) },
                         isError = nameError,
                         supportingText = if (nameError) {
-                            { Text(stringResource(R.string.plant_name_error)) }
+                            { Text(strings.plantNameError) }
                         } else null,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -325,7 +353,7 @@ fun AddEditPlantScreen(
 
                     if (!isEditing) {
                         Text(
-                            text = stringResource(R.string.quick_suggestions),
+                            text = strings.quickSuggestions,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -370,7 +398,7 @@ fun AddEditPlantScreen(
                     matchedTip?.let { tip ->
                         val recWater = recommendedWaterDays ?: tip.suggestedWateringDays
                         val recFert = recommendedFertilizeDays ?: tip.suggestedFertilizingDays
-                        val needsApplyButton = wateringDays != recWater || fertilizingDays != recFert
+                        val needsApplyButton = wateringDays != recWater
 
                         Surface(
                             shape = RoundedCornerShape(18.dp),
@@ -398,15 +426,14 @@ fun AddEditPlantScreen(
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Text(
-                                        text = stringResource(R.string.suggested_tip_header, tip.plantName),
+                                        text = strings.suggestedTipHeader(tip.plantName),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
 
                                 Text(
-                                    text = stringResource(
-                                        R.string.climate_auto_applied_note,
+                                    text = strings.climateAutoAppliedNote(
                                         activeSeason.arabicName,
                                         activeWeather.arabicName
                                     ),
@@ -445,11 +472,7 @@ fun AddEditPlantScreen(
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = stringResource(
-                                                R.string.apply_suggested_schedule,
-                                                recWater,
-                                                recFert
-                                            ),
+                                            text = strings.applySuggestedSchedule(recWater),
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }
@@ -461,7 +484,8 @@ fun AddEditPlantScreen(
 
                 // Watering Interval Card
                 IntervalSelectorCard(
-                    title = stringResource(R.string.watering_interval_label),
+                    strings = strings,
+                    title = strings.wateringIntervalLabel,
                     icon = Icons.Rounded.WaterDrop,
                     days = wateringDays,
                     presets = listOf(1, 2, 3, 5, 7, 14),
@@ -472,18 +496,134 @@ fun AddEditPlantScreen(
                     testTagPrefix = "watering"
                 )
 
-                // Fertilizing Interval Card
-                IntervalSelectorCard(
-                    title = stringResource(R.string.fertilizing_interval_label),
-                    icon = Icons.Rounded.Spa,
-                    days = fertilizingDays,
-                    presets = listOf(7, 14, 21, 30, 45, 60),
-                    onDaysChange = {
-                        fertilizingDays = it.coerceIn(1, 365)
-                        userCustomizedIntervals = true
-                    },
-                    testTagPrefix = "fertilizing"
-                )
+                // Optional Section Toggle (Fertilizing & Pruning & Custom Reminders)
+                OutlinedButton(
+                    onClick = { showOptionalSection = !showOptionalSection },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("toggle_optional_care_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.NotificationsActive,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = strings.customRemindersTitle,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        imageVector = if (showOptionalSection) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                        contentDescription = null
+                    )
+                }
+
+                AnimatedVisibility(visible = showOptionalSection) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Card(
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(strings.waterReminderToggle, style = MaterialTheme.typography.bodyLarge)
+                                    Switch(
+                                        checked = waterReminderEnabled,
+                                        onCheckedChange = { waterReminderEnabled = it }
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(strings.fertilizeReminderToggle, style = MaterialTheme.typography.bodyLarge)
+                                    Switch(
+                                        checked = fertilizeReminderEnabled,
+                                        onCheckedChange = { fertilizeReminderEnabled = it }
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(strings.pruneReminderToggle, style = MaterialTheme.typography.bodyLarge)
+                                    Switch(
+                                        checked = pruneReminderEnabled,
+                                        onCheckedChange = { pruneReminderEnabled = it }
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(strings.reminderTimeLabel, style = MaterialTheme.typography.bodyMedium)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        FilledTonalIconButton(
+                                            onClick = { reminderHour = (reminderHour + 23) % 24 },
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.Remove, contentDescription = null)
+                                        }
+                                        Text(
+                                            text = String.format(Locale.US, "%02d:%02d", reminderHour, reminderMinute),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        FilledTonalIconButton(
+                                            onClick = { reminderHour = (reminderHour + 1) % 24 },
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.Add, contentDescription = null)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        IntervalSelectorCard(
+                            strings = strings,
+                            title = strings.fertilizingIntervalOptionalLabel,
+                            icon = Icons.Rounded.Spa,
+                            days = fertilizingDays,
+                            presets = listOf(14, 21, 30, 45, 60),
+                            onDaysChange = {
+                                fertilizingDays = it.coerceIn(1, 365)
+                                userCustomizedIntervals = true
+                            },
+                            testTagPrefix = "fertilizing"
+                        )
+
+                        IntervalSelectorCard(
+                            strings = strings,
+                            title = strings.pruningIntervalOptionalLabel,
+                            icon = Icons.Rounded.ContentCut,
+                            days = pruningDays,
+                            presets = listOf(14, 30, 60, 90),
+                            onDaysChange = {
+                                pruningDays = it.coerceIn(1, 365)
+                            },
+                            testTagPrefix = "pruning"
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -497,6 +637,12 @@ fun AddEditPlantScreen(
                                 plantName,
                                 wateringDays,
                                 fertilizingDays,
+                                pruningDays,
+                                waterReminderEnabled,
+                                fertilizeReminderEnabled,
+                                pruneReminderEnabled,
+                                reminderHour,
+                                reminderMinute,
                                 selectedPhotoUri,
                                 existingPlant?.photoPath,
                                 removePhoto
@@ -510,9 +656,7 @@ fun AddEditPlantScreen(
                         .testTag("save_plant_button")
                 ) {
                     Text(
-                        text = stringResource(
-                            if (isEditing) R.string.save_changes else R.string.save_plant
-                        ),
+                        text = if (isEditing) strings.saveChanges else strings.savePlant,
                         style = MaterialTheme.typography.titleSmall
                     )
                 }
@@ -525,6 +669,7 @@ fun AddEditPlantScreen(
 
 @Composable
 private fun IntervalSelectorCard(
+    strings: AppStrings,
     title: String,
     icon: ImageVector,
     days: Int,
@@ -571,12 +716,12 @@ private fun IntervalSelectorCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Remove,
-                        contentDescription = stringResource(R.string.cd_decrease_days)
+                        contentDescription = strings.cdDecreaseDays
                     )
                 }
 
                 Text(
-                    text = stringResource(R.string.every_x_days, days),
+                    text = strings.everyXDays(days),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -591,7 +736,7 @@ private fun IntervalSelectorCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Add,
-                        contentDescription = stringResource(R.string.cd_increase_days)
+                        contentDescription = strings.cdIncreaseDays
                     )
                 }
             }
@@ -606,7 +751,7 @@ private fun IntervalSelectorCard(
                     FilterChip(
                         selected = days == preset,
                         onClick = { onDaysChange(preset) },
-                        label = { Text("$preset ${stringResource(R.string.days_unit)}") }
+                        label = { Text("$preset ${strings.daysUnit}") }
                     )
                 }
             }

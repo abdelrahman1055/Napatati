@@ -1,20 +1,12 @@
 package com.example.ai
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import com.example.data.ClimateSettings
 import com.example.data.PlantTipsCatalog
 import com.example.data.WeatherSeasonAdvisor
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import com.example.i18n.AppLanguage
+import org.json.JSONArray
 import org.json.JSONObject
 
 data class PlantIdentificationResult(
@@ -34,93 +26,86 @@ data class PlantIdentificationResult(
 
 class PlantIdentifierService(private val context: Context) {
 
-    private val plantSchema = Schema.obj(
-        properties = mapOf(
-            "isPlant" to Schema.boolean(
-                description = "True if the image clearly depicts a plant, flower, herb, tree, or succulent; false otherwise."
-            ),
-            "arabicName" to Schema.string(
-                description = "Common name of the plant in Arabic (e.g., نعناع، بوتس، ريحان، مونستيرا، صبار ألوفيرا)."
-            ),
-            "englishName" to Schema.string(
-                description = "Common and/or scientific name of the plant in English (e.g., Sweet Basil - Ocimum basilicum)."
-            ),
-            "wateringMethod" to Schema.string(
-                description = "Detailed practical watering method in Arabic including signs of when to water and current season considerations."
-            ),
-            "wateringIntervalDays" to Schema.integer(
-                description = "Recommended average interval between waterings in days as a positive integer (minimum 1), adjusted for the current season and weather."
-            ),
-            "sunExposure" to Schema.string(
-                description = "Required sunlight/light exposure in Arabic (e.g., شمس مباشرة، إضاءة ساطعة غير مباشرة)."
-            ),
-            "soilType" to Schema.string(
-                description = "Recommended soil mix and drainage requirements in Arabic."
-            ),
-            "fertilizingInfo" to Schema.string(
-                description = "Fertilizer type, method, and seasonal advice in Arabic."
-            ),
-            "fertilizingIntervalDays" to Schema.integer(
-                description = "Recommended interval between fertilizations in days as a positive integer (minimum 7)."
-            ),
-            "temperatureRange" to Schema.string(
-                description = "Ideal temperature range in Arabic with Celsius degrees (e.g., 18° - 26° مئوية)."
-            ),
-            "seasonalAdvice" to Schema.string(
-                description = "Specific care advice in Arabic tailored to the active season (summer/winter/spring/autumn) and current weather condition."
-            ),
-            "tipsAndCommonProblems" to Schema.array(
-                items = Schema.string(),
-                description = "List of 3 to 5 practical care tips and common problems (pests, yellowing leaves, overwatering) in Arabic."
-            )
-        )
-    )
-
-    private val model by lazy {
-        Firebase.ai.generativeModel(
-            modelName = "gemini-3.8-flash",
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = plantSchema
+    private fun buildPlantSchema(): JSONObject = JSONObject().apply {
+        put("type", "OBJECT")
+        put(
+            "properties",
+            JSONObject().apply {
+                put("isPlant", JSONObject().put("type", "BOOLEAN"))
+                put("arabicName", JSONObject().put("type", "STRING"))
+                put("englishName", JSONObject().put("type", "STRING"))
+                put("wateringMethod", JSONObject().put("type", "STRING"))
+                put("wateringIntervalDays", JSONObject().put("type", "INTEGER"))
+                put("sunExposure", JSONObject().put("type", "STRING"))
+                put("soilType", JSONObject().put("type", "STRING"))
+                put("fertilizingInfo", JSONObject().put("type", "STRING"))
+                put("fertilizingIntervalDays", JSONObject().put("type", "INTEGER"))
+                put("temperatureRange", JSONObject().put("type", "STRING"))
+                put("seasonalAdvice", JSONObject().put("type", "STRING"))
+                put(
+                    "tipsAndCommonProblems",
+                    JSONObject().apply {
+                        put("type", "ARRAY")
+                        put("items", JSONObject().put("type", "STRING"))
+                    }
+                )
             }
+        )
+        put(
+            "required",
+            JSONArray(
+                listOf(
+                    "isPlant",
+                    "arabicName",
+                    "englishName",
+                    "wateringMethod",
+                    "wateringIntervalDays",
+                    "sunExposure",
+                    "soilType",
+                    "fertilizingInfo",
+                    "fertilizingIntervalDays",
+                    "temperatureRange",
+                    "seasonalAdvice",
+                    "tipsAndCommonProblems"
+                )
+            )
         )
     }
 
     suspend fun identifyPlant(
         imageUri: Uri,
-        climate: ClimateSettings
+        climate: ClimateSettings,
+        language: AppLanguage = AppLanguage.EGYPTIAN_ARABIC,
+        onStageChange: (AiExecutionStage, Int) -> Unit = { _, _ -> }
     ): PlantIdentificationResult {
-        val bitmap = decodeScaledBitmap(imageUri)
-            ?: throw IllegalArgumentException("تعذر قراءة الصورة المختارة.")
-
+        val imageBase64 = GeminiRetryHelper.encodeImageToBase64Jpeg(context, imageUri)
         val activeSeason = climate.activeSeason
         val activeWeather = climate.weatherCondition
+        val schema = buildPlantSchema()
 
-        return try {
-            val response = withTimeout(60_000L) {
-                model.generateContent(
-                    content {
-                        image(bitmap)
-                        text(
-                            "أنت خبير نباتات وبستنة. حلل هذه الصورة بدقة وأجب باللغة العربية الواضحة " +
-                                "(مع الاسم الإنجليزي في حقل englishName).\n" +
-                                "معلومات المناخ الحالية: الفصل الحالي هو (${activeSeason.arabicName}) وحالة الجو (${activeWeather.arabicName}).\n" +
-                                "راعِ الفصل وحالة الجو في تحديد طريقة الري ومعدل الأيام (wateringIntervalDays) والتسميد (fertilizingIntervalDays) واكتب توصية مخصصة في حقل seasonalAdvice.\n" +
-                                "كقيم مرجعية في الجو المعتدل: النعناع كل 2 يوم للسقي و21 يوم للتسميد، والبوتس كل 5 أيام للسقي و30 يوم للتسميد (وعدّلها إذا كان الفصل شتاءً أو صيفاً حاراً حسب حاجة النبتة).\n" +
-                                "إذا كانت الصورة لا تحتوي على نبتة واضحة فاجعل isPlant = false."
-                        )
-                    }
-                )
-            }
-            val jsonText = response.text
-                ?: throw IllegalStateException("لم يُرجع النموذج أي نتيجة.")
-            val parsed = parseResult(jsonText)
-            alignKnownDefaultsIfApplicable(parsed, climate)
-        } finally {
-            if (!bitmap.isRecycled) {
-                bitmap.recycle()
-            }
+        val prompt = """
+            أنت خبير نباتات وبستنة. حلل صورة النبتة بدقة.
+            يجب أن تكون جميع الحقول النصية (arabicName, wateringMethod, sunExposure, soilType, fertilizingInfo, temperatureRange, seasonalAdvice, tipsAndCommonProblems) مكتوبة ${language.geminiInstruction}.
+            وفي حقل englishName اكتب الاسم الإنجليزي أو العلمي للنبتة.
+            معلومات المناخ الحالية: الفصل هو (${activeSeason.arabicName}) وحالة الجو (${activeWeather.arabicName}).
+            راعِ الفصل وحالة الجو في تحديد طريقة الري ومعدل الأيام (wateringIntervalDays) والتسميد الاختياري (fertilizingIntervalDays) واكتب نصيحة موسمية في seasonalAdvice.
+            قيم مرجعية في الجو المعتدل: النعناع كل 2 يوم للسقي و21 للتسميد، والبوتس كل 5 أيام للسقي و30 للتسميد.
+            إذا لم تكن الصورة لنبتة واضحة فاجعل isPlant = false.
+        """.trimIndent()
+
+        val jsonText = GeminiRetryHelper.executeWithRetryAndFallback(
+            onStageChange = onStageChange
+        ) { modelName ->
+            GeminiRetryHelper.generateJsonWithImage(
+                modelName = modelName,
+                prompt = prompt,
+                imageBase64Jpeg = imageBase64,
+                responseSchema = schema
+            )
         }
+
+        val parsed = parseResult(jsonText)
+        return alignKnownDefaultsIfApplicable(parsed, climate)
     }
 
     private fun alignKnownDefaultsIfApplicable(
@@ -148,28 +133,6 @@ class PlantIdentifierService(private val context: Context) {
             wateringIntervalDays = adjustedWater,
             fertilizingIntervalDays = adjustedFertilize
         )
-    }
-
-    private suspend fun decodeScaledBitmap(uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
-        runCatching {
-            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: return@withContext null
-
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-
-            val maxDimension = 1024
-            var sampleSize = 1
-            while (
-                bounds.outWidth / sampleSize > maxDimension ||
-                bounds.outHeight / sampleSize > maxDimension
-            ) {
-                sampleSize *= 2
-            }
-
-            val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-        }.getOrNull()
     }
 
     private fun parseResult(jsonString: String): PlantIdentificationResult {

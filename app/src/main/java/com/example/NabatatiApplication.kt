@@ -36,6 +36,8 @@ class NabatatiApplication : Application(), Configuration.Provider {
             plantDao = database.plantDao(),
             careLogDao = database.careLogDao(),
             plantTipDao = database.plantTipDao(),
+            diagnosisHistoryDao = database.diagnosisHistoryDao(),
+            identificationHistoryDao = database.identificationHistoryDao(),
             photoStorage = PlantPhotoStorage(this)
         )
         reminderPreferences = ReminderPreferences(this)
@@ -44,9 +46,7 @@ class NabatatiApplication : Application(), Configuration.Provider {
         appScope.launch {
             runCatching {
                 plantRepository.ensureTipsSeeded()
-                if (reminderPreferences.isEnabledOnce()) {
-                    ReminderScheduler.scheduleDaily8AmReminder(this@NabatatiApplication)
-                }
+                ReminderScheduler.rescheduleAll(this@NabatatiApplication)
             }
         }
     }

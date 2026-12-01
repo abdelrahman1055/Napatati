@@ -6,8 +6,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.example.i18n.AppLanguage
+import com.example.i18n.AppStrings
+import com.example.i18n.AppThemeMode
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
 
 private val LightGreenColorScheme = lightColorScheme(
     primary = PrimaryGreen,
@@ -63,12 +69,25 @@ private val DarkGreenColorScheme = darkColorScheme(
 
 @Composable
 fun NabatatiTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    appLanguage: AppLanguage = AppLanguage.EGYPTIAN_ARABIC,
+    themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) DarkGreenColorScheme else LightGreenColorScheme
+    val systemDark = isSystemInDarkTheme()
+    val useDark = when (themeMode) {
+        AppThemeMode.SYSTEM -> systemDark
+        AppThemeMode.LIGHT -> false
+        AppThemeMode.DARK -> true
+    }
+    val colorScheme = if (useDark) DarkGreenColorScheme else LightGreenColorScheme
+    val strings = remember(appLanguage) { AppStrings.forLanguage(appLanguage) }
+    val layoutDirection = if (appLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides layoutDirection,
+        LocalAppLanguage provides appLanguage,
+        LocalAppStrings provides strings
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = NabatatiTypography,

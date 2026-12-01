@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Grass
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
@@ -41,6 +42,8 @@ import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.TipsAndUpdates
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -69,7 +72,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -77,8 +79,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.example.R
 import com.example.ai.PlantIdentificationResult
+import com.example.i18n.AppStrings
+import com.example.i18n.LocalAppStrings
 import com.example.ui.theme.DueTodayAmber
 import java.io.File
 
@@ -86,10 +89,12 @@ import java.io.File
 @Composable
 fun IdentifyPlantScreen(
     identifyState: IdentifyUiState,
+    historyCount: Int = 0,
     showBackButton: Boolean = true,
     onImageSelected: (Uri) -> Unit,
     onRetry: (Uri) -> Unit,
     onReset: () -> Unit,
+    onOpenHistory: () -> Unit,
     onAddToMyPlants: (PlantIdentificationResult, Uri) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -98,6 +103,7 @@ fun IdentifyPlantScreen(
         BackHandler { onBack() }
     }
 
+    val strings = LocalAppStrings.current
     val context = LocalContext.current
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
     var showCameraDeniedNotice by remember { mutableStateOf(false) }
@@ -176,16 +182,38 @@ fun IdentifyPlantScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.cd_back)
+                                contentDescription = strings.cdBack
                             )
                         }
                     }
                 },
                 title = {
                     Text(
-                        text = stringResource(R.string.identify_plant_title),
+                        text = strings.identifyPlantTitle,
                         style = MaterialTheme.typography.titleLarge
                     )
+                },
+                actions = {
+                    IconButton(
+                        onClick = onOpenHistory,
+                        modifier = Modifier.testTag("identify_history_button")
+                    ) {
+                        if (historyCount > 0) {
+                            BadgedBox(badge = { Badge { Text(historyCount.toString()) } }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.History,
+                                    contentDescription = strings.identificationHistoryTitle,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.History,
+                                contentDescription = strings.identificationHistoryTitle,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
             )
         }
@@ -211,7 +239,7 @@ fun IdentifyPlantScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = stringResource(R.string.camera_permission_denied),
+                            text = strings.cameraPermissionDenied,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(14.dp)
@@ -222,13 +250,14 @@ fun IdentifyPlantScreen(
                 when (identifyState) {
                     IdentifyUiState.Idle -> {
                         IdentifyCaptureCard(
+                            strings = strings,
                             onCameraClick = onCameraClick,
                             onGalleryClick = onGalleryClick
                         )
                     }
 
                     is IdentifyUiState.Loading -> {
-                        SelectedPhotoPreview(uri = identifyState.photoUri)
+                        SelectedPhotoPreview(strings = strings, uri = identifyState.photoUri)
                         Card(
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(
@@ -251,12 +280,12 @@ fun IdentifyPlantScreen(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = stringResource(R.string.analyzing_plant),
+                                    text = strings.analyzingPlant,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = stringResource(R.string.analyzing_plant_hint),
+                                    text = identifyState.statusHint ?: strings.analyzingPlantHint,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
@@ -266,7 +295,7 @@ fun IdentifyPlantScreen(
                     }
 
                     is IdentifyUiState.Error -> {
-                        identifyState.photoUri?.let { SelectedPhotoPreview(uri = it) }
+                        identifyState.photoUri?.let { SelectedPhotoPreview(strings = strings, uri = it) }
                         Card(
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(
@@ -313,7 +342,7 @@ fun IdentifyPlantScreen(
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text(stringResource(R.string.retry))
+                                            Text(strings.retryButton)
                                         }
                                     }
                                     OutlinedButton(
@@ -323,7 +352,7 @@ fun IdentifyPlantScreen(
                                             .weight(1f)
                                             .height(48.dp)
                                     ) {
-                                        Text(stringResource(R.string.analyze_another_photo))
+                                        Text(strings.analyzeAnotherPhoto)
                                     }
                                 }
                             }
@@ -332,9 +361,8 @@ fun IdentifyPlantScreen(
 
                     is IdentifyUiState.Success -> {
                         val result = identifyState.result
-                        SelectedPhotoPreview(uri = identifyState.photoUri)
+                        SelectedPhotoPreview(strings = strings, uri = identifyState.photoUri)
 
-                        // Name Header Card (Arabic + English)
                         Card(
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(
@@ -366,18 +394,13 @@ fun IdentifyPlantScreen(
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = stringResource(
-                                        R.string.schedule_summary,
-                                        result.wateringIntervalDays,
-                                        result.fertilizingIntervalDays
-                                    ),
+                                    text = strings.scheduleSummaryWaterOnly(result.wateringIntervalDays),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                         }
 
-                        // Primary Action: Add to My Plants
                         Button(
                             onClick = { onAddToMyPlants(result, identifyState.photoUri) },
                             shape = RoundedCornerShape(16.dp),
@@ -393,53 +416,52 @@ fun IdentifyPlantScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.add_to_my_plants),
+                                text = strings.addToMyPlants,
                                 style = MaterialTheme.typography.titleSmall
                             )
                         }
 
-                        // Care Details Cards
                         CareAttributeCard(
                             icon = Icons.Rounded.WaterDrop,
                             iconTint = MaterialTheme.colorScheme.tertiary,
-                            title = stringResource(R.string.label_watering_method),
-                            badgeText = stringResource(R.string.every_x_days, result.wateringIntervalDays),
+                            title = strings.labelWateringMethod,
+                            badgeText = strings.everyXDays(result.wateringIntervalDays),
                             body = result.wateringMethod
                         )
 
                         CareAttributeCard(
                             icon = Icons.Rounded.WbSunny,
                             iconTint = DueTodayAmber,
-                            title = stringResource(R.string.label_sun_exposure),
+                            title = strings.labelSunExposure,
                             body = result.sunExposure
                         )
 
                         CareAttributeCard(
                             icon = Icons.Rounded.Grass,
                             iconTint = MaterialTheme.colorScheme.primary,
-                            title = stringResource(R.string.label_soil_type),
+                            title = strings.labelSoilType,
                             body = result.soilType
                         )
 
                         CareAttributeCard(
                             icon = Icons.Rounded.Spa,
                             iconTint = MaterialTheme.colorScheme.primary,
-                            title = stringResource(R.string.label_fertilizing),
-                            badgeText = stringResource(R.string.every_x_days, result.fertilizingIntervalDays),
+                            title = strings.labelFertilizing,
+                            badgeText = strings.everyXDays(result.fertilizingIntervalDays),
                             body = result.fertilizingInfo
                         )
 
                         CareAttributeCard(
                             icon = Icons.Rounded.Thermostat,
                             iconTint = MaterialTheme.colorScheme.secondary,
-                            title = stringResource(R.string.label_temperature),
+                            title = strings.labelTemperature,
                             body = result.temperatureRange
                         )
 
                         CareAttributeCard(
                             icon = Icons.Rounded.AutoAwesome,
                             iconTint = MaterialTheme.colorScheme.primary,
-                            title = stringResource(R.string.label_seasonal_weather_advice),
+                            title = strings.labelSeasonalAdvice,
                             body = result.seasonalAdvice
                         )
 
@@ -469,7 +491,7 @@ fun IdentifyPlantScreen(
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
-                                            text = stringResource(R.string.label_tips_and_problems),
+                                            text = strings.labelTipsAndProblems,
                                             style = MaterialTheme.typography.titleMedium
                                         )
                                     }
@@ -492,7 +514,7 @@ fun IdentifyPlantScreen(
                                 .height(48.dp)
                                 .testTag("analyze_another_button")
                         ) {
-                            Text(text = stringResource(R.string.analyze_another_photo))
+                            Text(text = strings.analyzeAnotherPhoto)
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -505,6 +527,7 @@ fun IdentifyPlantScreen(
 
 @Composable
 private fun IdentifyCaptureCard(
+    strings: AppStrings,
     onCameraClick: () -> Unit,
     onGalleryClick: () -> Unit
 ) {
@@ -534,13 +557,13 @@ private fun IdentifyCaptureCard(
             }
 
             Text(
-                text = stringResource(R.string.identify_plant_title),
+                text = strings.identifyPlantTitle,
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center
             )
 
             Text(
-                text = stringResource(R.string.identify_plant_subtitle),
+                text = strings.identifyPlantSubtitle,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -563,7 +586,7 @@ private fun IdentifyCaptureCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.take_photo_camera),
+                    text = strings.takePhotoCamera,
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -583,7 +606,7 @@ private fun IdentifyCaptureCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.pick_photo_gallery),
+                    text = strings.pickPhotoGallery,
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -592,14 +615,14 @@ private fun IdentifyCaptureCard(
 }
 
 @Composable
-private fun SelectedPhotoPreview(uri: Uri) {
+private fun SelectedPhotoPreview(strings: AppStrings, uri: Uri) {
     val context = LocalContext.current
     AsyncImage(
         model = ImageRequest.Builder(context)
             .data(uri)
             .crossfade(true)
             .build(),
-        contentDescription = stringResource(R.string.identify_plant_title),
+        contentDescription = strings.identifyPlantTitle,
         contentScale = ContentScale.Crop,
         modifier = Modifier
             .fillMaxWidth()

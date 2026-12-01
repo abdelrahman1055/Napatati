@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey
 enum class CareActionType {
     WATER,
     FERTILIZE,
+    PRUNE,
     DIAGNOSIS
 }
 

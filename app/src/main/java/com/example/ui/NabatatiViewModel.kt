@@ -8,20 +8,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.NabatatiApplication
-import com.example.R
+import com.example.ai.AiExecutionStage
+import com.example.ai.GeminiRetryHelper
 import com.example.ai.PlantDiagnosisResult
 import com.example.ai.PlantDiseaseService
 import com.example.ai.PlantIdentificationResult
 import com.example.ai.PlantIdentifierService
 import com.example.data.CareLogEntity
 import com.example.data.ClimateSettings
+import com.example.data.DiagnosisHistoryEntity
 import com.example.data.EgyptPlantingEntry
+import com.example.data.IdentificationHistoryEntity
 import com.example.data.PlantEntity
 import com.example.data.PlantItem
 import com.example.data.PlantRepository
 import com.example.data.PlantTipEntity
 import com.example.data.PlantTipsCatalog
 import com.example.data.ReminderPreferences
+import com.example.i18n.AppLanguage
+import com.example.i18n.AppStrings
+import com.example.i18n.AppThemeMode
 import com.example.notifications.NotificationHelper
 import com.example.notifications.ReminderScheduler
 import kotlinx.coroutines.CancellationException
@@ -42,7 +48,12 @@ data class HomeUiState(
     val plants: List<PlantItem> = emptyList(),
     val tips: List<PlantTipEntity> = emptyList(),
     val reminderEnabled: Boolean = true,
+    val weeklyCalendarReminderEnabled: Boolean = true,
     val climateSettings: ClimateSettings = ClimateSettings(),
+    val appLanguage: AppLanguage = AppLanguage.EGYPTIAN_ARABIC,
+    val appThemeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val diagnosisHistory: List<DiagnosisHistoryEntity> = emptyList(),
+    val identificationHistory: List<IdentificationHistoryEntity> = emptyList(),
     val snackbarMessage: String? = null
 ) {
     val totalCount: Int get() = plants.size
@@ -52,14 +63,14 @@ data class HomeUiState(
 
 sealed interface IdentifyUiState {
     data object Idle : IdentifyUiState
-    data class Loading(val photoUri: Uri) : IdentifyUiState
+    data class Loading(val photoUri: Uri, val statusHint: String? = null) : IdentifyUiState
     data class Success(val result: PlantIdentificationResult, val photoUri: Uri) : IdentifyUiState
     data class Error(val message: String, val photoUri: Uri?) : IdentifyUiState
 }
 
 sealed interface DiagnoseUiState {
     data object Idle : DiagnoseUiState
-    data class Loading(val photoUri: Uri) : DiagnoseUiState
+    data class Loading(val photoUri: Uri, val statusHint: String? = null) : DiagnoseUiState
     data class Success(val result: PlantDiagnosisResult, val photoUri: Uri) : DiagnoseUiState
     data class Error(val message: String, val photoUri: Uri?) : DiagnoseUiState
 }
@@ -79,19 +90,46 @@ class NabatatiViewModel(
     private val _diagnoseState = MutableStateFlow<DiagnoseUiState>(DiagnoseUiState.Idle)
     val diagnoseState: StateFlow<DiagnoseUiState> = _diagnoseState.asStateFlow()
 
+    private val settingsTupleFlow = combine(
+        reminderPreferences.isDailyReminderEnabled,
+        reminderPreferences.isWeeklyCalendarReminderEnabled,
+        reminderPreferences.climateSettings,
+        reminderPreferences.appLanguage,
+        reminderPreferences.appThemeMode
+    ) { daily, weekly, climate, lang, theme ->
+        SettingsSnapshot(daily, weekly, climate, lang, theme)
+    }
+
     val uiState: StateFlow<HomeUiState> = combine(
         repository.observePlants(reminderPreferences.climateSettings),
         repository.observeAllTips(),
-        reminderPreferences.isDailyReminderEnabled,
-        reminderPreferences.climateSettings,
+        settingsTupleFlow,
+        repository.observeDiagnosisHistory(),
+        repository.observeIdentificationHistory(),
         snackbarFlow
-    ) { plants, tips, reminderEnabled, climateSettings, snackbar ->
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val plants = values[0] as List<PlantItem>
+        @Suppress("UNCHECKED_CAST")
+        val tips = values[1] as List<PlantTipEntity>
+        val settings = values[2] as SettingsSnapshot
+        @Suppress("UNCHECKED_CAST")
+        val diagHistory = values[3] as List<DiagnosisHistoryEntity>
+        @Suppress("UNCHECKED_CAST")
+        val identHistory = values[4] as List<IdentificationHistoryEntity>
+        val snackbar = values[5] as String?
+
         HomeUiState(
             isLoading = false,
             plants = plants,
             tips = tips,
-            reminderEnabled = reminderEnabled,
-            climateSettings = climateSettings,
+            reminderEnabled = settings.dailyEnabled,
+            weeklyCalendarReminderEnabled = settings.weeklyEnabled,
+            climateSettings = settings.climate,
+            appLanguage = settings.language,
+            appThemeMode = settings.theme,
+            diagnosisHistory = diagHistory,
+            identificationHistory = identHistory,
             snackbarMessage = snackbar
         )
     }.stateIn(
@@ -100,13 +138,22 @@ class NabatatiViewModel(
         initialValue = HomeUiState()
     )
 
-    fun observeCareLogs(plantId: Long): Flow<List<CareLogEntity>> {
-        return repository.observeCareLogs(plantId)
-    }
+    private data class SettingsSnapshot(
+        val dailyEnabled: Boolean,
+        val weeklyEnabled: Boolean,
+        val climate: ClimateSettings,
+        val language: AppLanguage,
+        val theme: AppThemeMode
+    )
 
-    fun findMatchingTip(plantName: String, tips: List<PlantTipEntity>): PlantTipEntity? {
-        return PlantTipsCatalog.findBestMatch(plantName, tips)
-    }
+    private fun currentStrings(): AppStrings =
+        AppStrings.forLanguage(uiState.value.appLanguage)
+
+    fun observeCareLogs(plantId: Long): Flow<List<CareLogEntity>> =
+        repository.observeCareLogs(plantId)
+
+    fun findMatchingTip(plantName: String, tips: List<PlantTipEntity>): PlantTipEntity? =
+        PlantTipsCatalog.findBestMatch(plantName, tips)
 
     fun updateClimateSettings(settings: ClimateSettings) {
         viewModelScope.launch {
@@ -114,18 +161,51 @@ class NabatatiViewModel(
         }
     }
 
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            reminderPreferences.setAppLanguage(language)
+        }
+    }
+
+    fun setAppThemeMode(themeMode: AppThemeMode) {
+        viewModelScope.launch {
+            reminderPreferences.setAppThemeMode(themeMode)
+        }
+    }
+
+    private fun stageHintFor(strings: AppStrings, stage: AiExecutionStage, attempt: Int): String? {
+        return when (stage) {
+            AiExecutionStage.PRIMARY_INITIAL -> null
+            AiExecutionStage.RETRYING_HIGH_DEMAND -> strings.aiRetryingHighDemand(attempt)
+            AiExecutionStage.FALLBACK_LIGHTER_MODEL -> strings.aiFallbackLighterModel
+        }
+    }
+
     fun identifyPlant(photoUri: Uri) {
         viewModelScope.launch {
+            val language = uiState.value.appLanguage
+            val strings = AppStrings.forLanguage(language)
             _identifyState.value = IdentifyUiState.Loading(photoUri)
             try {
                 val climate = uiState.value.climateSettings
-                val result = identifierService.identifyPlant(photoUri, climate)
+                val result = identifierService.identifyPlant(
+                    imageUri = photoUri,
+                    climate = climate,
+                    language = language,
+                    onStageChange = { stage, attempt ->
+                        _identifyState.value = IdentifyUiState.Loading(
+                            photoUri = photoUri,
+                            statusHint = stageHintFor(strings, stage, attempt)
+                        )
+                    }
+                )
                 if (!result.isPlant || result.arabicName.isBlank()) {
                     _identifyState.value = IdentifyUiState.Error(
-                        message = getApplication<Application>().getString(R.string.identify_not_a_plant),
+                        message = strings.identifyNotAPlant,
                         photoUri = photoUri
                     )
                 } else {
+                    repository.saveIdentificationHistory(photoUri, result)
                     _identifyState.value = IdentifyUiState.Success(
                         result = result,
                         photoUri = photoUri
@@ -134,17 +214,15 @@ class NabatatiViewModel(
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "Plant identification timed out", e)
                 _identifyState.value = IdentifyUiState.Error(
-                    message = getApplication<Application>().getString(R.string.identify_error_timeout),
+                    message = GeminiRetryHelper.toLocalizedErrorMessage(strings, e),
                     photoUri = photoUri
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Plant identification failed", e)
-                val detail = e.localizedMessage?.takeIf { it.isNotBlank() }
-                val fallback = getApplication<Application>().getString(R.string.identify_error_generic)
                 _identifyState.value = IdentifyUiState.Error(
-                    message = if (detail != null) "$fallback\n($detail)" else fallback,
+                    message = GeminiRetryHelper.toLocalizedErrorMessage(strings, e),
                     photoUri = photoUri
                 )
             }
@@ -157,16 +235,29 @@ class NabatatiViewModel(
 
     fun diagnosePlant(photoUri: Uri) {
         viewModelScope.launch {
+            val language = uiState.value.appLanguage
+            val strings = AppStrings.forLanguage(language)
             _diagnoseState.value = DiagnoseUiState.Loading(photoUri)
             try {
                 val climate = uiState.value.climateSettings
-                val result = diseaseService.diagnosePlant(photoUri, climate)
+                val result = diseaseService.diagnosePlant(
+                    imageUri = photoUri,
+                    climate = climate,
+                    language = language,
+                    onStageChange = { stage, attempt ->
+                        _diagnoseState.value = DiagnoseUiState.Loading(
+                            photoUri = photoUri,
+                            statusHint = stageHintFor(strings, stage, attempt)
+                        )
+                    }
+                )
                 if (!result.isPlantVisible || result.probableCause.isBlank()) {
                     _diagnoseState.value = DiagnoseUiState.Error(
-                        message = getApplication<Application>().getString(R.string.diagnose_not_clear),
+                        message = strings.diagnoseNotClear,
                         photoUri = photoUri
                     )
                 } else {
+                    repository.saveDiagnosisHistory(photoUri, result)
                     _diagnoseState.value = DiagnoseUiState.Success(
                         result = result,
                         photoUri = photoUri
@@ -175,17 +266,15 @@ class NabatatiViewModel(
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "Disease diagnosis timed out", e)
                 _diagnoseState.value = DiagnoseUiState.Error(
-                    message = getApplication<Application>().getString(R.string.identify_error_timeout),
+                    message = GeminiRetryHelper.toLocalizedErrorMessage(strings, e),
                     photoUri = photoUri
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Disease diagnosis failed", e)
-                val detail = e.localizedMessage?.takeIf { it.isNotBlank() }
-                val fallback = getApplication<Application>().getString(R.string.identify_error_generic)
                 _diagnoseState.value = DiagnoseUiState.Error(
-                    message = if (detail != null) "$fallback\n($detail)" else fallback,
+                    message = GeminiRetryHelper.toLocalizedErrorMessage(strings, e),
                     photoUri = photoUri
                 )
             }
@@ -202,48 +291,74 @@ class NabatatiViewModel(
         onSaved: () -> Unit
     ) {
         viewModelScope.launch {
+            val strings = currentStrings()
             repository.saveDiagnosisToPlantLog(
                 plantId = plant.id,
-                issueTitle = result.issueTitle.ifBlank { "تشخيص حالة النبتة" },
+                issueTitle = result.issueTitle.ifBlank { strings.diagnoseDiseaseTitle },
                 probableCause = result.probableCause,
                 treatmentSteps = result.treatmentSteps,
                 preventionTip = result.preventionTip
             )
-            snackbarFlow.value = getApplication<Application>().getString(
-                R.string.diagnosis_saved_snackbar,
-                plant.name
-            )
+            snackbarFlow.value = strings.diagnosisSavedSnackbar(plant.name)
             onSaved()
         }
     }
 
     fun addPlantFromCalendar(entry: EgyptPlantingEntry) {
         viewModelScope.launch {
-            repository.addPlantFromCalendar(entry)
-            snackbarFlow.value = getApplication<Application>().getString(
-                R.string.added_from_calendar_snackbar,
-                entry.name
-            )
+            val added = repository.addPlantFromCalendar(entry)
+            ReminderScheduler.schedulePlantReminder(getApplication(), added)
+            snackbarFlow.value = currentStrings().addedFromCalendarSnackbar(entry.name)
         }
     }
 
     fun markWatered(plant: PlantItem) {
         viewModelScope.launch {
             repository.markWatered(plant.entity.id)
-            snackbarFlow.value = getApplication<Application>().getString(
-                R.string.watered_snackbar,
-                plant.entity.name
-            )
+            snackbarFlow.value = currentStrings().wateredSnackbar(plant.entity.name)
         }
     }
 
     fun markFertilized(plant: PlantItem) {
         viewModelScope.launch {
             repository.markFertilized(plant.entity.id)
-            snackbarFlow.value = getApplication<Application>().getString(
-                R.string.fertilized_snackbar,
-                plant.entity.name
+            snackbarFlow.value = currentStrings().fertilizedSnackbar(plant.entity.name)
+        }
+    }
+
+    fun markPruned(plant: PlantItem) {
+        viewModelScope.launch {
+            repository.markPruned(plant.entity.id)
+            snackbarFlow.value = currentStrings().prunedSnackbar(plant.entity.name)
+        }
+    }
+
+    fun updatePlantReminders(
+        plantId: Long,
+        waterEnabled: Boolean,
+        fertilizeEnabled: Boolean,
+        pruneEnabled: Boolean,
+        hour: Int,
+        minute: Int,
+        wateringDays: Int,
+        fertilizingDays: Int,
+        pruningDays: Int
+    ) {
+        viewModelScope.launch {
+            val updated = repository.updatePlantReminders(
+                plantId = plantId,
+                waterReminderEnabled = waterEnabled,
+                fertilizeReminderEnabled = fertilizeEnabled,
+                pruneReminderEnabled = pruneEnabled,
+                reminderHour = hour,
+                reminderMinute = minute,
+                wateringIntervalDays = wateringDays,
+                fertilizingIntervalDays = fertilizingDays,
+                pruningIntervalDays = pruningDays
             )
+            if (updated != null) {
+                ReminderScheduler.schedulePlantReminder(getApplication(), updated)
+            }
         }
     }
 
@@ -252,21 +367,34 @@ class NabatatiViewModel(
         name: String,
         wateringIntervalDays: Int,
         fertilizingIntervalDays: Int,
+        pruningIntervalDays: Int = 30,
+        waterReminderEnabled: Boolean = true,
+        fertilizeReminderEnabled: Boolean = false,
+        pruneReminderEnabled: Boolean = false,
+        reminderHour: Int = 8,
+        reminderMinute: Int = 0,
         selectedPhotoUri: Uri?,
         existingPhotoPath: String?,
         removePhoto: Boolean,
         onSaved: () -> Unit
     ) {
         viewModelScope.launch {
-            repository.savePlant(
+            val savedPlant = repository.savePlant(
                 editingId = editingId,
                 name = name,
                 wateringIntervalDays = wateringIntervalDays,
                 fertilizingIntervalDays = fertilizingIntervalDays,
+                pruningIntervalDays = pruningIntervalDays,
+                waterReminderEnabled = waterReminderEnabled,
+                fertilizeReminderEnabled = fertilizeReminderEnabled,
+                pruneReminderEnabled = pruneReminderEnabled,
+                reminderHour = reminderHour,
+                reminderMinute = reminderMinute,
                 selectedPhotoUri = selectedPhotoUri,
                 existingPhotoPath = existingPhotoPath,
                 removePhoto = removePhoto
             )
+            ReminderScheduler.schedulePlantReminder(getApplication(), savedPlant)
             onSaved()
         }
     }
@@ -274,6 +402,7 @@ class NabatatiViewModel(
     fun deletePlant(plant: PlantEntity, onDeleted: () -> Unit) {
         viewModelScope.launch {
             repository.deletePlant(plant)
+            ReminderScheduler.cancelPlantReminder(getApplication(), plant.id)
             onDeleted()
         }
     }
@@ -290,15 +419,68 @@ class NabatatiViewModel(
         }
     }
 
+    fun setWeeklyCalendarReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            reminderPreferences.setWeeklyCalendarReminderEnabled(enabled)
+            val app = getApplication<Application>()
+            if (enabled) {
+                ReminderScheduler.scheduleWeeklyCalendarReminder(app, replaceExisting = true)
+            } else {
+                ReminderScheduler.cancelWeeklyCalendarReminder(app)
+            }
+        }
+    }
+
     fun sendTestNotification() {
         viewModelScope.launch {
             val duePlants = repository.getPlantsNeedingWaterToday(uiState.value.climateSettings)
             NotificationHelper.showWateringReminderNotification(
                 context = getApplication(),
                 plantsNeedingWater = duePlants,
-                isPreview = true
+                isPreview = true,
+                language = uiState.value.appLanguage
             )
         }
+    }
+
+    // History management
+    fun deleteDiagnosisHistoryItem(item: DiagnosisHistoryEntity) {
+        viewModelScope.launch {
+            repository.deleteDiagnosisHistory(item)
+            snackbarFlow.value = currentStrings().historyDeletedSnackbar
+        }
+    }
+
+    fun clearAllDiagnosisHistory() {
+        viewModelScope.launch {
+            repository.clearDiagnosisHistory()
+            snackbarFlow.value = currentStrings().historyClearedSnackbar
+        }
+    }
+
+    fun deleteIdentificationHistoryItem(item: IdentificationHistoryEntity) {
+        viewModelScope.launch {
+            repository.deleteIdentificationHistory(item)
+            snackbarFlow.value = currentStrings().historyDeletedSnackbar
+        }
+    }
+
+    fun clearAllIdentificationHistory() {
+        viewModelScope.launch {
+            repository.clearIdentificationHistory()
+            snackbarFlow.value = currentStrings().historyClearedSnackbar
+        }
+    }
+
+    fun clearAllCareLogs() {
+        viewModelScope.launch {
+            repository.clearAllCareLogs()
+            snackbarFlow.value = currentStrings().historyClearedSnackbar
+        }
+    }
+
+    fun showSnackbarMessage(message: String) {
+        snackbarFlow.value = message
     }
 
     fun clearSnackbar() {

@@ -17,12 +17,14 @@ class DailyWateringWorker(
         }
 
         val climate = app.reminderPreferences.getClimateSettingsOnce()
+        val language = app.reminderPreferences.getAppLanguageOnce()
         val duePlants = app.plantRepository.getPlantsNeedingWaterToday(climate)
         if (duePlants.isNotEmpty()) {
             NotificationHelper.showWateringReminderNotification(
                 context = applicationContext,
                 plantsNeedingWater = duePlants,
-                isPreview = false
+                isPreview = false,
+                language = language
             )
         }
         return Result.success()

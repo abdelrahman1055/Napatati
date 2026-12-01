@@ -20,10 +20,12 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -45,55 +47,66 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.ai.configureAppCheck
+import com.example.i18n.AppStrings
 import com.example.notifications.NotificationHelper
 import com.example.ui.AddEditPlantScreen
 import com.example.ui.DiagnoseDiseaseScreen
+import com.example.ui.DiagnosisHistoryScreen
 import com.example.ui.EgyptCalendarScreen
 import com.example.ui.HomeScreen
+import com.example.ui.IdentificationHistoryScreen
 import com.example.ui.IdentifyPlantScreen
 import com.example.ui.NabatatiViewModel
 import com.example.ui.PlantDetailScreen
 import com.example.ui.PlantPrefill
+import com.example.ui.SettingsScreen
 import com.example.ui.components.ClimateSettingsDialog
+import com.example.ui.components.PoliteNotificationPermissionDialog
 import com.example.ui.components.ReminderSettingsDialog
 import com.example.ui.theme.NabatatiTheme
 
 private enum class AppTab(
-    val labelRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val testTag: String
 ) {
     MY_PLANTS(
-        labelRes = R.string.nav_my_plants,
         selectedIcon = Icons.Rounded.Eco,
         unselectedIcon = Icons.Outlined.Eco,
         testTag = "nav_tab_my_plants"
     ),
     IDENTIFY(
-        labelRes = R.string.nav_identify,
         selectedIcon = Icons.Rounded.PhotoCamera,
         unselectedIcon = Icons.Outlined.PhotoCamera,
         testTag = "nav_tab_identify"
     ),
     DIAGNOSE(
-        labelRes = R.string.nav_diagnose,
         selectedIcon = Icons.Rounded.MedicalServices,
         unselectedIcon = Icons.Outlined.MedicalServices,
         testTag = "nav_tab_diagnose"
     ),
     CALENDAR(
-        labelRes = R.string.nav_egypt_calendar,
         selectedIcon = Icons.Rounded.CalendarMonth,
         unselectedIcon = Icons.Outlined.CalendarMonth,
         testTag = "nav_tab_calendar"
-    )
+    ),
+    SETTINGS(
+        selectedIcon = Icons.Rounded.Settings,
+        unselectedIcon = Icons.Outlined.Settings,
+        testTag = "nav_tab_settings"
+    );
+
+    fun label(strings: AppStrings): String = when (this) {
+        MY_PLANTS -> strings.navMyPlants
+        IDENTIFY -> strings.navIdentify
+        DIAGNOSE -> strings.navDiagnose
+        CALENDAR -> strings.navCalendar
+        SETTINGS -> strings.navSettings
+    }
 }
 
 private sealed interface AppRoute {
@@ -104,33 +117,49 @@ private sealed interface AppRoute {
         val prefill: PlantPrefill? = null
     ) : AppRoute
     data class DiagnoseForPlant(val plantId: Long) : AppRoute
+    data class DiagnosisHistory(val returnToTab: AppTab = AppTab.DIAGNOSE) : AppRoute
+    data class IdentificationHistory(val returnToTab: AppTab = AppTab.IDENTIFY) : AppRoute
 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        configureAppCheck(this, intent)
         enableEdgeToEdge()
         setContent {
-            NabatatiTheme {
-                NabatatiAppContent()
-            }
+            NabatatiAppRoot()
         }
     }
 }
 
 @Composable
-private fun NabatatiAppContent() {
+private fun NabatatiAppRoot() {
     val context = LocalContext.current
     val app = context.applicationContext as NabatatiApplication
     val viewModel: NabatatiViewModel = viewModel(factory = NabatatiViewModel.Factory(app))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    NabatatiTheme(
+        appLanguage = uiState.appLanguage,
+        themeMode = uiState.appThemeMode
+    ) {
+        NabatatiAppContent(viewModel = viewModel, uiState = uiState)
+    }
+}
+
+@Composable
+private fun NabatatiAppContent(
+    viewModel: NabatatiViewModel,
+    uiState: com.example.ui.HomeUiState
+) {
+    val context = LocalContext.current
+    val strings = com.example.i18n.LocalAppStrings.current
     val identifyState by viewModel.identifyState.collectAsStateWithLifecycle()
     val diagnoseState by viewModel.diagnoseState.collectAsStateWithLifecycle()
 
     var currentRoute by remember { mutableStateOf<AppRoute>(AppRoute.Tabs()) }
     var showReminderDialog by rememberSaveable { mutableStateOf(false) }
     var showClimateDialog by rememberSaveable { mutableStateOf(false) }
+    var showPolitePermissionDialog by rememberSaveable { mutableStateOf(false) }
     var hasNotificationPermission by remember {
         mutableStateOf(NotificationHelper.hasNotificationPermission(context))
     }
@@ -142,9 +171,17 @@ private fun NabatatiAppContent() {
         }
     )
 
-    val requestNotificationPermission = {
+    val launchNativeNotificationPermission = {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            hasNotificationPermission = true
+        }
+    }
+
+    val requestNotificationPermissionPolitely = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
+            showPolitePermissionDialog = true
         } else {
             hasNotificationPermission = true
         }
@@ -183,18 +220,19 @@ private fun NabatatiAppContent() {
                             NavigationBar {
                                 AppTab.entries.forEach { tab ->
                                     val selected = activeTab == tab
+                                    val label = tab.label(strings)
                                     NavigationBarItem(
                                         selected = selected,
                                         onClick = { switchTab(tab) },
                                         icon = {
                                             Icon(
                                                 imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                                contentDescription = stringResource(tab.labelRes)
+                                                contentDescription = label
                                             )
                                         },
                                         label = {
                                             Text(
-                                                text = stringResource(tab.labelRes),
+                                                text = label,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -215,20 +253,18 @@ private fun NabatatiAppContent() {
                             NavigationRail {
                                 AppTab.entries.forEach { tab ->
                                     val selected = activeTab == tab
+                                    val label = tab.label(strings)
                                     NavigationRailItem(
                                         selected = selected,
                                         onClick = { switchTab(tab) },
                                         icon = {
                                             Icon(
                                                 imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                                contentDescription = stringResource(tab.labelRes)
+                                                contentDescription = label
                                             )
                                         },
                                         label = {
-                                            Text(
-                                                text = stringResource(tab.labelRes),
-                                                maxLines = 1
-                                            )
+                                            Text(text = label, maxLines = 1)
                                         },
                                         modifier = Modifier.testTag(tab.testTag)
                                     )
@@ -242,7 +278,7 @@ private fun NabatatiAppContent() {
                                     HomeScreen(
                                         uiState = uiState,
                                         hasNotificationPermission = hasNotificationPermission,
-                                        onRequestNotificationPermission = requestNotificationPermission,
+                                        onRequestNotificationPermission = requestNotificationPermissionPolitely,
                                         onOpenReminderSettings = { showReminderDialog = true },
                                         onOpenClimateSettings = { showClimateDialog = true },
                                         onIdentifyPlantClick = { switchTab(AppTab.IDENTIFY) },
@@ -260,10 +296,14 @@ private fun NabatatiAppContent() {
                                 AppTab.IDENTIFY -> {
                                     IdentifyPlantScreen(
                                         identifyState = identifyState,
+                                        historyCount = uiState.identificationHistory.size,
                                         showBackButton = false,
                                         onImageSelected = { uri -> viewModel.identifyPlant(uri) },
                                         onRetry = { uri -> viewModel.identifyPlant(uri) },
                                         onReset = { viewModel.resetIdentifyState() },
+                                        onOpenHistory = {
+                                            currentRoute = AppRoute.IdentificationHistory(AppTab.IDENTIFY)
+                                        },
                                         onAddToMyPlants = { result, photoUri ->
                                             currentRoute = AppRoute.AddEdit(
                                                 editingPlantId = null,
@@ -284,10 +324,14 @@ private fun NabatatiAppContent() {
                                         diagnoseState = diagnoseState,
                                         plants = uiState.plants,
                                         targetPlant = null,
+                                        historyCount = uiState.diagnosisHistory.size,
                                         showBackButton = false,
                                         onImageSelected = { uri -> viewModel.diagnosePlant(uri) },
                                         onRetry = { uri -> viewModel.diagnosePlant(uri) },
                                         onReset = { viewModel.resetDiagnoseState() },
+                                        onOpenHistory = {
+                                            currentRoute = AppRoute.DiagnosisHistory(AppTab.DIAGNOSE)
+                                        },
                                         onSaveToPlant = { chosenPlant, result ->
                                             viewModel.saveDiagnosisToPlant(chosenPlant, result) {
                                                 viewModel.resetDiagnoseState()
@@ -304,6 +348,45 @@ private fun NabatatiAppContent() {
                                         onAddPlantFromCalendar = { entry ->
                                             viewModel.addPlantFromCalendar(entry)
                                         }
+                                    )
+                                }
+
+                                AppTab.SETTINGS -> {
+                                    SettingsScreen(
+                                        uiState = uiState,
+                                        hasNotificationPermission = hasNotificationPermission,
+                                        onRequestNotificationPermission = requestNotificationPermissionPolitely,
+                                        onToggleDailyReminder = { enabled ->
+                                            if (enabled && !hasNotificationPermission) {
+                                                requestNotificationPermissionPolitely()
+                                            }
+                                            viewModel.setReminderEnabled(enabled)
+                                        },
+                                        onToggleWeeklyCalendarReminder = { enabled ->
+                                            if (enabled && !hasNotificationPermission) {
+                                                requestNotificationPermissionPolitely()
+                                            }
+                                            viewModel.setWeeklyCalendarReminderEnabled(enabled)
+                                        },
+                                        onTestNotification = {
+                                            if (!hasNotificationPermission) {
+                                                requestNotificationPermissionPolitely()
+                                            } else {
+                                                viewModel.sendTestNotification()
+                                            }
+                                        },
+                                        onSelectLanguage = { lang -> viewModel.setAppLanguage(lang) },
+                                        onSelectTheme = { mode -> viewModel.setAppThemeMode(mode) },
+                                        onOpenDiagnosisHistory = {
+                                            currentRoute = AppRoute.DiagnosisHistory(AppTab.SETTINGS)
+                                        },
+                                        onOpenIdentificationHistory = {
+                                            currentRoute = AppRoute.IdentificationHistory(AppTab.SETTINGS)
+                                        },
+                                        onClearDiagnosisHistory = { viewModel.clearAllDiagnosisHistory() },
+                                        onClearIdentificationHistory = { viewModel.clearAllIdentificationHistory() },
+                                        onClearAllCareLogs = { viewModel.clearAllCareLogs() },
+                                        onShowMessage = { msg -> viewModel.showSnackbarMessage(msg) }
                                     )
                                 }
                             }
@@ -338,6 +421,20 @@ private fun NabatatiAppContent() {
                     },
                     onWatered = { viewModel.markWatered(plant) },
                     onFertilized = { viewModel.markFertilized(plant) },
+                    onPruned = { viewModel.markPruned(plant) },
+                    onUpdateReminders = { wEn, fEn, pEn, hr, min, wDays, fDays, pDays ->
+                        viewModel.updatePlantReminders(
+                            plantId = plant.entity.id,
+                            waterEnabled = wEn,
+                            fertilizeEnabled = fEn,
+                            pruneEnabled = pEn,
+                            hour = hr,
+                            minute = min,
+                            wateringDays = wDays,
+                            fertilizingDays = fDays,
+                            pruningDays = pDays
+                        )
+                    },
                     onDiagnosePlant = {
                         viewModel.resetDiagnoseState()
                         currentRoute = AppRoute.DiagnoseForPlant(plant.entity.id)
@@ -353,10 +450,14 @@ private fun NabatatiAppContent() {
                 diagnoseState = diagnoseState,
                 plants = uiState.plants,
                 targetPlant = targetPlant,
+                historyCount = uiState.diagnosisHistory.size,
                 showBackButton = true,
                 onImageSelected = { uri -> viewModel.diagnosePlant(uri) },
                 onRetry = { uri -> viewModel.diagnosePlant(uri) },
                 onReset = { viewModel.resetDiagnoseState() },
+                onOpenHistory = {
+                    currentRoute = AppRoute.DiagnosisHistory(AppTab.DIAGNOSE)
+                },
                 onSaveToPlant = { chosenPlant, result ->
                     viewModel.saveDiagnosisToPlant(chosenPlant, result) {
                         viewModel.resetDiagnoseState()
@@ -367,6 +468,27 @@ private fun NabatatiAppContent() {
                     viewModel.resetDiagnoseState()
                     currentRoute = AppRoute.Detail(route.plantId)
                 }
+            )
+        }
+
+        is AppRoute.DiagnosisHistory -> {
+            DiagnosisHistoryScreen(
+                items = uiState.diagnosisHistory,
+                onDeleteItem = { item -> viewModel.deleteDiagnosisHistoryItem(item) },
+                onClearAll = { viewModel.clearAllDiagnosisHistory() },
+                onBack = { currentRoute = AppRoute.Tabs(route.returnToTab) }
+            )
+        }
+
+        is AppRoute.IdentificationHistory -> {
+            IdentificationHistoryScreen(
+                items = uiState.identificationHistory,
+                onAddToMyPlants = { prefill ->
+                    currentRoute = AppRoute.AddEdit(editingPlantId = null, prefill = prefill)
+                },
+                onDeleteItem = { item -> viewModel.deleteIdentificationHistoryItem(item) },
+                onClearAll = { viewModel.clearAllIdentificationHistory() },
+                onBack = { currentRoute = AppRoute.Tabs(route.returnToTab) }
             )
         }
 
@@ -386,12 +508,18 @@ private fun NabatatiAppContent() {
                         AppRoute.Tabs(AppTab.MY_PLANTS)
                     }
                 },
-                onSave = { editingId, name, wateringDays, fertilizingDays, photoUri, existingPath, removePhoto ->
+                onSave = { editingId, name, wateringDays, fertilizingDays, pruningDays, wEn, fEn, pEn, hour, min, photoUri, existingPath, removePhoto ->
                     viewModel.savePlant(
                         editingId = editingId,
                         name = name,
                         wateringIntervalDays = wateringDays,
                         fertilizingIntervalDays = fertilizingDays,
+                        pruningIntervalDays = pruningDays,
+                        waterReminderEnabled = wEn,
+                        fertilizeReminderEnabled = fEn,
+                        pruneReminderEnabled = pEn,
+                        reminderHour = hour,
+                        reminderMinute = min,
                         selectedPhotoUri = photoUri,
                         existingPhotoPath = existingPath,
                         removePhoto = removePhoto
@@ -410,15 +538,22 @@ private fun NabatatiAppContent() {
     if (showReminderDialog) {
         ReminderSettingsDialog(
             reminderEnabled = uiState.reminderEnabled,
+            weeklyCalendarReminderEnabled = uiState.weeklyCalendarReminderEnabled,
             onToggleReminder = { enabled ->
                 if (enabled && !hasNotificationPermission) {
-                    requestNotificationPermission()
+                    requestNotificationPermissionPolitely()
                 }
                 viewModel.setReminderEnabled(enabled)
             },
+            onToggleWeeklyCalendar = { enabled ->
+                if (enabled && !hasNotificationPermission) {
+                    requestNotificationPermissionPolitely()
+                }
+                viewModel.setWeeklyCalendarReminderEnabled(enabled)
+            },
             onTestNotification = {
                 if (!hasNotificationPermission) {
-                    requestNotificationPermission()
+                    requestNotificationPermissionPolitely()
                 } else {
                     viewModel.sendTestNotification()
                 }
@@ -432,6 +567,16 @@ private fun NabatatiAppContent() {
             climate = uiState.climateSettings,
             onUpdate = { updated -> viewModel.updateClimateSettings(updated) },
             onDismiss = { showClimateDialog = false }
+        )
+    }
+
+    if (showPolitePermissionDialog) {
+        PoliteNotificationPermissionDialog(
+            onAllow = {
+                showPolitePermissionDialog = false
+                launchNativeNotificationPermission()
+            },
+            onDismiss = { showPolitePermissionDialog = false }
         )
     }
 }

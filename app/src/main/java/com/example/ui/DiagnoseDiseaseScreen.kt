@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Healing
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.PhotoCamera
@@ -45,6 +46,8 @@ import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -73,7 +76,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -81,10 +83,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.example.R
 import com.example.ai.PlantDiagnosisResult
 import com.example.data.PlantEntity
 import com.example.data.PlantItem
+import com.example.i18n.AppStrings
+import com.example.i18n.LocalAppStrings
 import com.example.ui.components.PlantPhotoThumbnail
 import com.example.ui.theme.DueTodayAmber
 import com.example.ui.theme.DueTodayContainer
@@ -97,10 +100,12 @@ fun DiagnoseDiseaseScreen(
     diagnoseState: DiagnoseUiState,
     plants: List<PlantItem>,
     targetPlant: PlantEntity?,
+    historyCount: Int = 0,
     showBackButton: Boolean,
     onImageSelected: (Uri) -> Unit,
     onRetry: (Uri) -> Unit,
     onReset: () -> Unit,
+    onOpenHistory: () -> Unit,
     onSaveToPlant: (PlantEntity, PlantDiagnosisResult) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -109,6 +114,7 @@ fun DiagnoseDiseaseScreen(
         BackHandler { onBack() }
     }
 
+    val strings = LocalAppStrings.current
     val context = LocalContext.current
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
     var showCameraDeniedNotice by remember { mutableStateOf(false) }
@@ -188,7 +194,7 @@ fun DiagnoseDiseaseScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.cd_back)
+                                contentDescription = strings.cdBack
                             )
                         }
                     }
@@ -196,7 +202,7 @@ fun DiagnoseDiseaseScreen(
                 title = {
                     Column {
                         Text(
-                            text = stringResource(R.string.diagnose_disease_title),
+                            text = strings.diagnoseDiseaseTitle,
                             style = MaterialTheme.typography.titleLarge
                         )
                         if (targetPlant != null) {
@@ -204,6 +210,28 @@ fun DiagnoseDiseaseScreen(
                                 text = targetPlant.name,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = onOpenHistory,
+                        modifier = Modifier.testTag("diagnose_history_button")
+                    ) {
+                        if (historyCount > 0) {
+                            BadgedBox(badge = { Badge { Text(historyCount.toString()) } }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.History,
+                                    contentDescription = strings.diagnosisHistoryTitle,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.History,
+                                contentDescription = strings.diagnosisHistoryTitle,
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -232,7 +260,7 @@ fun DiagnoseDiseaseScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = stringResource(R.string.camera_permission_denied),
+                            text = strings.cameraPermissionDenied,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(14.dp)
@@ -243,14 +271,15 @@ fun DiagnoseDiseaseScreen(
                 when (diagnoseState) {
                     DiagnoseUiState.Idle -> {
                         DiagnoseCaptureCard(
+                            strings = strings,
                             onCameraClick = onCameraClick,
                             onGalleryClick = onGalleryClick
                         )
-                        ApproximateDisclaimerBanner()
+                        ApproximateDisclaimerBanner(strings)
                     }
 
                     is DiagnoseUiState.Loading -> {
-                        DiagnosePhotoPreview(uri = diagnoseState.photoUri)
+                        DiagnosePhotoPreview(strings = strings, uri = diagnoseState.photoUri)
                         Card(
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -266,11 +295,11 @@ fun DiagnoseDiseaseScreen(
                             ) {
                                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                                 Text(
-                                    text = stringResource(R.string.analyzing_disease),
+                                    text = strings.analyzingDisease,
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
-                                    text = stringResource(R.string.analyzing_disease_hint),
+                                    text = diagnoseState.statusHint ?: strings.analyzingDiseaseHint,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
@@ -280,7 +309,7 @@ fun DiagnoseDiseaseScreen(
                     }
 
                     is DiagnoseUiState.Error -> {
-                        diagnoseState.photoUri?.let { DiagnosePhotoPreview(uri = it) }
+                        diagnoseState.photoUri?.let { DiagnosePhotoPreview(strings = strings, uri = it) }
                         Card(
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(
@@ -319,6 +348,7 @@ fun DiagnoseDiseaseScreen(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(48.dp)
+                                                .testTag("diagnose_retry_button")
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.Refresh,
@@ -326,7 +356,7 @@ fun DiagnoseDiseaseScreen(
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text(stringResource(R.string.retry))
+                                            Text(strings.retryButton)
                                         }
                                     }
                                     OutlinedButton(
@@ -336,7 +366,7 @@ fun DiagnoseDiseaseScreen(
                                             .weight(1f)
                                             .height(48.dp)
                                     ) {
-                                        Text(stringResource(R.string.analyze_another_photo))
+                                        Text(strings.analyzeAnotherPhoto)
                                     }
                                 }
                             }
@@ -345,12 +375,10 @@ fun DiagnoseDiseaseScreen(
 
                     is DiagnoseUiState.Success -> {
                         val result = diagnoseState.result
-                        DiagnosePhotoPreview(uri = diagnoseState.photoUri)
+                        DiagnosePhotoPreview(strings = strings, uri = diagnoseState.photoUri)
 
-                        // Approximate Diagnosis Disclaimer
-                        ApproximateDisclaimerBanner()
+                        ApproximateDisclaimerBanner(strings)
 
-                        // Issue Header + Probable Cause Card
                         Card(
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -399,7 +427,7 @@ fun DiagnoseDiseaseScreen(
                                 }
 
                                 Text(
-                                    text = stringResource(R.string.label_probable_cause),
+                                    text = strings.labelProbableCause,
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -411,7 +439,6 @@ fun DiagnoseDiseaseScreen(
                             }
                         }
 
-                        // Step-by-step Treatment Card
                         if (result.treatmentSteps.isNotEmpty()) {
                             Card(
                                 shape = RoundedCornerShape(22.dp),
@@ -433,7 +460,7 @@ fun DiagnoseDiseaseScreen(
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
-                                            text = stringResource(R.string.label_treatment_steps),
+                                            text = strings.labelTreatmentSteps,
                                             style = MaterialTheme.typography.titleMedium
                                         )
                                     }
@@ -469,7 +496,6 @@ fun DiagnoseDiseaseScreen(
                             }
                         }
 
-                        // Prevention Tip
                         if (result.preventionTip.isNotBlank()) {
                             Card(
                                 shape = RoundedCornerShape(20.dp),
@@ -494,7 +520,7 @@ fun DiagnoseDiseaseScreen(
                                     )
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(
-                                            text = stringResource(R.string.label_prevention_tip),
+                                            text = strings.labelPreventionTip,
                                             style = MaterialTheme.typography.titleSmall,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
@@ -508,7 +534,6 @@ fun DiagnoseDiseaseScreen(
                             }
                         }
 
-                        // Save in Plant Log CTA
                         Button(
                             onClick = {
                                 if (targetPlant != null) {
@@ -530,7 +555,7 @@ fun DiagnoseDiseaseScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.save_in_plant_log),
+                                text = strings.saveInPlantLog,
                                 style = MaterialTheme.typography.titleSmall
                             )
                         }
@@ -542,7 +567,7 @@ fun DiagnoseDiseaseScreen(
                                 .fillMaxWidth()
                                 .height(48.dp)
                         ) {
-                            Text(text = stringResource(R.string.analyze_another_photo))
+                            Text(text = strings.analyzeAnotherPhoto)
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -554,6 +579,7 @@ fun DiagnoseDiseaseScreen(
 
     if (showPlantPickerDialog && diagnoseState is DiagnoseUiState.Success) {
         PlantSelectionForDiagnosisDialog(
+            strings = strings,
             plants = plants,
             onSelectPlant = { chosen ->
                 showPlantPickerDialog = false
@@ -565,7 +591,7 @@ fun DiagnoseDiseaseScreen(
 }
 
 @Composable
-private fun ApproximateDisclaimerBanner() {
+private fun ApproximateDisclaimerBanner(strings: AppStrings) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = DueTodayContainer,
@@ -586,7 +612,7 @@ private fun ApproximateDisclaimerBanner() {
                 modifier = Modifier.size(20.dp)
             )
             Text(
-                text = stringResource(R.string.diagnose_disclaimer),
+                text = strings.diagnoseDisclaimer,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
                 color = OnDueTodayContainer
@@ -597,6 +623,7 @@ private fun ApproximateDisclaimerBanner() {
 
 @Composable
 private fun DiagnoseCaptureCard(
+    strings: AppStrings,
     onCameraClick: () -> Unit,
     onGalleryClick: () -> Unit
 ) {
@@ -626,13 +653,13 @@ private fun DiagnoseCaptureCard(
             }
 
             Text(
-                text = stringResource(R.string.diagnose_disease_title),
+                text = strings.diagnoseDiseaseTitle,
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center
             )
 
             Text(
-                text = stringResource(R.string.diagnose_disease_subtitle),
+                text = strings.diagnoseDiseaseSubtitle,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -655,7 +682,7 @@ private fun DiagnoseCaptureCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.take_photo_camera),
+                    text = strings.takePhotoCamera,
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -675,7 +702,7 @@ private fun DiagnoseCaptureCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.pick_photo_gallery),
+                    text = strings.pickPhotoGallery,
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -684,14 +711,14 @@ private fun DiagnoseCaptureCard(
 }
 
 @Composable
-private fun DiagnosePhotoPreview(uri: Uri) {
+private fun DiagnosePhotoPreview(strings: AppStrings, uri: Uri) {
     val context = LocalContext.current
     AsyncImage(
         model = ImageRequest.Builder(context)
             .data(uri)
             .crossfade(true)
             .build(),
-        contentDescription = stringResource(R.string.diagnose_disease_title),
+        contentDescription = strings.diagnoseDiseaseTitle,
         contentScale = ContentScale.Crop,
         modifier = Modifier
             .fillMaxWidth()
@@ -703,6 +730,7 @@ private fun DiagnosePhotoPreview(uri: Uri) {
 
 @Composable
 private fun PlantSelectionForDiagnosisDialog(
+    strings: AppStrings,
     plants: List<PlantItem>,
     onSelectPlant: (PlantEntity) -> Unit,
     onDismiss: () -> Unit
@@ -711,14 +739,14 @@ private fun PlantSelectionForDiagnosisDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = stringResource(R.string.select_plant_for_diagnosis),
+                text = strings.selectPlantForDiagnosis,
                 style = MaterialTheme.typography.titleLarge
             )
         },
         text = {
             if (plants.isEmpty()) {
                 Text(
-                    text = stringResource(R.string.no_plants_for_diagnosis),
+                    text = strings.noPlantsForDiagnosis,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -762,7 +790,7 @@ private fun PlantSelectionForDiagnosisDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.cancel))
+                Text(text = strings.cancel)
             }
         }
     )

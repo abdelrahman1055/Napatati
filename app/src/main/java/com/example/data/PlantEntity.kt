@@ -12,5 +12,12 @@ data class PlantEntity(
     val fertilizingIntervalDays: Int,
     val lastWateredEpochDay: Long,
     val lastFertilizedEpochDay: Long,
-    val createdAtMillis: Long = System.currentTimeMillis()
+    val createdAtMillis: Long = System.currentTimeMillis(),
+    val pruningIntervalDays: Int = 30,
+    val lastPrunedEpochDay: Long = 0L,
+    val waterReminderEnabled: Boolean = true,
+    val fertilizeReminderEnabled: Boolean = false,
+    val pruneReminderEnabled: Boolean = false,
+    val reminderHour: Int = 8,
+    val reminderMinute: Int = 0
 )

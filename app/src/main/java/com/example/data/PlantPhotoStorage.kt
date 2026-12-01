@@ -17,35 +17,45 @@ class PlantPhotoStorage(private val context: Context) {
             if (!exists()) mkdirs()
         }
 
-    suspend fun savePhotoFromUri(uri: Uri): String? = withContext(Dispatchers.IO) {
-        runCatching {
-            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: return@withContext null
+    private val historyPhotosDir: File
+        get() = File(context.filesDir, "history_photos").apply {
+            if (!exists()) mkdirs()
+        }
 
-            val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, boundsOptions)
+    suspend fun savePhotoFromUri(uri: Uri): String? = saveScaledPhoto(uri, photosDir, "plant")
 
-            val maxDimension = 1024
-            var sampleSize = 1
-            while (
-                boundsOptions.outWidth / sampleSize > maxDimension ||
-                boundsOptions.outHeight / sampleSize > maxDimension
-            ) {
-                sampleSize *= 2
-            }
+    suspend fun saveHistoryPhotoFromUri(uri: Uri): String? = saveScaledPhoto(uri, historyPhotosDir, "hist")
 
-            val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOptions)
-                ?: return@withContext null
+    private suspend fun saveScaledPhoto(uri: Uri, targetDir: File, prefix: String): String? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: return@withContext null
 
-            val targetFile = File(photosDir, "plant_${UUID.randomUUID()}.jpg")
-            FileOutputStream(targetFile).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
-            }
-            bitmap.recycle()
-            targetFile.absolutePath
-        }.getOrNull()
-    }
+                val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, boundsOptions)
+
+                val maxDimension = 1024
+                var sampleSize = 1
+                while (
+                    boundsOptions.outWidth / sampleSize > maxDimension ||
+                    boundsOptions.outHeight / sampleSize > maxDimension
+                ) {
+                    sampleSize *= 2
+                }
+
+                val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOptions)
+                    ?: return@withContext null
+
+                val targetFile = File(targetDir, "${prefix}_${UUID.randomUUID()}.jpg")
+                FileOutputStream(targetFile).use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                }
+                bitmap.recycle()
+                targetFile.absolutePath
+            }.getOrNull()
+        }
 
     suspend fun deletePhoto(path: String?) = withContext(Dispatchers.IO) {
         if (path.isNullOrBlank()) return@withContext
@@ -54,6 +64,22 @@ class PlantPhotoStorage(private val context: Context) {
             if (file.exists() && file.parentFile?.absolutePath == photosDir.absolutePath) {
                 file.delete()
             }
+        }
+    }
+
+    suspend fun deleteHistoryPhoto(path: String?) = withContext(Dispatchers.IO) {
+        if (path.isNullOrBlank()) return@withContext
+        runCatching {
+            val file = File(path)
+            if (file.exists() && file.parentFile?.absolutePath == historyPhotosDir.absolutePath) {
+                file.delete()
+            }
+        }
+    }
+
+    suspend fun clearAllHistoryPhotos() = withContext(Dispatchers.IO) {
+        runCatching {
+            historyPhotosDir.listFiles()?.forEach { it.delete() }
         }
     }
 }
