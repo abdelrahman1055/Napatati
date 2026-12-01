@@ -72,7 +72,7 @@ class PlantDiseaseService(private val context: Context) {
         val weather = climate.weatherCondition
 
         return try {
-            val response = withTimeout(60_000L) {
+            val jsonText = AiModelFallback.generateText(diagnosisSchema) { model ->
                 model.generateContent(
                     content {
                         image(bitmap)
@@ -86,9 +86,7 @@ class PlantDiseaseService(private val context: Context) {
                     }
                 )
             }
-            val jsonText = response.text
-                ?: throw IllegalStateException("لم يُرجع النموذج أي نتيجة.")
-            parseDiagnosis(jsonText)
+                        parseDiagnosis(jsonText)
         } finally {
             if (!bitmap.isRecycled) {
                 bitmap.recycle()
