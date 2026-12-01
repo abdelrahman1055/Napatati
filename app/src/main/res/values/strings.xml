@@ -126,4 +126,6 @@
     <string name="added_from_calendar_snackbar">تمت إضافة %1$s إلى نباتاتي</string>
     <string name="already_in_garden_badge">موجودة في نباتاتك</string>
     <string name="diagnose_not_clear">لم تتضح مشكلة أو أوراق نبتة في الصورة. جرّب تصوير الورقة المصابة عن قرب في إضاءة واضحة.</string>
+    <string name="author_credit_name">تطبيق من صنع عبدالرحمن سامي</string>
+    <string name="author_credit_email">Abdelrahman Samy · abdelrahman1055@gmail.com</string>
 </resources>
