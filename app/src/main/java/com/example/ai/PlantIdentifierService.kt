@@ -97,7 +97,7 @@ class PlantIdentifierService(private val context: Context) {
         val activeWeather = climate.weatherCondition
 
         return try {
-            val response = withTimeout(60_000L) {
+            val jsonText = AiModelFallback.generateText(plantSchema) { model ->
                 model.generateContent(
                     content {
                         image(bitmap)
@@ -112,9 +112,7 @@ class PlantIdentifierService(private val context: Context) {
                     }
                 )
             }
-            val jsonText = response.text
-                ?: throw IllegalStateException("لم يُرجع النموذج أي نتيجة.")
-            val parsed = parseResult(jsonText)
+                        val parsed = parseResult(jsonText)
             alignKnownDefaultsIfApplicable(parsed, climate)
         } finally {
             if (!bitmap.isRecycled) {
