@@ -1,7 +1,7 @@
 name: Build Nabatati APK
 on:
   push:
-    branches: [nabatati-apk-build-v2]
+    branches: [napatati-proxy-build]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,12 +22,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
-      - name: Write .env with the Gemini API key
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Write placeholder .env (no secrets, the Gemini key lives on the proxy)
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then echo "GEMINI_API_KEY secret is empty"; exit 1; fi
-          printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
+          printf 'GEMINI_API_KEY=proxy-managed\n' > .env
           cp .env app/.env
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
@@ -35,3 +32,4 @@ jobs:
         with:
           name: Nabatati-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
