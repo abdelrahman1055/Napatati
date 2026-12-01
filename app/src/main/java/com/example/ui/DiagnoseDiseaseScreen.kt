@@ -247,6 +247,7 @@ fun DiagnoseDiseaseScreen(
                             onGalleryClick = onGalleryClick
                         )
                         ApproximateDisclaimerBanner()
+                        DiagnosisHistorySection()
                     }
 
                     is DiagnoseUiState.Loading -> {
