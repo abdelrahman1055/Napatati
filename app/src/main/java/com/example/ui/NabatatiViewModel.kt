@@ -10,6 +10,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.NabatatiApplication
 import com.example.R
 import com.example.ai.PlantDiagnosisResult
+import com.example.ai.friendlyAiError
+import com.example.data.DiagnosisHistoryStore
 import com.example.ai.PlantDiseaseService
 import com.example.ai.PlantIdentificationResult
 import com.example.ai.PlantIdentifierService
@@ -144,7 +146,7 @@ class NabatatiViewModel(
                 val detail = e.localizedMessage?.takeIf { it.isNotBlank() }
                 val fallback = getApplication<Application>().getString(R.string.identify_error_generic)
                 _identifyState.value = IdentifyUiState.Error(
-                    message = if (detail != null) "$fallback\n($detail)" else fallback,
+                    message = friendlyAiError(e),
                     photoUri = photoUri
                 )
             }
@@ -167,6 +169,7 @@ class NabatatiViewModel(
                         photoUri = photoUri
                     )
                 } else {
+                    runCatching { DiagnosisHistoryStore.get(getApplication()).add(photoUri, result) }
                     _diagnoseState.value = DiagnoseUiState.Success(
                         result = result,
                         photoUri = photoUri
@@ -185,7 +188,7 @@ class NabatatiViewModel(
                 val detail = e.localizedMessage?.takeIf { it.isNotBlank() }
                 val fallback = getApplication<Application>().getString(R.string.identify_error_generic)
                 _diagnoseState.value = DiagnoseUiState.Error(
-                    message = if (detail != null) "$fallback\n($detail)" else fallback,
+                    message = friendlyAiError(e),
                     photoUri = photoUri
                 )
             }
