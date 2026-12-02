@@ -7,10 +7,13 @@ import android.net.Uri
 import android.util.Base64
 import android.util.Log
 import com.example.i18n.AppStrings
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
@@ -27,12 +30,12 @@ import java.net.UnknownHostException
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-const val PRIMARY_GEMINI_MODEL = "gemini-3.8-flash"
-const val FALLBACK_GEMINI_MODEL = "gemini-3.5-flash-lite"
+const val PRIMARY_GEMINI_MODEL = "gemini-3.5-flash-lite"
+const val FALLBACK_GEMINI_MODEL = "gemini-3.8-flash"
 const val PROXY_BASE_URL = "https://napatati-proxy.abdelrahman1055.workers.dev"
-const val PER_ATTEMPT_TIMEOUT_MS = 45_000L
+const val PER_ATTEMPT_TIMEOUT_MS = 25_000L
+const val HEDGE_DELAY_MS = 7_000L
 const val MAX_AI_IMAGE_DIMENSION_PX = 1024
-val HIGH_DEMAND_RETRY_DELAYS_MS: List<Long> = listOf(2_000L, 4_000L, 8_000L)
 
 enum class AiExecutionStage {
     PRIMARY_INITIAL,
@@ -87,78 +90,69 @@ object GeminiRetryHelper {
         return false
     }
 
+    /**
+     * Fast path: lightest model first. If it is slow (no answer after [hedgeDelayMs]) or fails,
+     * start the next attempt in parallel (second light attempt, then the heavier model) and
+     * return whichever succeeds first. No long waits between retries.
+     */
     suspend fun <T> executeWithRetryAndFallback(
         primaryModelName: String = PRIMARY_GEMINI_MODEL,
         fallbackModelName: String = FALLBACK_GEMINI_MODEL,
-        retryDelaysMs: List<Long> = HIGH_DEMAND_RETRY_DELAYS_MS,
+        hedgeDelayMs: Long = HEDGE_DELAY_MS,
         attemptTimeoutMs: Long = PER_ATTEMPT_TIMEOUT_MS,
-        delayFn: suspend (Long) -> Unit = { delay(it) },
         onStageChange: (stage: AiExecutionStage, retryAttempt: Int) -> Unit = { _, _ -> },
         block: suspend (modelName: String) -> T
-    ): T {
-        onStageChange(AiExecutionStage.PRIMARY_INITIAL, 0)
+    ): T = coroutineScope {
+        val plan = listOf(primaryModelName, primaryModelName, fallbackModelName)
+        val results = Channel<Result<T>>(Channel.UNLIMITED)
+        val jobs = mutableListOf<Job>()
+        var launched = 0
+        var finished = 0
+        var lastError: Throwable = EmptyAiResponseException()
 
-        var lastError: Throwable
-        try {
-            return withTimeout(attemptTimeoutMs) {
-                block(primaryModelName)
+        fun launchNext() {
+            val index = launched
+            launched++
+            when (index) {
+                0 -> onStageChange(AiExecutionStage.PRIMARY_INITIAL, 0)
+                1 -> onStageChange(AiExecutionStage.RETRYING_HIGH_DEMAND, 1)
+                else -> onStageChange(AiExecutionStage.FALLBACK_LIGHTER_MODEL, 0)
             }
-        } catch (e: CancellationException) {
-            if (e !is TimeoutCancellationException) throw e
-            lastError = e
-        } catch (e: Throwable) {
-            lastError = e
-        }
-
-        if (lastError is MissingApiKeyException || lastError is UnreadableImageException) {
-            throw lastError
-        }
-
-        if (isHighDemandOrOverloadedError(lastError)) {
-            for (retryIndex in retryDelaysMs.indices) {
-                val delayMs = retryDelaysMs[retryIndex]
-                runCatching {
-                    Log.w(
-                        TAG,
-                        "Model $primaryModelName busy (503/429/overloaded). Retry ${retryIndex + 1}/${retryDelaysMs.size} in ${delayMs}ms"
-                    )
-                }
-                delayFn(delayMs)
-                onStageChange(AiExecutionStage.RETRYING_HIGH_DEMAND, retryIndex + 1)
-
-                try {
-                    return withTimeout(attemptTimeoutMs) {
-                        block(primaryModelName)
-                    }
-                } catch (e: CancellationException) {
-                    if (e !is TimeoutCancellationException) throw e
-                    lastError = e
-                } catch (e: Throwable) {
-                    lastError = e
-                }
-
-                if (!isHighDemandOrOverloadedError(lastError)) {
-                    break
-                }
+            val model = plan[index]
+            jobs += launch {
+                val r = runCatching { withTimeout(attemptTimeoutMs) { block(model) } }
+                results.send(r)
             }
         }
 
-        // Try lighter alternative model if primary failed after retries (or returned model/timeout error)
-        if (shouldTryFallbackModel(lastError)) {
-            runCatching {
-                Log.w(TAG, "Primary model $primaryModelName failed; switching to fallback model $fallbackModelName")
+        launchNext()
+        while (true) {
+            val waitMs = if (launched < plan.size) hedgeDelayMs else Long.MAX_VALUE
+            val r = withTimeoutOrNull(waitMs) { results.receive() }
+            if (r == null) {
+                // Slow, not failed: start the next attempt in parallel.
+                if (launched < plan.size) launchNext()
+                continue
             }
-            onStageChange(AiExecutionStage.FALLBACK_LIGHTER_MODEL, 0)
-            return try {
-                withTimeout(attemptTimeoutMs) {
-                    block(fallbackModelName)
-                }
-            } catch (e: CancellationException) {
-                if (e !is TimeoutCancellationException) throw e
-                throw e
+            finished++
+            val value = r.getOrNull()
+            if (r.isSuccess) {
+                jobs.forEach { it.cancel() }
+                return@coroutineScope value as T
+            }
+            val err = r.exceptionOrNull()!!
+            if (err is MissingApiKeyException || err is UnreadableImageException) {
+                jobs.forEach { it.cancel() }
+                throw err
+            }
+            lastError = err
+            if (launched < plan.size) {
+                launchNext()
+            } else if (finished >= launched) {
+                throw lastError
             }
         }
-
+        @Suppress("UNREACHABLE_CODE")
         throw lastError
     }
 
@@ -270,14 +264,17 @@ object GeminiRetryHelper {
                     put("responseMimeType", "application/json")
                     put("responseSchema", responseSchema)
                     put("temperature", 0.3)
+                    if (modelName.contains("lite")) {
+                        put("thinkingConfig", JSONObject().put("thinkingLevel", "minimal"))
+                    }
                 }
             )
         }
 
         val connection = (endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
-            connectTimeout = 20_000
-            readTimeout = 45_000
+            connectTimeout = 10_000
+            readTimeout = 25_000
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=UTF-8")
             setRequestProperty("X-Device-Id", deviceId)
@@ -378,4 +375,5 @@ object GeminiRetryHelper {
         return false
     }
 }
+
 
