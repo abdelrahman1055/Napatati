@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">نباتاتي</string>
+    <string name="app_name">نباتاتي ٢</string>
     <string name="home_subtitle">عناية يومية بنباتاتك</string>
     <string name="add_plant">إضافة نبتة</string>
     <string name="edit_plant">تعديل النبتة</string>
@@ -90,7 +90,7 @@
     <string name="ai_error_bad_response">تعذر قراءة نتيجة التحليل هذه المرة. يرجى الضغط على «إعادة المحاولة» أو تجربة صورة أوضح.</string>
     <string name="ai_error_verification">تعذر إتمام التحقق من الخدمة حالياً. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.</string>
     <string name="ai_retrying_high_demand">الخادم مزدحم حالياً، جاري إعادة المحاولة تلقائياً (%1$d من 3)…</string>
-    <string name="ai_fallback_lighter_model">جاري المحاولة بنموذج بديل أخف وأسرع…</string>
+    <string name="ai_fallback_lighter_model">جاري المحاولة بالنموذج البديل…</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="label_watering_method">طريقة وموعد السقي</string>
     <string name="label_sun_exposure">التعرض للشمس</string>
@@ -136,3 +136,4 @@
     <string name="already_in_garden_badge">موجودة في نباتاتك</string>
     <string name="diagnose_not_clear">لم تتضح مشكلة أو أوراق نبتة في الصورة. جرّب تصوير الورقة المصابة عن قرب في إضاءة واضحة.</string>
 </resources>
+
