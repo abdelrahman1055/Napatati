@@ -9,11 +9,6 @@ import android.util.Log
 import com.example.i18n.AppStrings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
@@ -34,7 +29,6 @@ const val PRIMARY_GEMINI_MODEL = "gemini-3.5-flash-lite"
 const val FALLBACK_GEMINI_MODEL = "gemini-3.8-flash"
 const val PROXY_BASE_URL = "https://napatati-proxy.abdelrahman1055.workers.dev"
 const val PER_ATTEMPT_TIMEOUT_MS = 25_000L
-const val HEDGE_DELAY_MS = 7_000L
 const val MAX_AI_IMAGE_DIMENSION_PX = 1024
 
 enum class AiExecutionStage {
@@ -91,76 +85,36 @@ object GeminiRetryHelper {
     }
 
     /**
-     * Fast path: lightest model first. If it is slow (no answer after [hedgeDelayMs]) or fails,
-     * start the next attempt in parallel (second light attempt, then the heavier model) and
-     * return whichever succeeds first. No long waits between retries.
+     * One attempt per model: the lightest model is tried once. If it fails for any
+     * reason (busy, timeout, network error), the next model is tried, one attempt
+     * each, in order. No repeated retries and no parallel hedging, so a single
+     * analysis sends at most one request per model and does not burst past the
+     * free-tier per-minute rate limit.
      */
     suspend fun <T> executeWithRetryAndFallback(
         primaryModelName: String = PRIMARY_GEMINI_MODEL,
         fallbackModelName: String = FALLBACK_GEMINI_MODEL,
-        hedgeDelayMs: Long = HEDGE_DELAY_MS,
         attemptTimeoutMs: Long = PER_ATTEMPT_TIMEOUT_MS,
         onStageChange: (stage: AiExecutionStage, retryAttempt: Int) -> Unit = { _, _ -> },
         block: suspend (modelName: String) -> T
-    ): T = coroutineScope {
-        val plan = listOf(primaryModelName, primaryModelName, fallbackModelName)
-        val results = Channel<Result<T>>(Channel.UNLIMITED)
-        val jobs = mutableListOf<Job>()
-        var launched = 0
-        var finished = 0
+    ): T {
+        val plan = listOf(primaryModelName, fallbackModelName).distinct()
         var lastError: Throwable = EmptyAiResponseException()
-
-        fun launchNext() {
-            val index = launched
-            launched++
-            when (index) {
-                0 -> onStageChange(AiExecutionStage.PRIMARY_INITIAL, 0)
-                1 -> onStageChange(AiExecutionStage.RETRYING_HIGH_DEMAND, 1)
-                else -> onStageChange(AiExecutionStage.FALLBACK_LIGHTER_MODEL, 0)
+        plan.forEachIndexed { index, model ->
+            if (index == 0) {
+                onStageChange(AiExecutionStage.PRIMARY_INITIAL, 0)
+            } else {
+                onStageChange(AiExecutionStage.FALLBACK_LIGHTER_MODEL, 0)
             }
-            val model = plan[index]
-            jobs += launch {
-                val r = runCatching { withTimeout(attemptTimeoutMs) { block(model) } }
-                results.send(r)
+            val result = runCatching { withTimeout(attemptTimeoutMs) { block(model) } }
+            result.getOrNull()?.let { return it }
+            val error = result.exceptionOrNull() ?: EmptyAiResponseException()
+            if (error is MissingApiKeyException || error is UnreadableImageException) {
+                throw error
             }
+            lastError = error
         }
-
-        launchNext()
-        while (true) {
-            val waitMs = if (launched < plan.size) hedgeDelayMs else Long.MAX_VALUE
-            val r = withTimeoutOrNull(waitMs) { results.receive() }
-            if (r == null) {
-                // Slow, not failed: start the next attempt in parallel.
-                if (launched < plan.size) launchNext()
-                continue
-            }
-            finished++
-            val value = r.getOrNull()
-            if (r.isSuccess) {
-                jobs.forEach { it.cancel() }
-                return@coroutineScope value as T
-            }
-            val err = r.exceptionOrNull()!!
-            if (err is MissingApiKeyException || err is UnreadableImageException) {
-                jobs.forEach { it.cancel() }
-                throw err
-            }
-            lastError = err
-            if (launched < plan.size) {
-                launchNext()
-            } else if (finished >= launched) {
-                throw lastError
-            }
-        }
-        @Suppress("UNREACHABLE_CODE")
         throw lastError
-    }
-
-    private fun shouldTryFallbackModel(error: Throwable): Boolean {
-        if (error is MissingApiKeyException || error is UnreadableImageException) return false
-        if (isHighDemandOrOverloadedError(error)) return true
-        if (error is GeminiHttpException && error.statusCode in listOf(404, 500, 502, 503, 504)) return true
-        return false
     }
 
     fun calculateScaledDimensions(
@@ -375,5 +329,6 @@ object GeminiRetryHelper {
         return false
     }
 }
+
 
 
