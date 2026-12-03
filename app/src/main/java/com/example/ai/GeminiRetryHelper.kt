@@ -11,7 +11,8 @@ import com.example.i18n.AppStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
@@ -25,20 +26,19 @@ import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
+import java.security.MessageDigest
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-const val PRIMARY_GEMINI_MODEL = "gemini-3.8-flash"
-const val FALLBACK_GEMINI_MODEL = "gemini-3.5-flash-lite"
-const val PER_ATTEMPT_TIMEOUT_MS = 45_000L
-const val MAX_AI_IMAGE_DIMENSION_PX = 1024
-val HIGH_DEMAND_RETRY_DELAYS_MS: List<Long> = listOf(2_000L, 4_000L, 8_000L)
-
 enum class AiExecutionStage {
-    PRIMARY_INITIAL,
-    RETRYING_HIGH_DEMAND,
-    FALLBACK_LIGHTER_MODEL
+    TRYING_LIGHT_MODEL,
+    FALLBACK_STRONGER_MODEL
 }
+
+data class EncodedImageData(
+    val base64Jpeg: String,
+    val sha256: String
+)
 
 class UnreadableImageException : IllegalArgumentException()
 class EmptyAiResponseException : IllegalStateException()
@@ -48,6 +48,7 @@ class GeminiHttpException(val statusCode: Int, message: String) : IOException(me
 object GeminiRetryHelper {
 
     private const val TAG = "GeminiDirectClient"
+    private val requestMutex = Mutex()
 
     private val highDemandKeywords = listOf(
         "503",
@@ -84,92 +85,56 @@ object GeminiRetryHelper {
         return false
     }
 
-    suspend fun <T> executeWithRetryAndFallback(
-        primaryModelName: String = PRIMARY_GEMINI_MODEL,
-        fallbackModelName: String = FALLBACK_GEMINI_MODEL,
-        retryDelaysMs: List<Long> = HIGH_DEMAND_RETRY_DELAYS_MS,
-        attemptTimeoutMs: Long = PER_ATTEMPT_TIMEOUT_MS,
-        delayFn: suspend (Long) -> Unit = { delay(it) },
-        onStageChange: (stage: AiExecutionStage, retryAttempt: Int) -> Unit = { _, _ -> },
+    /**
+     * Executes [block] sequentially over [modelOrder] (lightest to strongest).
+     * Guarantees:
+     * - No parallel duplicate calls (serialized via [requestMutex]).
+     * - Never retries the same model.
+     * - At most ONE attempt on the first model (timeout [perModelTimeoutMs]), and if it fails
+     *   or times out, falls back ONCE to the second model.
+     */
+    suspend fun <T> executeWithSingleFallback(
+        modelOrder: List<String> = GeminiModelConfig.MODEL_FALLBACK_ORDER,
+        perModelTimeoutMs: Long = GeminiModelConfig.PER_MODEL_TIMEOUT_MS,
+        onStageChange: (stage: AiExecutionStage, attemptIndex: Int) -> Unit = { _, _ -> },
         block: suspend (modelName: String) -> T
-    ): T {
-        onStageChange(AiExecutionStage.PRIMARY_INITIAL, 0)
+    ): T = requestMutex.withLock {
+        require(modelOrder.isNotEmpty()) { "MODEL_FALLBACK_ORDER must not be empty" }
 
-        var lastError: Throwable
-        try {
-            return withTimeout(attemptTimeoutMs) {
-                block(primaryModelName)
+        var lastError: Throwable? = null
+        for (index in modelOrder.indices) {
+            val modelName = modelOrder[index]
+            val stage = if (index == 0) {
+                AiExecutionStage.TRYING_LIGHT_MODEL
+            } else {
+                AiExecutionStage.FALLBACK_STRONGER_MODEL
             }
-        } catch (e: CancellationException) {
-            if (e !is TimeoutCancellationException) throw e
-            lastError = e
-        } catch (e: Throwable) {
-            lastError = e
-        }
+            onStageChange(stage, index)
 
-        if (lastError is MissingApiKeyException || lastError is UnreadableImageException) {
-            throw lastError
-        }
-
-        if (isHighDemandOrOverloadedError(lastError)) {
-            for (retryIndex in retryDelaysMs.indices) {
-                val delayMs = retryDelaysMs[retryIndex]
-                runCatching {
-                    Log.w(
-                        TAG,
-                        "Model $primaryModelName busy (503/429/overloaded). Retry ${retryIndex + 1}/${retryDelaysMs.size} in ${delayMs}ms"
-                    )
-                }
-                delayFn(delayMs)
-                onStageChange(AiExecutionStage.RETRYING_HIGH_DEMAND, retryIndex + 1)
-
-                try {
-                    return withTimeout(attemptTimeoutMs) {
-                        block(primaryModelName)
-                    }
-                } catch (e: CancellationException) {
-                    if (e !is TimeoutCancellationException) throw e
-                    lastError = e
-                } catch (e: Throwable) {
-                    lastError = e
-                }
-
-                if (!isHighDemandOrOverloadedError(lastError)) {
-                    break
-                }
-            }
-        }
-
-        // Try lighter alternative model if primary failed after retries (or returned model/timeout error)
-        if (shouldTryFallbackModel(lastError)) {
-            runCatching {
-                Log.w(TAG, "Primary model $primaryModelName failed; switching to fallback model $fallbackModelName")
-            }
-            onStageChange(AiExecutionStage.FALLBACK_LIGHTER_MODEL, 0)
-            return try {
-                withTimeout(attemptTimeoutMs) {
-                    block(fallbackModelName)
+            try {
+                return@withLock withTimeout(perModelTimeoutMs) {
+                    block(modelName)
                 }
             } catch (e: CancellationException) {
                 if (e !is TimeoutCancellationException) throw e
-                throw e
+                lastError = e
+                runCatching { Log.w(TAG, "Model $modelName timed out after ${perModelTimeoutMs}ms") }
+            } catch (e: Throwable) {
+                if (e is MissingApiKeyException || e is UnreadableImageException) {
+                    throw e
+                }
+                lastError = e
+                runCatching { Log.w(TAG, "Model $modelName failed: ${e.message}") }
             }
         }
 
-        throw lastError
-    }
-
-    private fun shouldTryFallbackModel(error: Throwable): Boolean {
-        if (error is MissingApiKeyException || error is UnreadableImageException) return false
-        if (isHighDemandOrOverloadedError(error)) return true
-        if (error is GeminiHttpException && error.statusCode in listOf(404, 500, 502, 503, 504)) return true
-        return false
+        throw (lastError ?: EmptyAiResponseException())
     }
 
     fun calculateScaledDimensions(
         width: Int,
         height: Int,
-        maxDimension: Int = MAX_AI_IMAGE_DIMENSION_PX
+        maxDimension: Int = GeminiModelConfig.MAX_IMAGE_DIMENSION_PX
     ): Pair<Int, Int> {
         if (width <= 0 || height <= 0) return maxDimension to maxDimension
         val longest = max(width, height)
@@ -180,16 +145,21 @@ object GeminiRetryHelper {
         return targetW to targetH
     }
 
-    suspend fun encodeImageToBase64Jpeg(
+    fun sha256Hex(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        return digest.joinToString("") { "%02x".format(it) }
+    }
+
+    suspend fun encodeImageWithHash(
         context: Context,
         uri: Uri,
-        maxDimension: Int = MAX_AI_IMAGE_DIMENSION_PX
-    ): String = withContext(Dispatchers.IO) {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        maxDimension: Int = GeminiModelConfig.MAX_IMAGE_DIMENSION_PX
+    ): EncodedImageData = withContext(Dispatchers.IO) {
+        val rawBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
             ?: throw UnreadableImageException()
 
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             throw UnreadableImageException()
         }
@@ -203,7 +173,7 @@ object GeminiRetryHelper {
         }
 
         val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOptions)
+        val decoded = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOptions)
             ?: throw UnreadableImageException()
 
         val (targetW, targetH) = calculateScaledDimensions(decoded.width, decoded.height, maxDimension)
@@ -219,8 +189,12 @@ object GeminiRetryHelper {
 
         try {
             val outputStream = ByteArrayOutputStream()
-            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 82, outputStream)
-            Base64.encodeToString(outputStream.toByteArray(), Base64.NO_WRAP)
+            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, GeminiModelConfig.JPEG_QUALITY, outputStream)
+            val compressedBytes = outputStream.toByteArray()
+            EncodedImageData(
+                base64Jpeg = Base64.encodeToString(compressedBytes, Base64.NO_WRAP),
+                sha256 = sha256Hex(compressedBytes)
+            )
         } finally {
             if (!scaledBitmap.isRecycled) {
                 scaledBitmap.recycle()
@@ -260,9 +234,7 @@ object GeminiRetryHelper {
                                         }
                                     )
                                 )
-                                .put(
-                                    JSONObject().put("text", prompt)
-                                )
+                                .put(JSONObject().put("text", prompt))
                         )
                     }
                 )
@@ -272,15 +244,15 @@ object GeminiRetryHelper {
                 JSONObject().apply {
                     put("responseMimeType", "application/json")
                     put("responseSchema", responseSchema)
-                    put("temperature", 0.3)
+                    put("temperature", 0.25)
                 }
             )
         }
 
         val connection = (endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
-            connectTimeout = 20_000
-            readTimeout = 45_000
+            connectTimeout = 15_000
+            readTimeout = 25_000
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=UTF-8")
         }

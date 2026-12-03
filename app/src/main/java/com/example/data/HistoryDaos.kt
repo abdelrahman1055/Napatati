@@ -10,6 +10,9 @@ interface DiagnosisHistoryDao {
     @Query("SELECT * FROM diagnosis_history ORDER BY timestampMillis DESC")
     fun observeAll(): Flow<List<DiagnosisHistoryEntity>>
 
+    @Query("SELECT * FROM diagnosis_history ORDER BY timestampMillis DESC")
+    suspend fun getAllOnce(): List<DiagnosisHistoryEntity>
+
     @Insert
     suspend fun insert(item: DiagnosisHistoryEntity): Long
 
@@ -24,6 +27,9 @@ interface DiagnosisHistoryDao {
 interface IdentificationHistoryDao {
     @Query("SELECT * FROM identification_history ORDER BY timestampMillis DESC")
     fun observeAll(): Flow<List<IdentificationHistoryEntity>>
+
+    @Query("SELECT * FROM identification_history ORDER BY timestampMillis DESC")
+    suspend fun getAllOnce(): List<IdentificationHistoryEntity>
 
     @Insert
     suspend fun insert(item: IdentificationHistoryEntity): Long

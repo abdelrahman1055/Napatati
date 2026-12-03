@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -57,6 +58,35 @@ class PlantPhotoStorage(private val context: Context) {
             }.getOrNull()
         }
 
+    suspend fun readPhotoAsBase64(path: String?): String? = withContext(Dispatchers.IO) {
+        if (path.isNullOrBlank()) return@withContext null
+        runCatching {
+            val file = File(path)
+            if (!file.exists() || !file.isFile) return@withContext null
+            Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
+        }.getOrNull()
+    }
+
+    suspend fun savePlantPhotoFromBase64(base64: String?): String? =
+        saveBase64Photo(base64, photosDir, "plant")
+
+    suspend fun saveHistoryPhotoFromBase64(base64: String?): String? =
+        saveBase64Photo(base64, historyPhotosDir, "hist")
+
+    private suspend fun saveBase64Photo(base64: String?, targetDir: File, prefix: String): String? =
+        withContext(Dispatchers.IO) {
+            if (base64.isNullOrBlank()) return@withContext null
+            runCatching {
+                val decoded = Base64.decode(base64, Base64.DEFAULT)
+                if (decoded.isEmpty()) return@withContext null
+                val targetFile = File(targetDir, "${prefix}_${UUID.randomUUID()}.jpg")
+                FileOutputStream(targetFile).use { out ->
+                    out.write(decoded)
+                }
+                targetFile.absolutePath
+            }.getOrNull()
+        }
+
     suspend fun deletePhoto(path: String?) = withContext(Dispatchers.IO) {
         if (path.isNullOrBlank()) return@withContext
         runCatching {
@@ -74,6 +104,12 @@ class PlantPhotoStorage(private val context: Context) {
             if (file.exists() && file.parentFile?.absolutePath == historyPhotosDir.absolutePath) {
                 file.delete()
             }
+        }
+    }
+
+    suspend fun clearAllPlantPhotos() = withContext(Dispatchers.IO) {
+        runCatching {
+            photosDir.listFiles()?.forEach { it.delete() }
         }
     }
 

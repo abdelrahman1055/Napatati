@@ -1,47 +1,144 @@
 package com.example.i18n
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import java.util.Locale
 
-enum class AppLanguage(
-    val displayName: String,
-    val isRtl: Boolean,
-    val localeTag: String,
-    val geminiInstruction: String
-) {
-    EGYPTIAN_ARABIC(
-        displayName = "العامية المصرية",
-        isRtl = true,
-        localeTag = "ar-EG",
-        geminiInstruction = "باللهجة المصرية البسيطة والودودة (عامية مصرية واضحة ومفهومة)"
-    ),
-    STANDARD_ARABIC(
-        displayName = "العربية الفصحى",
-        isRtl = true,
-        localeTag = "ar",
-        geminiInstruction = "باللغة العربية الفصحى الواضحة والسليمة"
-    ),
-    ENGLISH(
-        displayName = "English",
-        isRtl = false,
-        localeTag = "en",
-        geminiInstruction = "in clear, friendly English"
-    ),
-    FRENCH(
-        displayName = "Français",
-        isRtl = false,
-        localeTag = "fr",
-        geminiInstruction = "en français clair, simple et chaleureux"
-    );
+data class LibraryStrings(
+    val libraryTitle: String,
+    val librarySubtitle: (Int) -> String,
+    val librarySearchHint: String,
+    val libraryCatAll: String,
+    val libraryCatOrnamental: String,
+    val libraryCatVegetables: String,
+    val libraryCatHerbs: String,
+    val libraryCatFruits: String,
+    val libraryCatSucculents: String,
+    val libraryCatRoses: String,
+    val libraryFilterNeedsSun: String,
+    val libraryFilterLowWater: String,
+    val libraryAddPlantButton: String,
+    val librarySeasonalWaterLabel: String,
+    val libraryQuickTipLabel: String,
+    val libraryEmptyResults: String
+)
 
-    fun toLocale(): Locale = Locale.forLanguageTag(localeTag)
-}
+data class ProblemsStrings(
+    val problemsTitle: String,
+    val problemsSubtitle: String,
+    val problemsSearchHint: String,
+    val problemsOfflineNotice: String,
+    val problemsGoToAiDiagnose: String,
+    val problemsWizardButton: String,
+    val problemsWizardTitle: String,
+    val problemsWizardSubtitle: String,
+    val problemsWizardStep: (Int, Int) -> String,
+    val problemsWizardShowResults: String,
+    val problemsWizardReset: String,
+    val problemsWizardResultsTitle: String,
+    val problemsCatAll: String,
+    val problemsCatLeaves: String,
+    val problemsCatRootsSoil: String,
+    val problemsCatPests: String,
+    val problemsCatGrowth: String,
+    val problemsCatEnvironment: String,
+    val problemsCausesRanked: String,
+    val problemsVerifyChecklist: String,
+    val problemsYes: String,
+    val problemsNo: String,
+    val problemsMatchedYesCount: (Int, Int) -> String,
+    val problemsTreatmentSteps: String,
+    val problemsPrevention: String,
+    val problemsWhenSpecialist: String,
+    val problemsFilteredForPlant: (String) -> String,
+    val problemsShowAllLink: String
+)
 
-enum class AppThemeMode {
-    SYSTEM,
-    LIGHT,
-    DARK
-}
+data class CalendarStrings(
+    val egyptCalendarTitle: String,
+    val egyptCalendarSubtitle: String,
+    val currentMonthBadge: String,
+    val suitableNowBadge: String,
+    val alreadyInGardenBadge: String,
+    val addFromCalendarButton: String,
+    val addedFromCalendarSnackbar: (String) -> String,
+    val calendarMonthlyGridTitle: String,
+    val calendarActivityAll: String,
+    val calendarActivityPlant: String,
+    val calendarActivityPrune: String,
+    val calendarActivityFertilize: String,
+    val calendarActivityHarvest: String,
+    val calendarCatAll: String,
+    val calendarCatVegetables: String,
+    val calendarCatFruits: String,
+    val calendarCatOrnamentals: String,
+    val calendarCatHerbs: String,
+    val calendarSeasonAll: String,
+    val calendarSeasonSpring: String,
+    val calendarSeasonSummer: String,
+    val calendarSeasonAutumn: String,
+    val calendarSeasonWinter: String,
+    val calendarLegendWater: String,
+    val calendarLegendFertilize: String,
+    val calendarLegendPrune: String,
+    val calendarLegendPlant: String,
+    val calendarDayDetailsTitle: (Int, String) -> String,
+    val calendarNoTasksOnDay: String,
+    val labelPlantingWindow: String,
+    val labelPlantingMethod: String,
+    val labelSeedDepth: String,
+    val labelGerminationTime: String,
+    val labelSpacing: String,
+    val labelGrowthDuration: String,
+    val labelCommonPests: String
+)
+
+data class ThemeAppearanceStrings(
+    val settingsThemeSection: String,
+    val openThemeScreenButton: String,
+    val themeScreenTitle: String,
+    val themeModeTitle: String,
+    val themePaletteTitle: String,
+    val themePreviewTitle: String,
+    val themePreviewPlantName: String,
+    val themePreviewWaterStatus: String,
+    val themeApplyButton: String,
+    val themeAppliedSnackbar: String,
+    val themeDynamicPlantTitle: String,
+    val themeDynamicPlantDesc: String,
+    val themeSystem: String,
+    val themeLight: String,
+    val themeDark: String,
+    val paletteNatureGreen: String,
+    val paletteOceanBlue: String,
+    val paletteRoyalPurple: String,
+    val paletteSunsetOrange: String,
+    val paletteBlossomPink: String,
+    val paletteCalmGray: String
+)
+
+data class BackupStrings(
+    val backupSectionTitle: String,
+    val backupSectionDesc: String,
+    val backupSaveButton: String,
+    val backupShareButton: String,
+    val backupRestoreButton: String,
+    val backupSaveToDeviceOption: String,
+    val backupLastDateLabel: (String) -> String,
+    val backupNeverLabel: String,
+    val backupAutoInfoLabel: (Int) -> String,
+    val backupAutoRestoreButton: String,
+    val backupAutoRestoreTitle: String,
+    val backupReminderBanner: String,
+    val backupReminderAction: String,
+    val backupCreatedSnackbar: String,
+    val backupFailedSnackbar: String,
+    val backupInvalidFileMessage: String,
+    val backupConfirmRestoreTitle: String,
+    val backupPreviewSummary: (Int, Int, Int, Int) -> String,
+    val backupMergeOption: String,
+    val backupReplaceOption: String,
+    val backupRestoredSnackbar: String,
+    val backupChooseExportTitle: String
+)
 
 data class AppStrings(
     val language: AppLanguage,
@@ -57,6 +154,8 @@ data class AppStrings(
 
     // Nav tabs
     val navMyPlants: String,
+    val navLibrary: String,
+    val navProblems: String,
     val navIdentify: String,
     val navDiagnose: String,
     val navCalendar: String,
@@ -133,6 +232,7 @@ data class AppStrings(
     val tipExtraLabel: String,
     val genericTipMessage: String,
     val diagnoseThisPlant: String,
+    val commonProblemsForPlant: String,
     val markPrunedButton: String,
 
     // Per-plant customizable reminders
@@ -144,7 +244,7 @@ data class AppStrings(
     val repeatEveryDaysLabel: String,
     val changeTimeButton: String,
 
-    // AI Identify & Diagnose
+    // AI Identify & Diagnose & Cache
     val identifyPlantTitle: String,
     val identifyPlantSubtitle: String,
     val diagnoseDiseaseTitle: String,
@@ -155,18 +255,22 @@ data class AppStrings(
     val analyzingPlantHint: String,
     val analyzingDisease: String,
     val analyzingDiseaseHint: String,
-    val aiRetryingHighDemand: (Int) -> String,
-    val aiFallbackLighterModel: String,
+    val aiTryingLightModel: String,
+    val aiFallbackStrongerModel: String,
+    val aiCachedBadge: String,
+    val aiMatchedOfflineLibraryBadge: String,
     val addToMyPlants: String,
     val analyzeAnotherPhoto: String,
     val cameraPermissionDenied: String,
     val identifyNotAPlant: String,
     val diagnoseNotClear: String,
     val diagnoseDisclaimer: String,
+    val openOfflineProblemsBanner: String,
     val labelWateringMethod: String,
     val labelSunExposure: String,
     val labelSoilType: String,
     val labelFertilizing: String,
+    val labelPruning: String,
     val labelTemperature: String,
     val labelTipsAndProblems: String,
     val labelSeasonalAdvice: String,
@@ -179,7 +283,7 @@ data class AppStrings(
     val diagnosisSavedSnackbar: (String) -> String,
     val retryButton: String,
 
-    // AI Friendly Errors (zero technical text)
+    // Friendly AI Errors
     val aiErrorHighDemand: String,
     val aiErrorTimeout: String,
     val aiErrorNetwork: String,
@@ -188,7 +292,7 @@ data class AppStrings(
     val aiErrorMissingKey: String,
     val aiErrorGeneric: String,
 
-    // History Screens (Identify & Diagnose)
+    // Diagnosis & Identification History
     val diagnosisHistoryTitle: String,
     val identificationHistoryTitle: String,
     val searchHint: String,
@@ -206,45 +310,7 @@ data class AppStrings(
     val historyDeletedSnackbar: String,
     val historyClearedSnackbar: String,
 
-    // Rich Egypt Planting Calendar
-    val egyptCalendarTitle: String,
-    val egyptCalendarSubtitle: String,
-    val currentMonthBadge: String,
-    val suitableNowBadge: String,
-    val alreadyInGardenBadge: String,
-    val addFromCalendarButton: String,
-    val addedFromCalendarSnackbar: (String) -> String,
-    val calendarMonthlyGridTitle: String,
-    val calendarActivityAll: String,
-    val calendarActivityPlant: String,
-    val calendarActivityPrune: String,
-    val calendarActivityFertilize: String,
-    val calendarActivityHarvest: String,
-    val calendarCatAll: String,
-    val calendarCatVegetables: String,
-    val calendarCatFruits: String,
-    val calendarCatOrnamentals: String,
-    val calendarCatHerbs: String,
-    val calendarSeasonAll: String,
-    val calendarSeasonSpring: String,
-    val calendarSeasonSummer: String,
-    val calendarSeasonAutumn: String,
-    val calendarSeasonWinter: String,
-    val calendarLegendWater: String,
-    val calendarLegendFertilize: String,
-    val calendarLegendPrune: String,
-    val calendarLegendPlant: String,
-    val calendarDayDetailsTitle: (Int, String) -> String,
-    val calendarNoTasksOnDay: String,
-    val labelPlantingWindow: String,
-    val labelPlantingMethod: String,
-    val labelSeedDepth: String,
-    val labelGerminationTime: String,
-    val labelSpacing: String,
-    val labelGrowthDuration: String,
-    val labelCommonPests: String,
-
-    // Notifications & Polite Permission
+    // Notifications
     val reminderSettingsTitle: String,
     val reminderTimeDesc: String,
     val reminderEnabledLabel: String,
@@ -263,14 +329,10 @@ data class AppStrings(
     val weeklyNotificationTitle: String,
     val weeklyNotificationBody: (String, String) -> String,
 
-    // Settings Screen
+    // Settings
     val settingsTitle: String,
     val settingsNotificationsSection: String,
     val settingsLanguageSection: String,
-    val settingsThemeSection: String,
-    val themeSystem: String,
-    val themeLight: String,
-    val themeDark: String,
     val settingsHistorySection: String,
     val clearDiagnosisHistoryBtn: String,
     val clearIdentificationHistoryBtn: String,
@@ -279,943 +341,158 @@ data class AppStrings(
     val aboutAppBody: String,
     val versionLabel: (String) -> String,
 
-    // Accessibility / Content Descriptions
+    // Accessibility
     val cdBack: String,
     val cdReminderSettings: String,
     val cdDecreaseDays: String,
-    val cdIncreaseDays: String
+    val cdIncreaseDays: String,
+
+    // Modular string groups (keeps constructor under JVM 255-param limit)
+    val libraryGroup: LibraryStrings,
+    val problemsGroup: ProblemsStrings,
+    val calendarGroup: CalendarStrings,
+    val themeGroup: ThemeAppearanceStrings,
+    val backupGroup: BackupStrings
 ) {
+    // Offline Plant Library delegations
+    val libraryTitle: String get() = libraryGroup.libraryTitle
+    val librarySubtitle: (Int) -> String get() = libraryGroup.librarySubtitle
+    val librarySearchHint: String get() = libraryGroup.librarySearchHint
+    val libraryCatAll: String get() = libraryGroup.libraryCatAll
+    val libraryCatOrnamental: String get() = libraryGroup.libraryCatOrnamental
+    val libraryCatVegetables: String get() = libraryGroup.libraryCatVegetables
+    val libraryCatHerbs: String get() = libraryGroup.libraryCatHerbs
+    val libraryCatFruits: String get() = libraryGroup.libraryCatFruits
+    val libraryCatSucculents: String get() = libraryGroup.libraryCatSucculents
+    val libraryCatRoses: String get() = libraryGroup.libraryCatRoses
+    val libraryFilterNeedsSun: String get() = libraryGroup.libraryFilterNeedsSun
+    val libraryFilterLowWater: String get() = libraryGroup.libraryFilterLowWater
+    val libraryAddPlantButton: String get() = libraryGroup.libraryAddPlantButton
+    val librarySeasonalWaterLabel: String get() = libraryGroup.librarySeasonalWaterLabel
+    val libraryQuickTipLabel: String get() = libraryGroup.libraryQuickTipLabel
+    val libraryEmptyResults: String get() = libraryGroup.libraryEmptyResults
+
+    // Offline Problems & Wizard delegations
+    val problemsTitle: String get() = problemsGroup.problemsTitle
+    val problemsSubtitle: String get() = problemsGroup.problemsSubtitle
+    val problemsSearchHint: String get() = problemsGroup.problemsSearchHint
+    val problemsOfflineNotice: String get() = problemsGroup.problemsOfflineNotice
+    val problemsGoToAiDiagnose: String get() = problemsGroup.problemsGoToAiDiagnose
+    val problemsWizardButton: String get() = problemsGroup.problemsWizardButton
+    val problemsWizardTitle: String get() = problemsGroup.problemsWizardTitle
+    val problemsWizardSubtitle: String get() = problemsGroup.problemsWizardSubtitle
+    val problemsWizardStep: (Int, Int) -> String get() = problemsGroup.problemsWizardStep
+    val problemsWizardShowResults: String get() = problemsGroup.problemsWizardShowResults
+    val problemsWizardReset: String get() = problemsGroup.problemsWizardReset
+    val problemsWizardResultsTitle: String get() = problemsGroup.problemsWizardResultsTitle
+    val problemsCatAll: String get() = problemsGroup.problemsCatAll
+    val problemsCatLeaves: String get() = problemsGroup.problemsCatLeaves
+    val problemsCatRootsSoil: String get() = problemsGroup.problemsCatRootsSoil
+    val problemsCatPests: String get() = problemsGroup.problemsCatPests
+    val problemsCatGrowth: String get() = problemsGroup.problemsCatGrowth
+    val problemsCatEnvironment: String get() = problemsGroup.problemsCatEnvironment
+    val problemsCausesRanked: String get() = problemsGroup.problemsCausesRanked
+    val problemsVerifyChecklist: String get() = problemsGroup.problemsVerifyChecklist
+    val problemsYes: String get() = problemsGroup.problemsYes
+    val problemsNo: String get() = problemsGroup.problemsNo
+    val problemsMatchedYesCount: (Int, Int) -> String get() = problemsGroup.problemsMatchedYesCount
+    val problemsTreatmentSteps: String get() = problemsGroup.problemsTreatmentSteps
+    val problemsPrevention: String get() = problemsGroup.problemsPrevention
+    val problemsWhenSpecialist: String get() = problemsGroup.problemsWhenSpecialist
+    val problemsFilteredForPlant: (String) -> String get() = problemsGroup.problemsFilteredForPlant
+    val problemsShowAllLink: String get() = problemsGroup.problemsShowAllLink
+
+    // Egypt Calendar delegations
+    val egyptCalendarTitle: String get() = calendarGroup.egyptCalendarTitle
+    val egyptCalendarSubtitle: String get() = calendarGroup.egyptCalendarSubtitle
+    val currentMonthBadge: String get() = calendarGroup.currentMonthBadge
+    val suitableNowBadge: String get() = calendarGroup.suitableNowBadge
+    val alreadyInGardenBadge: String get() = calendarGroup.alreadyInGardenBadge
+    val addFromCalendarButton: String get() = calendarGroup.addFromCalendarButton
+    val addedFromCalendarSnackbar: (String) -> String get() = calendarGroup.addedFromCalendarSnackbar
+    val calendarMonthlyGridTitle: String get() = calendarGroup.calendarMonthlyGridTitle
+    val calendarActivityAll: String get() = calendarGroup.calendarActivityAll
+    val calendarActivityPlant: String get() = calendarGroup.calendarActivityPlant
+    val calendarActivityPrune: String get() = calendarGroup.calendarActivityPrune
+    val calendarActivityFertilize: String get() = calendarGroup.calendarActivityFertilize
+    val calendarActivityHarvest: String get() = calendarGroup.calendarActivityHarvest
+    val calendarCatAll: String get() = calendarGroup.calendarCatAll
+    val calendarCatVegetables: String get() = calendarGroup.calendarCatVegetables
+    val calendarCatFruits: String get() = calendarGroup.calendarCatFruits
+    val calendarCatOrnamentals: String get() = calendarGroup.calendarCatOrnamentals
+    val calendarCatHerbs: String get() = calendarGroup.calendarCatHerbs
+    val calendarSeasonAll: String get() = calendarGroup.calendarSeasonAll
+    val calendarSeasonSpring: String get() = calendarGroup.calendarSeasonSpring
+    val calendarSeasonSummer: String get() = calendarGroup.calendarSeasonSummer
+    val calendarSeasonAutumn: String get() = calendarGroup.calendarSeasonAutumn
+    val calendarSeasonWinter: String get() = calendarGroup.calendarSeasonWinter
+    val calendarLegendWater: String get() = calendarGroup.calendarLegendWater
+    val calendarLegendFertilize: String get() = calendarGroup.calendarLegendFertilize
+    val calendarLegendPrune: String get() = calendarGroup.calendarLegendPrune
+    val calendarLegendPlant: String get() = calendarGroup.calendarLegendPlant
+    val calendarDayDetailsTitle: (Int, String) -> String get() = calendarGroup.calendarDayDetailsTitle
+    val calendarNoTasksOnDay: String get() = calendarGroup.calendarNoTasksOnDay
+    val labelPlantingWindow: String get() = calendarGroup.labelPlantingWindow
+    val labelPlantingMethod: String get() = calendarGroup.labelPlantingMethod
+    val labelSeedDepth: String get() = calendarGroup.labelSeedDepth
+    val labelGerminationTime: String get() = calendarGroup.labelGerminationTime
+    val labelSpacing: String get() = calendarGroup.labelSpacing
+    val labelGrowthDuration: String get() = calendarGroup.labelGrowthDuration
+    val labelCommonPests: String get() = calendarGroup.labelCommonPests
+
+    // Themes & Appearance delegations
+    val settingsThemeSection: String get() = themeGroup.settingsThemeSection
+    val openThemeScreenButton: String get() = themeGroup.openThemeScreenButton
+    val themeScreenTitle: String get() = themeGroup.themeScreenTitle
+    val themeModeTitle: String get() = themeGroup.themeModeTitle
+    val themePaletteTitle: String get() = themeGroup.themePaletteTitle
+    val themePreviewTitle: String get() = themeGroup.themePreviewTitle
+    val themePreviewPlantName: String get() = themeGroup.themePreviewPlantName
+    val themePreviewWaterStatus: String get() = themeGroup.themePreviewWaterStatus
+    val themeApplyButton: String get() = themeGroup.themeApplyButton
+    val themeAppliedSnackbar: String get() = themeGroup.themeAppliedSnackbar
+    val themeDynamicPlantTitle: String get() = themeGroup.themeDynamicPlantTitle
+    val themeDynamicPlantDesc: String get() = themeGroup.themeDynamicPlantDesc
+    val themeSystem: String get() = themeGroup.themeSystem
+    val themeLight: String get() = themeGroup.themeLight
+    val themeDark: String get() = themeGroup.themeDark
+    val paletteNatureGreen: String get() = themeGroup.paletteNatureGreen
+    val paletteOceanBlue: String get() = themeGroup.paletteOceanBlue
+    val paletteRoyalPurple: String get() = themeGroup.paletteRoyalPurple
+    val paletteSunsetOrange: String get() = themeGroup.paletteSunsetOrange
+    val paletteBlossomPink: String get() = themeGroup.paletteBlossomPink
+    val paletteCalmGray: String get() = themeGroup.paletteCalmGray
+
+    // Backup & Restore delegations
+    val backupSectionTitle: String get() = backupGroup.backupSectionTitle
+    val backupSectionDesc: String get() = backupGroup.backupSectionDesc
+    val backupSaveButton: String get() = backupGroup.backupSaveButton
+    val backupShareButton: String get() = backupGroup.backupShareButton
+    val backupRestoreButton: String get() = backupGroup.backupRestoreButton
+    val backupSaveToDeviceOption: String get() = backupGroup.backupSaveToDeviceOption
+    val backupLastDateLabel: (String) -> String get() = backupGroup.backupLastDateLabel
+    val backupNeverLabel: String get() = backupGroup.backupNeverLabel
+    val backupAutoInfoLabel: (Int) -> String get() = backupGroup.backupAutoInfoLabel
+    val backupAutoRestoreButton: String get() = backupGroup.backupAutoRestoreButton
+    val backupAutoRestoreTitle: String get() = backupGroup.backupAutoRestoreTitle
+    val backupReminderBanner: String get() = backupGroup.backupReminderBanner
+    val backupReminderAction: String get() = backupGroup.backupReminderAction
+    val backupCreatedSnackbar: String get() = backupGroup.backupCreatedSnackbar
+    val backupFailedSnackbar: String get() = backupGroup.backupFailedSnackbar
+    val backupInvalidFileMessage: String get() = backupGroup.backupInvalidFileMessage
+    val backupConfirmRestoreTitle: String get() = backupGroup.backupConfirmRestoreTitle
+    val backupPreviewSummary: (Int, Int, Int, Int) -> String get() = backupGroup.backupPreviewSummary
+    val backupMergeOption: String get() = backupGroup.backupMergeOption
+    val backupReplaceOption: String get() = backupGroup.backupReplaceOption
+    val backupRestoredSnackbar: String get() = backupGroup.backupRestoredSnackbar
+    val backupChooseExportTitle: String get() = backupGroup.backupChooseExportTitle
+
     companion object {
-        fun forLanguage(lang: AppLanguage): AppStrings = when (lang) {
-            AppLanguage.EGYPTIAN_ARABIC -> egyptianArabic()
-            AppLanguage.STANDARD_ARABIC -> standardArabic()
-            AppLanguage.ENGLISH -> english()
-            AppLanguage.FRENCH -> french()
+        fun forLanguage(language: AppLanguage): AppStrings = when (language) {
+            AppLanguage.EGYPTIAN_ARABIC -> egyptianArabicStrings()
+            AppLanguage.STANDARD_ARABIC -> standardArabicStrings()
+            AppLanguage.ENGLISH -> englishStrings()
         }
-
-        private fun egyptianArabic() = AppStrings(
-            language = AppLanguage.EGYPTIAN_ARABIC,
-            appName = "نباتاتي",
-            homeSubtitle = "خلّي بالك من زرعك كل يوم",
-            developedByFooter = "من تطوير Abdelrahman Samy",
-            developerSectionTitle = "معلومات المطور",
-            developerNameLine = "تطوير: Abdelrahman Samy",
-            developerEmail = "abdelrahman1055@gmail.com",
-            contactDeveloper = "ابعت رسالة للمطور",
-            emailSubject = "رسالة بخصوص تطبيق نباتاتي",
-            noEmailAppMessage = "مفيش تطبيق إيميل متاح دلوقتي على الموبايل",
-
-            navMyPlants = "نباتاتي",
-            navIdentify = "تعرّف",
-            navDiagnose = "تشخيص",
-            navCalendar = "التقويم",
-            navSettings = "الإعدادات",
-
-            addPlant = "ضيف نبتة",
-            editPlant = "تعديل النبتة",
-            savePlant = "احفظ النبتة",
-            saveChanges = "احفظ التعديلات",
-            deletePlant = "احذف النبتة",
-            cancel = "إلغاء",
-            delete = "حذف",
-            done = "تم",
-            confirmDeleteTitle = "هتحذف النبتة؟",
-            confirmDeleteMessage = { name -> "متأكد إنك عايز تحذف «$name» من قائمتك؟" },
-            plantNameLabel = "اسم النبتة",
-            plantNameHint = "زي: ريحان، نعناع، بوتس، صبار…",
-            plantNameError = "من فضلك اكتب اسم النبتة الأول",
-            quickSuggestions = "اختيارات سريعة",
-            wateringIntervalLabel = "تتسقي كل كام يوم؟",
-            fertilizingIntervalOptionalLabel = "التسميد الاختياري (كل كام يوم)",
-            pruningIntervalOptionalLabel = "التقليم الاختياري (كل كام يوم)",
-            everyXDays = { days -> "كل $days يوم" },
-            daysUnit = "يوم",
-            choosePhoto = "اختار صورة (اختياري)",
-            changePhoto = "غيّر الصورة",
-            removePhoto = "شيل الصورة",
-            wateredButton = "تم السقي",
-            wateredSnackbar = { name -> "تمام! سجلنا سقي $name" },
-            fertilizedSnackbar = { name -> "تسلم إيدك! سجلنا تسميد $name" },
-            prunedSnackbar = { name -> "عاش! سجلنا تقليم $name" },
-            waterAfterXDays = { days -> "تتسقي بعد $days يوم" },
-            waterToday = "ميعاد السقي النهارده",
-            waterOverdueDays = { days -> "ميعاد السقي فات بقاله $days يوم" },
-            emptyTitle = "مكان زرعك مستني أول نبتة",
-            emptySubtitle = "ضيف نباتاتك زي الريحان أو النعناع أو البوتس وهنفكرك بمواعيد السقي والعناية بكل بساطة.",
-            statTotalPlants = "كل النباتات",
-            statNeedWaterToday = "محتاجة سقي",
-            statHealthyPlants = "زي الفل",
-
-            fertilizingTipButton = "نصيحة تسميد",
-            fertilizingTipTitle = "نصيحة تسميد اختيارية",
-            fertilizingTipDefaultBody = "لو حابب تقوّي النبتة، تقدر تستخدم سماد متوازن مخفف أو كمبوست عضوي كل أسبوعين لـ 4 أسابيع في الربيع والصيف. الموضوع اختياري تماماً وممكن تتجاهله من غير أي مشكلة.",
-            logFertilizedOptional = "سجّل إني سمّدتها النهارده",
-            closeButton = "قفل",
-
-            climateSettingsTitle = "الفصل وحالة الجو",
-            climateSeasonLabel = "الفصل دلوقتي",
-            climateWeatherLabel = "حالة الجو",
-            climateAutoAdjustLabel = "ظبط مواعيد السقي لوحدك حسب الجو",
-            climateAdjustedBadge = "متظبط حسب الجو",
-            climateAutoAppliedNote = { s, w -> "الجدول اتظبط أوتوماتيك حسب نوع النبتة والجو ($s • $w)" },
-            plantDetailsTitle = "تفاصيل النبتة",
-            careLogTitle = "سجل العناية",
-            careLogEmpty = "لسه مفيش سجل عناية هنا.\nلما تسقي النبتة أو تشخّصها هيظهرلك التاريخ هنا.",
-            careActionWater = "اتسقت",
-            careActionFertilize = "اتسمّدت",
-            careActionPrune = "اتقلّمت",
-            careActionDiagnosis = "تشخيص حالة",
-            filterAll = "الكل",
-            filterWatering = "السقي",
-            filterFertilizing = "التسميد",
-            filterDiagnosis = "التشخيص",
-            scheduleSummaryWaterOnly = { w -> "بتتسقي كل $w يوم" },
-            scheduleSummary = { w, f -> "سقي كل $w يوم • تسميد اختياري كل $f يوم" },
-            careTipsTitle = "نصايح العناية",
-            suggestedTipHeader = { name -> "نصيحة جاهزة لنبتة $name" },
-            applySuggestedSchedule = { w -> "طبّق السقي المقترح (كل $w يوم)" },
-            tipLightLabel = "الإضاءة والشمس",
-            tipWateringLabel = "السقي",
-            tipExtraLabel = "عناية زيادة",
-            genericTipMessage = "جس التربة بصابعك قبل ما تسقي؛ لو الوش ناشف يبقى وقت السقي جه، وتأكد إن الأصيص بيصرّف الميّة الزيادة كويس.",
-            diagnoseThisPlant = "شخّص مشكلة في النبتة دي",
-            markPrunedButton = "تم التقليم",
-
-            customRemindersTitle = "تذكيرات النبتة دي",
-            waterReminderToggle = "تذكير السقي",
-            fertilizeReminderToggle = "تذكير التسميد (اختياري)",
-            pruneReminderToggle = "تذكير التقليم (اختياري)",
-            reminderTimeLabel = "ميعاد التنبيه",
-            repeatEveryDaysLabel = "التكرار",
-            changeTimeButton = "تغيير الوقت",
-
-            identifyPlantTitle = "تعرّف على النبتة",
-            identifyPlantSubtitle = "صوّر أي نبتة أو اختار صورتها وهنقولك اسمها وطريقة العناية بيها بالتفصيل",
-            diagnoseDiseaseTitle = "تشخيص المرض",
-            diagnoseDiseaseSubtitle = "صوّر الورقة أو الجزء التعبان (اصفرار، بقع، ذبول) وهنساعدك تعرف السبب والعلاج خطوة بخطوة",
-            takePhotoCamera = "صوّر بالكاميرا",
-            pickPhotoGallery = "اختار من الصور",
-            analyzingPlant = "ثواني بنبص على صورة النبتة…",
-            analyzingPlantHint = "بنتعرف على نوعها وبنجهزلك جدول العناية",
-            analyzingDisease = "جاري فحص النبتة وتشخيص الحالة…",
-            analyzingDiseaseHint = "بنحلل الأعراض عشان نطلع السبب المحتمل وطريقة العلاج",
-            aiRetryingHighDemand = { attempt -> "الخدمة زحمة شوية، بنحاول تاني أوتوماتيك ($attempt من 3)…" },
-            aiFallbackLighterModel = "بنحاول تاني بنموذج أسرع وأخف…",
-            addToMyPlants = "أضف إلى نباتاتي",
-            analyzeAnotherPhoto = "جرّب صورة تانية",
-            cameraPermissionDenied = "لو سمحت افتح إذن الكاميرا عشان تقدر تصوّر، أو اختار صورة من المعرض.",
-            identifyNotAPlant = "الصورة مش باين فيها نبتة واضحة. جرّب تصوّر النبتة عن قريب وفي نور كويس.",
-            diagnoseNotClear = "الورقة أو المشكلة مش واضحة في الصورة. جرّب تصوّر الجزء المصاب عن قريب وفي إضاءة أوضح.",
-            diagnoseDisclaimer = "تنبيه: التشخيص ده استرشادي وتقريبي بالذكاء الاصطناعي، ولو الحالة شديدة يفضل تسأل مهندس زراعي.",
-            labelWateringMethod = "طريقة وميعاد السقي",
-            labelSunExposure = "الشمس والإضاءة",
-            labelSoilType = "نوع التربة",
-            labelFertilizing = "التسميد (اختياري)",
-            labelTemperature = "درجة الحرارة المناسبة",
-            labelTipsAndProblems = "نصايح ومشاكل شائعة",
-            labelSeasonalAdvice = "نصيحة حسب الجو والفصل",
-            labelProbableCause = "السبب المحتمل",
-            labelTreatmentSteps = "العلاج خطوة بخطوة",
-            labelPreventionTip = "إزاي تمنع المشكلة تاني",
-            saveInPlantLog = "احفظ في سجل النبتة",
-            selectPlantForDiagnosis = "اختار النبتة اللي هتحفظ التشخيص في سجلها",
-            noPlantsForDiagnosis = "مفيش نباتات مضافة لسه. ضيف نبتة الأول عشان تقدر تحفظ التشخيص عندها، بس التشخيص اتحفظ في سجل التشخيصات.",
-            diagnosisSavedSnackbar = { name -> "اتحفظ التشخيص في سجل $name" },
-            retryButton = "حاول مرة أخرى",
-
-            aiErrorHighDemand = "الخدمة عليها ضغط كبير دلوقتي حتى بعد المحاولات البديلة. استنى شوية واضغط «حاول مرة أخرى».",
-            aiErrorTimeout = "التحليل خد وقت أطول من الطبيعي. اتأكد من النت واضغط «حاول مرة أخرى».",
-            aiErrorNetwork = "مفيش اتصال بالإنترنت دلوقتي. راجع الشبكة واضغط «حاول مرة أخرى».",
-            aiErrorUnreadableImage = "معرفناش نقرأ الصورة دي. اختار صورة تانية أو صوّرها من تاني.",
-            aiErrorBadResponse = "النتيجة مرجعتش كاملة المرة دي. اضغط «حاول مرة أخرى» أو اختار صورة أوضح.",
-            aiErrorMissingKey = "مفتاح خدمة الذكاء الاصطناعي لسه مش متضاف في إعدادات التطبيق السرية. ضيفه وبعدها جرّب تاني.",
-            aiErrorGeneric = "حصلت مشكلة بسيطة واحنا بنحلل الصورة. اضغط «حاول مرة أخرى».",
-
-            diagnosisHistoryTitle = "سجل التشخيص",
-            identificationHistoryTitle = "سجل التعرف على النباتات",
-            searchHint = "ابحث بالاسم أو الأعراض…",
-            clearAll = "مسح الكل",
-            confirmClearAllTitle = "مسح السجل كله؟",
-            confirmClearDiagnosisMessage = "متأكد إنك عايز تمسح كل تشخيصات الأمراض المحفوظة؟",
-            confirmClearIdentificationMessage = "متأكد إنك عايز تمسح كل سجل التعرف على النباتات؟",
-            confirmClearLogsMessage = "متأكد إنك عايز تمسح جميع السجلات (التشخيص، التعرف، وسجل العناية)؟",
-            dateFilterAll = "كل الأوقات",
-            dateFilterToday = "النهارده",
-            dateFilterWeek = "آخر 7 أيام",
-            dateFilterMonth = "الشهر ده",
-            historyEmptyDiagnosis = "لسه مفيش تشخيصات محفوظة.\nأول ما تشخّص أي ورقة هيتحفظ هنا بالصورة والتاريخ.",
-            historyEmptyIdentification = "لسه مفيش عمليات تعرّف محفوظة.\nلما تصوّر نبتة وتتعرف عليها هتتحفظ هنا تلقائي.",
-            historyDeletedSnackbar = "تم الحذف من السجل",
-            historyClearedSnackbar = "تم مسح السجل بنجاح",
-
-            egyptCalendarTitle = "تقويم الزراعة في مصر",
-            egyptCalendarSubtitle = "دليل الـ 12 شهر وجدول سقي وتقليم نباتاتك",
-            currentMonthBadge = "الشهر الحالي",
-            suitableNowBadge = "مناسب دلوقتي",
-            alreadyInGardenBadge = "موجودة عندك",
-            addFromCalendarButton = "أضف إلى نباتاتي",
-            addedFromCalendarSnackbar = { name -> "أضفنا $name إلى نباتاتك!" },
-            calendarMonthlyGridTitle = "تقويم الشهر لنباتاتك",
-            calendarActivityAll = "الكل",
-            calendarActivityPlant = "يُزرع",
-            calendarActivityPrune = "يُقلّم",
-            calendarActivityFertilize = "يُسمّد",
-            calendarActivityHarvest = "يُحصد",
-            calendarCatAll = "الكل",
-            calendarCatVegetables = "خضار",
-            calendarCatFruits = "فواكه",
-            calendarCatOrnamentals = "زينة",
-            calendarCatHerbs = "أعشاب",
-            calendarSeasonAll = "كل المواسم",
-            calendarSeasonSpring = "الربيع",
-            calendarSeasonSummer = "الصيف",
-            calendarSeasonAutumn = "الخريف",
-            calendarSeasonWinter = "الشتاء",
-            calendarLegendWater = "سقي",
-            calendarLegendFertilize = "تسميد",
-            calendarLegendPrune = "تقليم",
-            calendarLegendPlant = "زراعة",
-            calendarDayDetailsTitle = { day, month -> "مهام يوم $day $month" },
-            calendarNoTasksOnDay = "مفيش مهام مجدولة لنباتاتك في اليوم ده، تقدر تستعرض نباتات الشهر الموصى بزراعتها تحت.",
-            labelPlantingWindow = "ميعاد الزراعة المناسب",
-            labelPlantingMethod = "طريقة الزراعة",
-            labelSeedDepth = "عمق البذرة",
-            labelGerminationTime = "مدة الإنبات",
-            labelSpacing = "المسافات",
-            labelGrowthDuration = "مدة النمو",
-            labelCommonPests = "أمراض وآفات شائعة",
-
-            reminderSettingsTitle = "إدارة الإشعارات",
-            reminderTimeDesc = "هنفكرك في الميعاد اللي تحدده لكل نبتة بالسقي أو التقليم، وكمان إشعار أسبوعي بزراعة الشهر.",
-            reminderEnabledLabel = "تفعيل تذكير السقي اليومي (8 صباحاً)",
-            weeklyCalendarReminderLabel = "إشعار أسبوعي بما يُزرع هذا الشهر",
-            weeklyCalendarReminderDesc = "ملخص كل أسبوع لأهم النباتات المناسبة للزراعة في مصر حالياً",
-            testNotificationButton = "جرّب إشعار دلوقتي",
-            notificationPermissionBanner = "اسمح بالإشعارات عشان نقدر نفكرك بمواعيد سقي نباتاتك في وقتها",
-            politePermissionTitle = "نذكّرك بمواعيد نباتاتك؟",
-            politePermissionBody = "لو سمحت للتطبيق بالإشعارات، هيبعتلك تنبيهات لطيفة وقت سقي كل نبتة أو تقليمها وإشعار أسبوعي بزراعة الشهر في مصر.",
-            enableNotifications = "موافق، فعّلها",
-            laterButton = "بعدين",
-            notificationTitle = "وقت العناية بنباتاتك",
-            notificationBodySingle = { name -> "نبتة $name محتاجة تتسقي النهارده" },
-            notificationBodyMultiple = { names -> "النباتات دي محتاجة سقي النهارده: $names" },
-            notificationBodyNone = "كل نباتاتك مروية وزي الفل النهارده!",
-            weeklyNotificationTitle = "زراعة الشهر ده في مصر",
-            weeklyNotificationBody = { month, crops -> "في شهر $month تقدر تزرع: $crops" },
-
-            settingsTitle = "الإعدادات",
-            settingsNotificationsSection = "الإشعارات والتنبيهات",
-            settingsLanguageSection = "اللغة",
-            settingsThemeSection = "المظهر",
-            themeSystem = "حسب الجهاز",
-            themeLight = "فاتح",
-            themeDark = "داكن",
-            settingsHistorySection = "إدارة السجلات",
-            clearDiagnosisHistoryBtn = "مسح سجل التشخيص",
-            clearIdentificationHistoryBtn = "مسح سجل التعرف",
-            clearAllLogsBtn = "مسح كل السجلات",
-            settingsAboutSection = "عن التطبيق",
-            aboutAppBody = "نباتاتي تطبيق بيساعدك تهتم بنباتاتك المنزلية في مصر، من متابعة السقي والتقليم والتقويم الزراعي لحد التعرف على النباتات وتشخيص الأمراض بالذكاء الاصطناعي.",
-            versionLabel = { v -> "الإصدار $v" },
-
-            cdBack = "رجوع",
-            cdReminderSettings = "إعدادات التذكير",
-            cdDecreaseDays = "قلل الأيام",
-            cdIncreaseDays = "زوّد الأيام"
-        )
-
-        private fun standardArabic() = AppStrings(
-            language = AppLanguage.STANDARD_ARABIC,
-            appName = "نباتاتي",
-            homeSubtitle = "رعاية يومية منظمة لنباتاتك",
-            developedByFooter = "من تطوير Abdelrahman Samy",
-            developerSectionTitle = "معلومات المطور",
-            developerNameLine = "تطوير: Abdelrahman Samy",
-            developerEmail = "abdelrahman1055@gmail.com",
-            contactDeveloper = "مراسلة المطور",
-            emailSubject = "رسالة بخصوص تطبيق نباتاتي",
-            noEmailAppMessage = "لا يوجد تطبيق بريد إلكتروني متاح على الجهاز",
-
-            navMyPlants = "نباتاتي",
-            navIdentify = "تعرّف",
-            navDiagnose = "تشخيص",
-            navCalendar = "التقويم",
-            navSettings = "الإعدادات",
-
-            addPlant = "إضافة نبتة",
-            editPlant = "تعديل النبتة",
-            savePlant = "حفظ النبتة",
-            saveChanges = "حفظ التعديلات",
-            deletePlant = "حذف النبتة",
-            cancel = "إلغاء",
-            delete = "حذف",
-            done = "تم",
-            confirmDeleteTitle = "حذف النبتة؟",
-            confirmDeleteMessage = { name -> "هل أنت متأكد من حذف «$name» من قائمتك نهائياً؟" },
-            plantNameLabel = "اسم النبتة",
-            plantNameHint = "مثال: ريحان، نعناع، بوتس، صبار…",
-            plantNameError = "يرجى إدخال اسم النبتة",
-            quickSuggestions = "اقتراحات سريعة",
-            wateringIntervalLabel = "تُروى كل كم يوم؟",
-            fertilizingIntervalOptionalLabel = "التسميد الاختياري (كل كم يوم)",
-            pruningIntervalOptionalLabel = "التقليم الاختياري (كل كم يوم)",
-            everyXDays = { days -> "كل $days يوم" },
-            daysUnit = "يوم",
-            choosePhoto = "اختيار صورة (اختياري)",
-            changePhoto = "تغيير الصورة",
-            removePhoto = "إزالة الصورة",
-            wateredButton = "تم السقي",
-            wateredSnackbar = { name -> "تم تسجيل سقي $name" },
-            fertilizedSnackbar = { name -> "تم تسجيل تسميد $name" },
-            prunedSnackbar = { name -> "تم تسجيل تقليم $name" },
-            waterAfterXDays = { days -> "تُسقى بعد $days يوم" },
-            waterToday = "موعد السقي اليوم",
-            waterOverdueDays = { days -> "تأخر موعد السقي بمقدار $days يوم" },
-            emptyTitle = "حديقتك بانتظار أول نبتة",
-            emptySubtitle = "أضف نباتاتك مثل الريحان أو النعناع لنتابع معك مواعيد السقي والرعاية.",
-            statTotalPlants = "إجمالي النباتات",
-            statNeedWaterToday = "تحتاج سقي اليوم",
-            statHealthyPlants = "بحالة ممتازة",
-
-            fertilizingTipButton = "نصيحة تسميد",
-            fertilizingTipTitle = "نصيحة تسميد اختيارية",
-            fertilizingTipDefaultBody = "يمكنك استخدام سماد متوازن مخفف أو سماد عضوي كل أسبوعين إلى 4 أسابيع خلال موسم النمو. هذه الخطوة اختيارية بالكامل ويمكنك تجاهلها دون أي تأثير.",
-            logFertilizedOptional = "تسجيل التسميد اليوم",
-            closeButton = "إغلاق",
-
-            climateSettingsTitle = "الفصل وحالة الطقس",
-            climateSeasonLabel = "الفصل الحالي",
-            climateWeatherLabel = "حالة الطقس",
-            climateAutoAdjustLabel = "تعديل مواعيد السقي تلقائياً حسب الطقس",
-            climateAdjustedBadge = "معدّل حسب الطقس",
-            climateAutoAppliedNote = { s, w -> "تم ضبط الجدول تلقائياً حسب نوع النبتة والطقس ($s • $w)" },
-            plantDetailsTitle = "تفاصيل النبتة",
-            careLogTitle = "سجل العناية",
-            careLogEmpty = "لا يوجد سجل عناية حتى الآن.\nسيظهر هنا تاريخ كل عملية سقي أو تشخيص.",
-            careActionWater = "تم سقي النبتة",
-            careActionFertilize = "تم تسميد النبتة",
-            careActionPrune = "تم تقليم النبتة",
-            careActionDiagnosis = "تشخيص حالة",
-            filterAll = "الكل",
-            filterWatering = "السقي",
-            filterFertilizing = "التسميد",
-            filterDiagnosis = "التشخيص",
-            scheduleSummaryWaterOnly = { w -> "تُروى كل $w يوم" },
-            scheduleSummary = { w, f -> "سقي كل $w يوم • تسميد اختياري كل $f يوم" },
-            careTipsTitle = "نصائح العناية",
-            suggestedTipHeader = { name -> "نصيحة مقترحة لنبتة $name" },
-            applySuggestedSchedule = { w -> "تطبيق السقي المقترح (كل $w يوم)" },
-            tipLightLabel = "الإضاءة",
-            tipWateringLabel = "الري",
-            tipExtraLabel = "عناية إضافية",
-            genericTipMessage = "افحص رطوبة سطح التربة قبل الري؛ فإذا جفّت الطبقة العليا فقد حان موعد السقي مع ضمان تصريف جيد.",
-            diagnoseThisPlant = "تشخيص مشكلة هذه النبتة",
-            markPrunedButton = "تم التقليم",
-
-            customRemindersTitle = "تذكيرات هذه النبتة",
-            waterReminderToggle = "تذكير السقي",
-            fertilizeReminderToggle = "تذكير التسميد (اختياري)",
-            pruneReminderToggle = "تذكير التقليم (اختياري)",
-            reminderTimeLabel = "وقت التنبيه",
-            repeatEveryDaysLabel = "التكرار",
-            changeTimeButton = "تغيير الوقت",
-
-            identifyPlantTitle = "تعرّف على النبتة",
-            identifyPlantSubtitle = "التقط صورة لأي نبتة أو اخترها من المعرض لمعرفة اسمها ودليل العناية الكامل",
-            diagnoseDiseaseTitle = "تشخيص المرض",
-            diagnoseDiseaseSubtitle = "صوّر الورقة أو الجزء المصاب (اصفرار، بقع، ذبول) لتحليل السبب المحتمل وخطة العلاج",
-            takePhotoCamera = "التقاط صورة بالكاميرا",
-            pickPhotoGallery = "اختيار صورة من المعرض",
-            analyzingPlant = "جارٍ تحليل صورة النبتة…",
-            analyzingPlantHint = "يتم التعرف على النوع وتحديد جدول العناية",
-            analyzingDisease = "جارٍ فحص النبتة وتشخيص المشكلة…",
-            analyzingDiseaseHint = "يتم تحليل الأعراض لتحديد السبب المحتمل وخطوات العلاج",
-            aiRetryingHighDemand = { attempt -> "الخادم مزدحم حالياً، جارٍ إعادة المحاولة تلقائياً ($attempt من 3)…" },
-            aiFallbackLighterModel = "جارٍ المحاولة باستخدام نموذج بديل أخف…",
-            addToMyPlants = "أضف إلى نباتاتي",
-            analyzeAnotherPhoto = "تحليل صورة أخرى",
-            cameraPermissionDenied = "يرجى منح صلاحية الكاميرا لتصوير النبتة، أو اختيار صورة من المعرض.",
-            identifyNotAPlant = "لم يتم رصد نبتة واضحة في الصورة. يرجى التصوير عن قرب في إضاءة واضحة.",
-            diagnoseNotClear = "لم تتضح أعراض أو أوراق نبتة في الصورة. يرجى تصوير الجزء المصاب بوضوح.",
-            diagnoseDisclaimer = "تنبيه: هذا التشخيص تقريبي ومبدئي بالذكاء الاصطناعي ولا يغني عن استشارة مهندس زراعي مختص في الحالات الشديدة.",
-            labelWateringMethod = "طريقة وموعد الري",
-            labelSunExposure = "التعرض للشمس",
-            labelSoilType = "نوع التربة",
-            labelFertilizing = "التسميد (اختياري)",
-            labelTemperature = "درجة الحرارة المناسبة",
-            labelTipsAndProblems = "نصائح ومشاكل شائعة",
-            labelSeasonalAdvice = "التوصية الموسمية",
-            labelProbableCause = "السبب المحتمل",
-            labelTreatmentSteps = "طريقة العلاج خطوة بخطوة",
-            labelPreventionTip = "نصيحة للوقاية",
-            saveInPlantLog = "احفظ في سجل النبتة",
-            selectPlantForDiagnosis = "اختر النبتة لحفظ التشخيص في سجلها",
-            noPlantsForDiagnosis = "لا توجد نباتات مضافة بعد، ولكن تم حفظ التشخيص تلقائياً في سجل التشخيص.",
-            diagnosisSavedSnackbar = { name -> "تم حفظ التشخيص في سجل $name" },
-            retryButton = "حاول مرة أخرى",
-
-            aiErrorHighDemand = "تشهد الخدمة ضغطاً كبيراً حالياً حتى بعد إعادة المحاولة. يرجى الانتظار قليلاً ثم الضغط على «حاول مرة أخرى».",
-            aiErrorTimeout = "استغرق التحليل وقتاً أطول من المعتاد. تحقق من اتصال الإنترنت واضغط «حاول مرة أخرى».",
-            aiErrorNetwork = "تعذر الاتصال بالإنترنت. يرجى التحقق من الشبكة ثم الضغط على «حاول مرة أخرى».",
-            aiErrorUnreadableImage = "تعذر قراءة الصورة المختارة. يرجى اختيار صورة أخرى أو التقاط صورة جديدة.",
-            aiErrorBadResponse = "تعذر إتمام قراءة النتيجة هذه المرة. يرجى الضغط على «حاول مرة أخرى».",
-            aiErrorMissingKey = "مفتاح خدمة الذكاء الاصطناعي غير مضبوط حالياً في الإعدادات السرية للمشروع. يرجى إضافته ثم المحاولة مجدداً.",
-            aiErrorGeneric = "تعذر تحليل الصورة حالياً. يرجى الضغط على «حاول مرة أخرى».",
-
-            diagnosisHistoryTitle = "سجل التشخيص",
-            identificationHistoryTitle = "سجل التعرف على النباتات",
-            searchHint = "ابحث بالاسم أو التفاصيل…",
-            clearAll = "مسح الكل",
-            confirmClearAllTitle = "تأكيد مسح السجل",
-            confirmClearDiagnosisMessage = "هل تريد مسح جميع سجلات تشخيص الأمراض نهائياً؟",
-            confirmClearIdentificationMessage = "هل تريد مسح جميع سجلات التعرف على النباتات نهائياً؟",
-            confirmClearLogsMessage = "هل تريد مسح جميع السجلات المحفوظة نهائياً؟",
-            dateFilterAll = "الكل",
-            dateFilterToday = "اليوم",
-            dateFilterWeek = "آخر 7 أيام",
-            dateFilterMonth = "هذا الشهر",
-            historyEmptyDiagnosis = "لا يوجد سجل تشخيص حتى الآن.\nسيتم حفظ كل عملية تشخيص هنا تلقائياً بالصورة والتاريخ.",
-            historyEmptyIdentification = "لا يوجد سجل تعرّف حتى الآن.\nسيتم حفظ كل نبتة تتعرف عليها هنا تلقائياً.",
-            historyDeletedSnackbar = "تم الحذف من السجل",
-            historyClearedSnackbar = "تم مسح السجل بنجاح",
-
-            egyptCalendarTitle = "تقويم الزراعة في مصر",
-            egyptCalendarSubtitle = "دليل الـ 12 شهراً وجدول رعاية نباتاتك",
-            currentMonthBadge = "الشهر الحالي",
-            suitableNowBadge = "مناسب الآن",
-            alreadyInGardenBadge = "في نباتاتك",
-            addFromCalendarButton = "أضف إلى نباتاتي",
-            addedFromCalendarSnackbar = { name -> "تمت إضافة $name إلى نباتاتي" },
-            calendarMonthlyGridTitle = "التقويم الشهري لنباتاتك",
-            calendarActivityAll = "الكل",
-            calendarActivityPlant = "يُزرع",
-            calendarActivityPrune = "يُقلّم",
-            calendarActivityFertilize = "يُسمّد",
-            calendarActivityHarvest = "يُحصد",
-            calendarCatAll = "الكل",
-            calendarCatVegetables = "خضار",
-            calendarCatFruits = "فواكه",
-            calendarCatOrnamentals = "زينة",
-            calendarCatHerbs = "أعشاب",
-            calendarSeasonAll = "كل المواسم",
-            calendarSeasonSpring = "الربيع",
-            calendarSeasonSummer = "الصيف",
-            calendarSeasonAutumn = "الخريف",
-            calendarSeasonWinter = "الشتاء",
-            calendarLegendWater = "سقي",
-            calendarLegendFertilize = "تسميد",
-            calendarLegendPrune = "تقليم",
-            calendarLegendPlant = "زراعة",
-            calendarDayDetailsTitle = { day, month -> "أنشطة يوم $day $month" },
-            calendarNoTasksOnDay = "لا توجد مهام مجدولة لنباتاتك في هذا اليوم.",
-            labelPlantingWindow = "موعد الزراعة المناسب",
-            labelPlantingMethod = "طريقة الزراعة",
-            labelSeedDepth = "عمق البذرة",
-            labelGerminationTime = "مدة الإنبات",
-            labelSpacing = "المسافات",
-            labelGrowthDuration = "مدة النمو",
-            labelCommonPests = "أمراض وآفات شائعة",
-
-            reminderSettingsTitle = "إدارة الإشعارات",
-            reminderTimeDesc = "تنبيهات مخصصة لكل نبتة لمواعيد السقي والتقليم، بالإضافة إلى إشعار أسبوعي بزراعة الشهر.",
-            reminderEnabledLabel = "تفعيل تذكير السقي اليومي (8 صباحاً)",
-            weeklyCalendarReminderLabel = "إشعار أسبوعي بما يُزرع هذا الشهر",
-            weeklyCalendarReminderDesc = "ملخص أسبوعي لأبرز النباتات المناسبة للزراعة في مصر حالياً",
-            testNotificationButton = "معاينة الإشعار الآن",
-            notificationPermissionBanner = "فعّل الإشعارات ليصلك تذكير السقي ورعاية نباتاتك في موعده",
-            politePermissionTitle = "تفعيل تذكيرات نباتاتك؟",
-            politePermissionBody = "نستأذنك في السماح بالإشعارات لنرسل لك تنبيهات السقي والتقليم المخصصة وإشعاراً أسبوعياً بزراعة الشهر في مصر.",
-            enableNotifications = "تفعيل",
-            laterButton = "لاحقاً",
-            notificationTitle = "موعد العناية بنباتاتك",
-            notificationBodySingle = { name -> "نبتة $name تحتاج إلى السقي اليوم" },
-            notificationBodyMultiple = { names -> "تحتاج إلى السقي اليوم: $names" },
-            notificationBodyNone = "جميع نباتاتك مروية وبحالة ممتازة اليوم!",
-            weeklyNotificationTitle = "زراعة هذا الشهر في مصر",
-            weeklyNotificationBody = { month, crops -> "في شهر $month يمكنك زراعة: $crops" },
-
-            settingsTitle = "الإعدادات",
-            settingsNotificationsSection = "الإشعارات",
-            settingsLanguageSection = "اللغة",
-            settingsThemeSection = "المظهر",
-            themeSystem = "تلقائي (النظام)",
-            themeLight = "فاتح",
-            themeDark = "داكن",
-            settingsHistorySection = "إدارة السجلات",
-            clearDiagnosisHistoryBtn = "مسح سجل التشخيص",
-            clearIdentificationHistoryBtn = "مسح سجل التعرف",
-            clearAllLogsBtn = "مسح جميع السجلات",
-            settingsAboutSection = "عن التطبيق",
-            aboutAppBody = "نباتاتي تطبيق متكامل للعناية بالنباتات المنزلية في مصر، يجمع بين جدول السقي، التقويم الزراعي السنوي، والتعرف على النباتات وتشخيص الأمراض.",
-            versionLabel = { v -> "الإصدار $v" },
-
-            cdBack = "رجوع",
-            cdReminderSettings = "إعدادات التذكير",
-            cdDecreaseDays = "تقليل الأيام",
-            cdIncreaseDays = "زيادة الأيام"
-        )
-
-        private fun english() = AppStrings(
-            language = AppLanguage.ENGLISH,
-            appName = "Nabatati",
-            homeSubtitle = "Daily care for your plants",
-            developedByFooter = "Developed by Abdelrahman Samy",
-            developerSectionTitle = "Developer Info",
-            developerNameLine = "Developer: Abdelrahman Samy",
-            developerEmail = "abdelrahman1055@gmail.com",
-            contactDeveloper = "Contact Developer",
-            emailSubject = "Message regarding Nabatati App",
-            noEmailAppMessage = "No email app is available on this device",
-
-            navMyPlants = "Plants",
-            navIdentify = "Identify",
-            navDiagnose = "Diagnose",
-            navCalendar = "Calendar",
-            navSettings = "Settings",
-
-            addPlant = "Add Plant",
-            editPlant = "Edit Plant",
-            savePlant = "Save Plant",
-            saveChanges = "Save Changes",
-            deletePlant = "Delete Plant",
-            cancel = "Cancel",
-            delete = "Delete",
-            done = "Done",
-            confirmDeleteTitle = "Delete Plant?",
-            confirmDeleteMessage = { name -> "Are you sure you want to delete \"$name\"?" },
-            plantNameLabel = "Plant Name",
-            plantNameHint = "e.g., Basil, Mint, Pothos, Aloe…",
-            plantNameError = "Please enter a plant name",
-            quickSuggestions = "Quick Suggestions",
-            wateringIntervalLabel = "Water every how many days?",
-            fertilizingIntervalOptionalLabel = "Optional Fertilizing (every N days)",
-            pruningIntervalOptionalLabel = "Optional Pruning (every N days)",
-            everyXDays = { days -> "Every $days days" },
-            daysUnit = "days",
-            choosePhoto = "Choose Photo (Optional)",
-            changePhoto = "Change Photo",
-            removePhoto = "Remove Photo",
-            wateredButton = "Watered",
-            wateredSnackbar = { name -> "Watering logged for $name" },
-            fertilizedSnackbar = { name -> "Fertilizing logged for $name" },
-            prunedSnackbar = { name -> "Pruning logged for $name" },
-            waterAfterXDays = { days -> "Water in $days days" },
-            waterToday = "Water today",
-            waterOverdueDays = { days -> "Watering overdue by $days days" },
-            emptyTitle = "Your garden awaits its first plant",
-            emptySubtitle = "Add plants like Basil, Mint, or Pothos to track watering schedules and care history.",
-            statTotalPlants = "Total Plants",
-            statNeedWaterToday = "Need Water",
-            statHealthyPlants = "Healthy",
-
-            fertilizingTipButton = "Fertilizing Tip",
-            fertilizingTipTitle = "Optional Fertilizing Tip",
-            fertilizingTipDefaultBody = "When active growth starts, a mild balanced fertilizer or organic compost every 2–4 weeks can boost foliage. This is completely optional and can be safely dismissed.",
-            logFertilizedOptional = "Log Fertilized Today",
-            closeButton = "Close",
-
-            climateSettingsTitle = "Season & Weather",
-            climateSeasonLabel = "Current Season",
-            climateWeatherLabel = "Weather Condition",
-            climateAutoAdjustLabel = "Auto-adjust watering by weather",
-            climateAdjustedBadge = "Weather adjusted",
-            climateAutoAppliedNote = { s, w -> "Schedule adjusted for plant type and climate ($s • $w)" },
-            plantDetailsTitle = "Plant Details",
-            careLogTitle = "Care History",
-            careLogEmpty = "No care records yet.\nWatering or diagnosis records will appear here.",
-            careActionWater = "Watered",
-            careActionFertilize = "Fertilized",
-            careActionPrune = "Pruned",
-            careActionDiagnosis = "Diagnosis",
-            filterAll = "All",
-            filterWatering = "Watering",
-            filterFertilizing = "Fertilizing",
-            filterDiagnosis = "Diagnosis",
-            scheduleSummaryWaterOnly = { w -> "Water every $w days" },
-            scheduleSummary = { w, f -> "Water every $w days • Optional fertilizing every $f days" },
-            careTipsTitle = "Care Tips",
-            suggestedTipHeader = { name -> "Suggested tip for $name" },
-            applySuggestedSchedule = { w -> "Apply suggested watering (every $w days)" },
-            tipLightLabel = "Light",
-            tipWateringLabel = "Watering",
-            tipExtraLabel = "Extra Care",
-            genericTipMessage = "Check the top inch of soil before watering; water thoroughly once dry and ensure good pot drainage.",
-            diagnoseThisPlant = "Diagnose a Plant Issue",
-            markPrunedButton = "Pruned",
-
-            customRemindersTitle = "Plant Reminders",
-            waterReminderToggle = "Watering reminder",
-            fertilizeReminderToggle = "Fertilizing reminder (Optional)",
-            pruneReminderToggle = "Pruning reminder (Optional)",
-            reminderTimeLabel = "Reminder time",
-            repeatEveryDaysLabel = "Repeat",
-            changeTimeButton = "Change Time",
-
-            identifyPlantTitle = "Identify Plant",
-            identifyPlantSubtitle = "Take or choose a plant photo to get its name and full care guide",
-            diagnoseDiseaseTitle = "Diagnose Disease",
-            diagnoseDiseaseSubtitle = "Capture a leaf or affected stem (yellowing, spots, wilting) for probable cause and step-by-step treatment",
-            takePhotoCamera = "Take Photo",
-            pickPhotoGallery = "Choose from Gallery",
-            analyzingPlant = "Analyzing plant photo…",
-            analyzingPlantHint = "Identifying species and care schedule",
-            analyzingDisease = "Inspecting plant symptoms…",
-            analyzingDiseaseHint = "Checking probable cause and treatment plan",
-            aiRetryingHighDemand = { attempt -> "Service is busy, retrying automatically ($attempt of 3)…" },
-            aiFallbackLighterModel = "Trying a faster fallback model…",
-            addToMyPlants = "Add to My Plants",
-            analyzeAnotherPhoto = "Try Another Photo",
-            cameraPermissionDenied = "Please grant camera permission to take a photo, or choose one from your gallery.",
-            identifyNotAPlant = "No clear plant was detected. Try taking a closer photo in bright lighting.",
-            diagnoseNotClear = "Plant symptoms are not clear in this photo. Try a closer, well-lit shot.",
-            diagnoseDisclaimer = "Note: This AI diagnosis is approximate and informational; consult a local agronomist for severe cases.",
-            labelWateringMethod = "Watering Method",
-            labelSunExposure = "Sun Exposure",
-            labelSoilType = "Soil Type",
-            labelFertilizing = "Fertilizing (Optional)",
-            labelTemperature = "Ideal Temperature",
-            labelTipsAndProblems = "Tips & Common Issues",
-            labelSeasonalAdvice = "Seasonal Advice",
-            labelProbableCause = "Probable Cause",
-            labelTreatmentSteps = "Step-by-Step Treatment",
-            labelPreventionTip = "Prevention Tip",
-            saveInPlantLog = "Save to Plant Log",
-            selectPlantForDiagnosis = "Select a plant to save this diagnosis",
-            noPlantsForDiagnosis = "No plants added yet, though the diagnosis was saved in Diagnosis History.",
-            diagnosisSavedSnackbar = { name -> "Diagnosis saved to $name" },
-            retryButton = "Try Again",
-
-            aiErrorHighDemand = "The service is experiencing high demand right now. Please wait a moment and tap Try Again.",
-            aiErrorTimeout = "Analysis took longer than expected. Check your connection and tap Try Again.",
-            aiErrorNetwork = "No internet connection detected. Check your network and tap Try Again.",
-            aiErrorUnreadableImage = "Could not read the selected image. Please choose or take another photo.",
-            aiErrorBadResponse = "Could not read the analysis result this time. Please tap Try Again.",
-            aiErrorMissingKey = "Gemini API key is not configured in project secrets yet. Add GEMINI_API_KEY in Secrets and try again.",
-            aiErrorGeneric = "Could not analyze the photo right now. Please tap Try Again.",
-
-            diagnosisHistoryTitle = "Diagnosis History",
-            identificationHistoryTitle = "Identification History",
-            searchHint = "Search by name or details…",
-            clearAll = "Clear All",
-            confirmClearAllTitle = "Clear History?",
-            confirmClearDiagnosisMessage = "Are you sure you want to delete all saved disease diagnoses?",
-            confirmClearIdentificationMessage = "Are you sure you want to delete all saved plant identifications?",
-            confirmClearLogsMessage = "Are you sure you want to clear all saved histories and care logs?",
-            dateFilterAll = "All Time",
-            dateFilterToday = "Today",
-            dateFilterWeek = "Last 7 Days",
-            dateFilterMonth = "This Month",
-            historyEmptyDiagnosis = "No saved diagnoses yet.\nEvery diagnosis will be saved here automatically with its photo and date.",
-            historyEmptyIdentification = "No saved identifications yet.\nIdentified plants are saved here automatically.",
-            historyDeletedSnackbar = "Removed from history",
-            historyClearedSnackbar = "History cleared",
-
-            egyptCalendarTitle = "Egypt Planting Calendar",
-            egyptCalendarSubtitle = "12-month guide & your plant care calendar",
-            currentMonthBadge = "This Month",
-            suitableNowBadge = "In Season",
-            alreadyInGardenBadge = "In Your Plants",
-            addFromCalendarButton = "Add to My Plants",
-            addedFromCalendarSnackbar = { name -> "Added $name to My Plants" },
-            calendarMonthlyGridTitle = "Your Monthly Care Calendar",
-            calendarActivityAll = "All",
-            calendarActivityPlant = "Plant",
-            calendarActivityPrune = "Prune",
-            calendarActivityFertilize = "Fertilize",
-            calendarActivityHarvest = "Harvest",
-            calendarCatAll = "All",
-            calendarCatVegetables = "Vegetables",
-            calendarCatFruits = "Fruits",
-            calendarCatOrnamentals = "Ornamentals",
-            calendarCatHerbs = "Herbs",
-            calendarSeasonAll = "All Seasons",
-            calendarSeasonSpring = "Spring",
-            calendarSeasonSummer = "Summer",
-            calendarSeasonAutumn = "Autumn",
-            calendarSeasonWinter = "Winter",
-            calendarLegendWater = "Water",
-            calendarLegendFertilize = "Fertilize",
-            calendarLegendPrune = "Prune",
-            calendarLegendPlant = "Plant",
-            calendarDayDetailsTitle = { day, month -> "Tasks on $day $month" },
-            calendarNoTasksOnDay = "No plant tasks scheduled on this day.",
-            labelPlantingWindow = "Best Planting Time",
-            labelPlantingMethod = "Planting Method",
-            labelSeedDepth = "Seed Depth",
-            labelGerminationTime = "Germination",
-            labelSpacing = "Spacing",
-            labelGrowthDuration = "Growth Duration",
-            labelCommonPests = "Common Pests & Diseases",
-
-            reminderSettingsTitle = "Notifications",
-            reminderTimeDesc = "Custom reminders per plant for watering and pruning, plus weekly Egypt planting highlights.",
-            reminderEnabledLabel = "Daily watering summary (8:00 AM)",
-            weeklyCalendarReminderLabel = "Weekly this-month planting alert",
-            weeklyCalendarReminderDesc = "Weekly highlights of what to plant this month in Egypt",
-            testNotificationButton = "Preview Notification Now",
-            notificationPermissionBanner = "Enable notifications so we can remind you when your plants need care",
-            politePermissionTitle = "Enable plant reminders?",
-            politePermissionBody = "With your permission, Nabatati can send gentle reminders for watering, pruning, and weekly planting tips.",
-            enableNotifications = "Allow",
-            laterButton = "Later",
-            notificationTitle = "Time to care for your plants",
-            notificationBodySingle = { name -> "$name needs watering today" },
-            notificationBodyMultiple = { names -> "Need watering today: $names" },
-            notificationBodyNone = "All your plants are watered and happy today!",
-            weeklyNotificationTitle = "What to plant this month in Egypt",
-            weeklyNotificationBody = { month, crops -> "In $month you can plant: $crops" },
-
-            settingsTitle = "Settings",
-            settingsNotificationsSection = "Notifications",
-            settingsLanguageSection = "Language",
-            settingsThemeSection = "Appearance",
-            themeSystem = "System Default",
-            themeLight = "Light",
-            themeDark = "Dark",
-            settingsHistorySection = "History & Logs",
-            clearDiagnosisHistoryBtn = "Clear Diagnosis History",
-            clearIdentificationHistoryBtn = "Clear Identification History",
-            clearAllLogsBtn = "Clear All Histories & Logs",
-            settingsAboutSection = "About",
-            aboutAppBody = "Nabatati helps you care for home plants with customized reminders, an Egypt 12-month agricultural calendar, and AI plant identification and disease diagnosis.",
-            versionLabel = { v -> "Version $v" },
-
-            cdBack = "Back",
-            cdReminderSettings = "Reminder Settings",
-            cdDecreaseDays = "Decrease days",
-            cdIncreaseDays = "Increase days"
-        )
-
-        private fun french() = AppStrings(
-            language = AppLanguage.FRENCH,
-            appName = "Nabatati",
-            homeSubtitle = "Soin quotidien pour vos plantes",
-            developedByFooter = "Développé par Abdelrahman Samy",
-            developerSectionTitle = "Informations du développeur",
-            developerNameLine = "Développeur : Abdelrahman Samy",
-            developerEmail = "abdelrahman1055@gmail.com",
-            contactDeveloper = "Contacter le développeur",
-            emailSubject = "Message concernant l'application Nabatati",
-            noEmailAppMessage = "Aucune application d'e-mail disponible",
-
-            navMyPlants = "Plantes",
-            navIdentify = "Identifier",
-            navDiagnose = "Diagnostic",
-            navCalendar = "Calendrier",
-            navSettings = "Réglages",
-
-            addPlant = "Ajouter une plante",
-            editPlant = "Modifier la plante",
-            savePlant = "Enregistrer",
-            saveChanges = "Enregistrer",
-            deletePlant = "Supprimer",
-            cancel = "Annuler",
-            delete = "Supprimer",
-            done = "Terminé",
-            confirmDeleteTitle = "Supprimer la plante ?",
-            confirmDeleteMessage = { name -> "Voulez-vous vraiment supprimer « $name » ?" },
-            plantNameLabel = "Nom de la plante",
-            plantNameHint = "Ex : Basilic, Menthe, Pothos…",
-            plantNameError = "Veuillez entrer le nom de la plante",
-            quickSuggestions = "Suggestions rapides",
-            wateringIntervalLabel = "Arroser tous les combien de jours ?",
-            fertilizingIntervalOptionalLabel = "Fertilisation optionnelle (tous les N jours)",
-            pruningIntervalOptionalLabel = "Taille optionnelle (tous les N jours)",
-            everyXDays = { days -> "Tous les $days jours" },
-            daysUnit = "jours",
-            choosePhoto = "Choisir une photo (Optionnel)",
-            changePhoto = "Changer la photo",
-            removePhoto = "Retirer la photo",
-            wateredButton = "Arrosée",
-            wateredSnackbar = { name -> "Arrosage enregistré pour $name" },
-            fertilizedSnackbar = { name -> "Fertilisation enregistrée pour $name" },
-            prunedSnackbar = { name -> "Taille enregistrée pour $name" },
-            waterAfterXDays = { days -> "Arroser dans $days jours" },
-            waterToday = "À arroser aujourd'hui",
-            waterOverdueDays = { days -> "En retard de $days jours" },
-            emptyTitle = "Votre jardin attend sa première plante",
-            emptySubtitle = "Ajoutez vos plantes pour suivre les arrosages, rappels et conseils d'entretien.",
-            statTotalPlants = "Total",
-            statNeedWaterToday = "À arroser",
-            statHealthyPlants = "En forme",
-
-            fertilizingTipButton = "Conseil engrais",
-            fertilizingTipTitle = "Conseil de fertilisation (Optionnel)",
-            fertilizingTipDefaultBody = "En période de croissance, un engrais doux équilibré toutes les 2 à 4 semaines aide vos plantes. C'est entièrement optionnel.",
-            logFertilizedOptional = "Noter fertilisé aujourd'hui",
-            closeButton = "Fermer",
-
-            climateSettingsTitle = "Saison et météo",
-            climateSeasonLabel = "Saison actuelle",
-            climateWeatherLabel = "Météo",
-            climateAutoAdjustLabel = "Ajuster l'arrosage selon la météo",
-            climateAdjustedBadge = "Ajusté météo",
-            climateAutoAppliedNote = { s, w -> "Fréquence ajustée selon la plante et le climat ($s • $w)" },
-            plantDetailsTitle = "Détails de la plante",
-            careLogTitle = "Historique des soins",
-            careLogEmpty = "Aucun historique pour le moment.\nVos arrosages et diagnostics apparaîtront ici.",
-            careActionWater = "Arrosage",
-            careActionFertilize = "Fertilisation",
-            careActionPrune = "Taille",
-            careActionDiagnosis = "Diagnostic",
-            filterAll = "Tout",
-            filterWatering = "Arrosage",
-            filterFertilizing = "Engrais",
-            filterDiagnosis = "Diagnostic",
-            scheduleSummaryWaterOnly = { w -> "Arrosage tous les $w jours" },
-            scheduleSummary = { w, f -> "Arrosage /$w j • Engrais optionnel /$f j" },
-            careTipsTitle = "Conseils d'entretien",
-            suggestedTipHeader = { name -> "Conseil pour $name" },
-            applySuggestedSchedule = { w -> "Appliquer l'arrosage ($w jours)" },
-            tipLightLabel = "Lumière",
-            tipWateringLabel = "Arrosage",
-            tipExtraLabel = "Soin supplémentaire",
-            genericTipMessage = "Vérifiez la sécheresse de la terre en surface avant d'arroser et assurez un bon drainage.",
-            diagnoseThisPlant = "Diagnostiquer un problème",
-            markPrunedButton = "Taillée",
-
-            customRemindersTitle = "Rappels de cette plante",
-            waterReminderToggle = "Rappel d'arrosage",
-            fertilizeReminderToggle = "Rappel d'engrais (Optionnel)",
-            pruneReminderToggle = "Rappel de taille (Optionnel)",
-            reminderTimeLabel = "Heure du rappel",
-            repeatEveryDaysLabel = "Répétition",
-            changeTimeButton = "Changer l'heure",
-
-            identifyPlantTitle = "Identifier une plante",
-            identifyPlantSubtitle = "Prenez ou choisissez une photo pour identifier la plante et ses besoins",
-            diagnoseDiseaseTitle = "Diagnostiquer une maladie",
-            diagnoseDiseaseSubtitle = "Photographiez une feuille abîmée (jaunissement, taches) pour obtenir la cause et le traitement",
-            takePhotoCamera = "Prendre une photo",
-            pickPhotoGallery = "Choisir dans la galerie",
-            analyzingPlant = "Analyse de la plante en cours…",
-            analyzingPlantHint = "Identification de l'espèce et des soins",
-            analyzingDisease = "Analyse des symptômes…",
-            analyzingDiseaseHint = "Recherche de la cause probable et du traitement",
-            aiRetryingHighDemand = { attempt -> "Service occupé, nouvelle tentative automatique ($attempt sur 3)…" },
-            aiFallbackLighterModel = "Essai avec un modèle plus rapide…",
-            addToMyPlants = "Ajouter à mes plantes",
-            analyzeAnotherPhoto = "Essayer une autre photo",
-            cameraPermissionDenied = "Veuillez autoriser la caméra ou choisir une image depuis la galerie.",
-            identifyNotAPlant = "Aucune plante claire détectée. Rapprochez-vous avec une bonne lumière.",
-            diagnoseNotClear = "Symptômes peu visibles. Essayez une photo plus nette et rapprochée.",
-            diagnoseDisclaimer = "Note : Ce diagnostic IA est indicatif ; consultez un spécialiste en cas de problème grave.",
-            labelWateringMethod = "Méthode d'arrosage",
-            labelSunExposure = "Exposition au soleil",
-            labelSoilType = "Type de sol",
-            labelFertilizing = "Fertilisation (Optionnel)",
-            labelTemperature = "Température idéale",
-            labelTipsAndProblems = "Conseils et problèmes courants",
-            labelSeasonalAdvice = "Conseil saisonnier",
-            labelProbableCause = "Cause probable",
-            labelTreatmentSteps = "Traitement étape par étape",
-            labelPreventionTip = "Prévention",
-            saveInPlantLog = "Enregistrer dans la plante",
-            selectPlantForDiagnosis = "Choisir une plante pour lier ce diagnostic",
-            noPlantsForDiagnosis = "Aucune plante enregistrée pour l'instant, mais le diagnostic est sauvé dans l'historique.",
-            diagnosisSavedSnackbar = { name -> "Diagnostic enregistré pour $name" },
-            retryButton = "Réessayer",
-
-            aiErrorHighDemand = "Le service est très sollicité actuellement. Patientez un instant puis appuyez sur Réessayer.",
-            aiErrorTimeout = "L'analyse a pris trop de temps. Vérifiez votre connexion puis réessayez.",
-            aiErrorNetwork = "Pas de connexion Internet. Vérifiez votre réseau puis réessayez.",
-            aiErrorUnreadableImage = "Impossible de lire cette image. Choisissez une autre photo.",
-            aiErrorBadResponse = "Impossible de lire le résultat cette fois. Veuillez réessayer.",
-            aiErrorMissingKey = "La clé API Gemini n'est pas encore configurée dans les secrets du projet.",
-            aiErrorGeneric = "Impossible d'analyser la photo pour le moment. Veuillez réessayer.",
-
-            diagnosisHistoryTitle = "Historique des diagnostics",
-            identificationHistoryTitle = "Historique d'identification",
-            searchHint = "Rechercher par nom ou symptôme…",
-            clearAll = "Tout effacer",
-            confirmClearAllTitle = "Effacer l'historique ?",
-            confirmClearDiagnosisMessage = "Voulez-vous supprimer tous les diagnostics enregistrés ?",
-            confirmClearIdentificationMessage = "Voulez-vous supprimer tout l'historique d'identification ?",
-            confirmClearLogsMessage = "Voulez-vous effacer tous les historiques et journaux ?",
-            dateFilterAll = "Tout",
-            dateFilterToday = "Aujourd'hui",
-            dateFilterWeek = "7 derniers jours",
-            dateFilterMonth = "Ce mois",
-            historyEmptyDiagnosis = "Aucun diagnostic enregistré.\nChaque diagnostic est sauvegardé ici avec sa photo et sa date.",
-            historyEmptyIdentification = "Aucune identification enregistrée.\nLes plantes identifiées sont sauvegardées ici.",
-            historyDeletedSnackbar = "Supprimé de l'historique",
-            historyClearedSnackbar = "Historique effacé",
-
-            egyptCalendarTitle = "Calendrier agricole (Égypte)",
-            egyptCalendarSubtitle = "Guide sur 12 mois et calendrier de vos plantes",
-            currentMonthBadge = "Ce mois-ci",
-            suitableNowBadge = "De saison",
-            alreadyInGardenBadge = "Déjà ajoutée",
-            addFromCalendarButton = "Ajouter à mes plantes",
-            addedFromCalendarSnackbar = { name -> "$name ajoutée à vos plantes" },
-            calendarMonthlyGridTitle = "Calendrier mensuel de vos plantes",
-            calendarActivityAll = "Tout",
-            calendarActivityPlant = "Planter",
-            calendarActivityPrune = "Tailler",
-            calendarActivityFertilize = "Fertiliser",
-            calendarActivityHarvest = "Récolter",
-            calendarCatAll = "Tout",
-            calendarCatVegetables = "Légumes",
-            calendarCatFruits = "Fruits",
-            calendarCatOrnamentals = "Ornement",
-            calendarCatHerbs = "Herbes",
-            calendarSeasonAll = "Toutes saisons",
-            calendarSeasonSpring = "Printemps",
-            calendarSeasonSummer = "Été",
-            calendarSeasonAutumn = "Automne",
-            calendarSeasonWinter = "Hiver",
-            calendarLegendWater = "Arrosage",
-            calendarLegendFertilize = "Engrais",
-            calendarLegendPrune = "Taille",
-            calendarLegendPlant = "Plantation",
-            calendarDayDetailsTitle = { day, month -> "Tâches du $day $month" },
-            calendarNoTasksOnDay = "Aucune tâche planifiée ce jour-là.",
-            labelPlantingWindow = "Période de plantation",
-            labelPlantingMethod = "Méthode de plantation",
-            labelSeedDepth = "Profondeur",
-            labelGerminationTime = "Germination",
-            labelSpacing = "Espacement",
-            labelGrowthDuration = "Durée de croissance",
-            labelCommonPests = "Maladies et nuisibles",
-
-            reminderSettingsTitle = "Notifications",
-            reminderTimeDesc = "Rappels personnalisés par plante (arrosage, taille) et résumé hebdomadaire.",
-            reminderEnabledLabel = "Rappel quotidien d'arrosage (8h00)",
-            weeklyCalendarReminderLabel = "Alerte hebdomadaire du mois",
-            weeklyCalendarReminderDesc = "Résumé hebdomadaire des cultures de saison en Égypte",
-            testNotificationButton = "Aperçu de la notification",
-            notificationPermissionBanner = "Activez les notifications pour recevoir vos rappels d'arrosage",
-            politePermissionTitle = "Activer les rappels ?",
-            politePermissionBody = "Avec votre accord, Nabatati vous rappellera quand arroser ou tailler vos plantes et quoi planter chaque mois.",
-            enableNotifications = "Autoriser",
-            laterButton = "Plus tard",
-            notificationTitle = "Soin de vos plantes",
-            notificationBodySingle = { name -> "$name a besoin d'être arrosée aujourd'hui" },
-            notificationBodyMultiple = { names -> "À arroser aujourd'hui : $names" },
-            notificationBodyNone = "Toutes vos plantes sont bien arrosées aujourd'hui !",
-            weeklyNotificationTitle = "À planter ce mois-ci en Égypte",
-            weeklyNotificationBody = { month, crops -> "En $month, vous pouvez planter : $crops" },
-
-            settingsTitle = "Réglages",
-            settingsNotificationsSection = "Notifications",
-            settingsLanguageSection = "Langue",
-            settingsThemeSection = "Apparence",
-            themeSystem = "Système",
-            themeLight = "Clair",
-            themeDark = "Sombre",
-            settingsHistorySection = "Historiques",
-            clearDiagnosisHistoryBtn = "Effacer l'historique de diagnostic",
-            clearIdentificationHistoryBtn = "Effacer l'historique d'identification",
-            clearAllLogsBtn = "Effacer tous les journaux",
-            settingsAboutSection = "À propos",
-            aboutAppBody = "Nabatati vous aide à entretenir vos plantes avec des rappels sur mesure, un calendrier agricole sur 12 mois et l'analyse IA.",
-            versionLabel = { v -> "Version $v" },
-
-            cdBack = "Retour",
-            cdReminderSettings = "Rappels",
-            cdDecreaseDays = "Diminuer",
-            cdIncreaseDays = "Augmenter"
-        )
     }
 }
 

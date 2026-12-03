@@ -2,7 +2,10 @@ package com.example.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,20 +21,31 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.SaveAlt
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,6 +56,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -51,17 +66,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.example.BuildConfig
+import com.example.data.AutoBackupFileInfo
+import com.example.data.BackupPreviewSummary
+import com.example.data.BackupRestoreMode
 import com.example.i18n.AppLanguage
 import com.example.i18n.AppThemeMode
+import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
 import com.example.ui.components.ConfirmClearAllDialog
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private enum class ClearTarget {
     NONE,
@@ -81,6 +106,12 @@ fun SettingsScreen(
     onTestNotification: () -> Unit,
     onSelectLanguage: (AppLanguage) -> Unit,
     onSelectTheme: (AppThemeMode) -> Unit,
+    onOpenThemeSettings: () -> Unit,
+    onExportBackupToUri: (Uri) -> Unit,
+    onCreateShareBackup: ((File) -> Unit) -> Unit,
+    onInspectBackupUri: (Uri, (BackupPreviewSummary) -> Unit) -> Unit,
+    onInspectAutoBackupFile: (File, (BackupPreviewSummary) -> Unit) -> Unit,
+    onConfirmRestoreBackup: (BackupPreviewSummary, BackupRestoreMode) -> Unit,
     onOpenDiagnosisHistory: () -> Unit,
     onOpenIdentificationHistory: () -> Unit,
     onClearDiagnosisHistory: () -> Unit,
@@ -90,8 +121,37 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
     val context = LocalContext.current
+
     var pendingClearTarget by remember { mutableStateOf(ClearTarget.NONE) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    var showAutoBackupsDialog by remember { mutableStateOf(false) }
+    var pendingRestorePreview by remember { mutableStateOf<BackupPreviewSummary?>(null) }
+
+    val dateFormatter = remember(language) {
+        SimpleDateFormat("d MMM yyyy • hh:mm a", language.toLocale())
+    }
+
+    val createBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+        onResult = { uri ->
+            if (uri != null) {
+                onExportBackupToUri(uri)
+            }
+        }
+    )
+
+    val openBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+        onResult = { uri ->
+            if (uri != null) {
+                onInspectBackupUri(uri) { preview ->
+                    pendingRestorePreview = preview
+                }
+            }
+        }
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -124,7 +184,7 @@ fun SettingsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // 1) Prominent Developer Info Section at top
+                // 1) Prominent Developer Info Section at top (preserved)
                 item(key = "developer_info") {
                     Card(
                         shape = RoundedCornerShape(22.dp),
@@ -203,7 +263,7 @@ fun SettingsScreen(
                     }
                 }
 
-                // 2) Language Selection (instant switch)
+                // 2) Instant Language Selection (3 complete languages)
                 item(key = "language_section") {
                     SettingsSectionCard(
                         icon = Icons.Rounded.Language,
@@ -236,7 +296,7 @@ fun SettingsScreen(
                     }
                 }
 
-                // 3) Theme Selection
+                // 3) Theme & 6 Color Palettes Selection
                 item(key = "theme_section") {
                     SettingsSectionCard(
                         icon = Icons.Rounded.DarkMode,
@@ -262,10 +322,122 @@ fun SettingsScreen(
                                 )
                             }
                         }
+
+                        FilledTonalButton(
+                            onClick = onOpenThemeSettings,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("settings_open_theme_screen")
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(uiState.appColorPalette.previewHex))
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Icon(Icons.Rounded.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "${strings.openThemeScreenButton} (${paletteDisplayName(strings, uiState.appColorPalette)})",
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
 
-                // 4) Notifications Management
+                // 4) Offline Backup & Restore Section
+                item(key = "backup_section") {
+                    SettingsSectionCard(
+                        icon = Icons.Rounded.Backup,
+                        title = strings.backupSectionTitle
+                    ) {
+                        Text(
+                            text = strings.backupSectionDesc,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                val lastText = if (uiState.lastBackupMillis > 0L) {
+                                    dateFormatter.format(Date(uiState.lastBackupMillis))
+                                } else {
+                                    strings.backupNeverLabel
+                                }
+                                Text(
+                                    text = strings.backupLastDateLabel(lastText),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = strings.backupAutoInfoLabel(uiState.autoBackups.size),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Button(
+                                onClick = { showExportDialog = true },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("settings_backup_save_button")
+                            ) {
+                                Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.backupSaveButton)
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    openBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("settings_backup_restore_button")
+                            ) {
+                                Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.backupRestoreButton)
+                            }
+                        }
+
+                        if (uiState.autoBackups.isNotEmpty()) {
+                            OutlinedButton(
+                                onClick = { showAutoBackupsDialog = true },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("settings_auto_backups_button")
+                            ) {
+                                Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("${strings.backupAutoRestoreButton} (${uiState.autoBackups.size})")
+                            }
+                        }
+                    }
+                }
+
+                // 5) Notifications Management
                 item(key = "notifications_section") {
                     SettingsSectionCard(
                         icon = Icons.Rounded.NotificationsActive,
@@ -341,7 +513,7 @@ fun SettingsScreen(
                     }
                 }
 
-                // 5) Histories & Clear Logs
+                // 6) Histories & Clear Logs
                 item(key = "history_section") {
                     SettingsSectionCard(
                         icon = Icons.Rounded.History,
@@ -391,7 +563,7 @@ fun SettingsScreen(
                     }
                 }
 
-                // 6) About App
+                // 7) About App
                 item(key = "about_section") {
                     SettingsSectionCard(
                         icon = Icons.Rounded.Info,
@@ -413,6 +585,169 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+
+    if (showExportDialog) {
+        AlertDialog(
+            onDismissRequest = { showExportDialog = false },
+            title = { Text(strings.backupChooseExportTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            showExportDialog = false
+                            val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                            createBackupLauncher.launch("nabatati_backup_$stamp.json")
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("backup_save_device_option")
+                    ) {
+                        Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(strings.backupSaveToDeviceOption)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showExportDialog = false
+                            onCreateShareBackup { file ->
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    file
+                                )
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/json"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                runCatching {
+                                    context.startActivity(
+                                        Intent.createChooser(shareIntent, strings.backupShareButton)
+                                    )
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("backup_share_option")
+                    ) {
+                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(strings.backupShareButton)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showExportDialog = false }) {
+                    Text(strings.cancel)
+                }
+            }
+        )
+    }
+
+    if (showAutoBackupsDialog) {
+        AlertDialog(
+            onDismissRequest = { showAutoBackupsDialog = false },
+            title = { Text(strings.backupAutoRestoreTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    uiState.autoBackups.forEach { info: AutoBackupFileInfo ->
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    showAutoBackupsDialog = false
+                                    onInspectAutoBackupFile(info.file) { preview ->
+                                        pendingRestorePreview = preview
+                                    }
+                                }
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = dateFormatter.format(Date(info.createdAtMillis)),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "${info.name} (${info.sizeBytes / 1024} KB)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showAutoBackupsDialog = false }) {
+                    Text(strings.cancel)
+                }
+            }
+        )
+    }
+
+    pendingRestorePreview?.let { preview ->
+        AlertDialog(
+            onDismissRequest = { pendingRestorePreview = null },
+            title = { Text(strings.backupConfirmRestoreTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = strings.backupPreviewSummary(
+                            preview.plantCount,
+                            preview.photoCount,
+                            preview.careLogCount,
+                            preview.historyCount
+                        ),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Button(
+                        onClick = {
+                            val chosen = preview
+                            pendingRestorePreview = null
+                            onConfirmRestoreBackup(chosen, BackupRestoreMode.MERGE)
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("backup_restore_merge_button")
+                    ) {
+                        Text(strings.backupMergeOption)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val chosen = preview
+                            pendingRestorePreview = null
+                            onConfirmRestoreBackup(chosen, BackupRestoreMode.REPLACE_ALL)
+                        },
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("backup_restore_replace_button")
+                    ) {
+                        Text(strings.backupReplaceOption)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { pendingRestorePreview = null }) {
+                    Text(strings.cancel)
+                }
+            }
+        )
     }
 
     when (pendingClearTarget) {

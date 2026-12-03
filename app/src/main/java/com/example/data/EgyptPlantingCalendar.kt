@@ -94,7 +94,6 @@ object EgyptPlantingCalendar {
         return when (language) {
             AppLanguage.EGYPTIAN_ARABIC, AppLanguage.STANDARD_ARABIC -> monthNames[index].second
             AppLanguage.ENGLISH -> englishMonthNames[index]
-            AppLanguage.FRENCH -> frenchMonthNames[index]
         }
     }
 

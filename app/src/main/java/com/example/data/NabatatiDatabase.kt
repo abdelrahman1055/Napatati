@@ -13,9 +13,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CareLogEntity::class,
         PlantTipEntity::class,
         DiagnosisHistoryEntity::class,
-        IdentificationHistoryEntity::class
+        IdentificationHistoryEntity::class,
+        AiAnalysisCacheEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class NabatatiDatabase : RoomDatabase() {
@@ -24,6 +25,7 @@ abstract class NabatatiDatabase : RoomDatabase() {
     abstract fun plantTipDao(): PlantTipDao
     abstract fun diagnosisHistoryDao(): DiagnosisHistoryDao
     abstract fun identificationHistoryDao(): IdentificationHistoryDao
+    abstract fun aiAnalysisCacheDao(): AiAnalysisCacheDao
 
     companion object {
         @Volatile
@@ -84,6 +86,23 @@ abstract class NabatatiDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS ai_analysis_cache (
+                        cacheKey TEXT NOT NULL PRIMARY KEY,
+                        analysisType TEXT NOT NULL,
+                        imageHash TEXT NOT NULL,
+                        languageCode TEXT NOT NULL,
+                        jsonPayload TEXT NOT NULL,
+                        createdAtMillis INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): NabatatiDatabase {
             return instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -91,7 +110,7 @@ abstract class NabatatiDatabase : RoomDatabase() {
                     NabatatiDatabase::class.java,
                     "nabatati.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }

@@ -10,8 +10,14 @@ interface CareLogDao {
     @Query("SELECT * FROM care_logs WHERE plantId = :plantId ORDER BY timestampMillis DESC")
     fun observeLogsForPlant(plantId: Long): Flow<List<CareLogEntity>>
 
+    @Query("SELECT * FROM care_logs ORDER BY timestampMillis DESC")
+    suspend fun getAllLogsOnce(): List<CareLogEntity>
+
     @Insert
     suspend fun insertLog(log: CareLogEntity)
+
+    @Insert
+    suspend fun insertAll(logs: List<CareLogEntity>)
 
     @Query("DELETE FROM care_logs")
     suspend fun deleteAllLogs()

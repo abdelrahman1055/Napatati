@@ -1,0 +1,495 @@
+[
+  {
+    "id": "pr01", "category": "LEAVES", "icon": "💛",
+    "title": {"arEg": "اصفرار الأوراق السفلية (بيصفر من تحت)", "arStd": "اصفرار الأوراق السفلية", "en": "Lower Leaves Turning Yellow"},
+    "summary": {"arEg": "الورق التحتاني بيصفر ويطرى أو يقع بينما القمة لسه خضرا.", "arStd": "تصفر الأوراق السفلية وتتساقط مع بقاء القمة خضراء.", "en": "Older bottom leaves turn yellow and drop while new top growth stays green."},
+    "kw": ["بيصفر", "ورق أصفر", "صفار", "اصفرار", "yellow leaves"],
+    "plants": ["ALL", "بوتس", "فيكس", "طماطم", "نعناع", "ريحان"],
+    "causes": [
+      {"arEg": "١. زيادة الري أو صرف وحش (أرجح سبب)", "arStd": "١. الإفراط في الري أو سوء التصريف (السبب الأرجح)", "en": "1. Overwatering or poor drainage (most likely)"},
+      {"arEg": "٢. نقص النيتروجين لو التربة قديمة وماتسمدتش", "arStd": "٢. نقص عنصر النيتروجين في التربة", "en": "2. Nitrogen deficiency in depleted soil"},
+      {"arEg": "٣. تجدد طبيعي لأقدم ورقتين تحت", "arStd": "٣. هرم طبيعي للأوراق الأقدم", "en": "3. Normal aging of oldest bottom leaves"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل التربة مبلولة جداً تحت السطح بـ 3 سم رغم إنك مسقتش النهاردة؟", "arStd": "هل التربة رطبة جداً على عمق 3 سم؟", "en": "Does soil feel soggy 3 cm down?"},
+      {"id": "c2", "arEg": "هل الورقة الصفراء طرية ومترهلة مش مقرمشة؟", "arStd": "هل الورقة لينة ومترهلة وليست يابسة؟", "en": "Is the yellow leaf soft rather than crispy?"},
+      {"id": "c3", "arEg": "هل فات أكتر من شهر من غير تسميد خالص؟", "arStd": "هل مر أكثر من شهر دون تسميد؟", "en": "Has it been over a month without fertilizer?"}
+    ],
+    "steps": [
+      {"arEg": "وقف الري فوراً لحد ما أعلى 4-5 سم ينشفوا.", "arStd": "أوقف الري حتى يجف أعلى 4-5 سم من التربة.", "en": "Pause watering until the top 4–5 cm of soil dry out."},
+      {"arEg": "اتأكد إن فتحات الأصيص مسلكة ومفيش مية راكدة في الطبق.", "arStd": "تحقق من فتحات التصريف وتخلص من ماء الطبق.", "en": "Check drainage holes and empty saucer standing water."},
+      {"arEg": "قص الورق الأصفر بمقص نضيف وحط سماد متوازن مخفف لو التربة ناشفة وفقيرة.", "arStd": "أزل الأوراق الصفراء وسمد بسماد متوازن مخفف عند الحاجة.", "en": "Snip yellow leaves cleanly and apply light balanced feed if depleted."}
+    ],
+    "prev": {"arEg": "افحص التربة بصباعك قبل كل سقية دايماً بدل الجدول الثابت الأعمى.", "arStd": "اختبر رطوبة التربة بالإصبع قبل كل رية.", "en": "Always finger-test soil depth before watering."},
+    "spec": {"arEg": "لو الساق نفسها اسودّت وطريت أو فيه ريحة عفن جامدة، افحص الجذور فوراً.", "arStd": "إذا اسودّت الساق أو ظهرت رائحة تعفن قوية، افحص الجذور.", "en": "If stems turn black/mushy or smell foul, inspect roots immediately."},
+    "signals": ["part_lower", "sym_yellow", "soil_wet"]
+  },
+  {
+    "id": "pr02", "category": "LEAVES", "icon": "🟡",
+    "title": {"arEg": "اصفرار الورق الجديد مع عروق خضراء", "arStd": "اصفرار الأوراق الحديثة مع بقاء العروق خضراء", "en": "Yellow New Leaves with Green Veins (Chlorosis)"},
+    "summary": {"arEg": "الأوراق الجديدة طالعة صفراء باهتة والعروق لسه خضراء واضحة.", "arStd": "شحوب الأوراق الفتية مع بقاء شبكة العروق خضراء.", "en": "Young upper leaves emerge pale yellow while veins stay dark green."},
+    "kw": ["عروق خضراء", "نقص حديد", "بيصفر من فوق", "chlorosis", "iron"],
+    "plants": ["ليمون", "جاردينيا", "فل", "ياسمين", "ورد", "برتقال", "كومكوات"],
+    "causes": [
+      {"arEg": "١. نقص الحديد (شيلات الحديد) بسبب قلوية تربة مصر أو مية الحنفية", "arStd": "١. نقص الحديد المخلبي نتيجة قلوية التربة أو الماء", "en": "1. Iron deficiency caused by alkaline soil or hard tap water"},
+      {"arEg": "٢. برودة الجو اللي بتمنع الجذر يمتص الحديد", "arStd": "٢. انخفاض الحرارة المعيق لامتصاص الحديد", "en": "2. Cold soil slowing iron uptake"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الصفار في الأوراق الفوقانية الجديدة فقط؟", "arStd": "هل يظهر الاصفرار في القمم الحديثة فقط؟", "en": "Is yellowing strictly on the newest top leaves?"},
+      {"id": "c2", "arEg": "هل عروق الورقة لسه مرسومة بالأخضر؟", "arStd": "هل لا تزال العروق خضراء بوضوح؟", "en": "Are the leaf veins still distinctly green?"}
+    ],
+    "steps": [
+      {"arEg": "اسقي بـ شيلات حديد (حديد مخلبي EDDHA) جرام لكل لتر مية.", "arStd": "أضف شيلات الحديد المخلبية بمعدل جرام للتر ماء.", "en": "Water with chelated iron (EDDHA/EDTA) per label dose."},
+      {"arEg": "حط معلقة خل أبيض على 4 لتر مية مرة كل شهر لتعديل قلوية التربة للنباتات الحامضية.", "arStd": "قلل قلوية التربة بسماد متوازن حامضي التأثير.", "en": "Use slightly acidic fertilizer for citrus, jasmine, and gardenia."},
+      {"arEg": "اتجنب تغريق التربة لأن المية الكتير بتقفل امتصاص الحديد.", "arStd": "تجنب الإفراط في الري الذي يعيق امتصاص المعادن.", "en": "Avoid soggy soil which blocks micronutrient absorption."}
+    ],
+    "prev": {"arEg": "ادّي حديد مخلبي وقائي كل 30-45 يوم للموالح والفل والجاردينيا.", "arStd": "أضف الحديد المخلبي دورياً للحمضيات والياسمين.", "en": "Supplement chelated iron every 4–6 weeks for citrus & gardenias."},
+    "spec": {"arEg": "لو بعد شهر من الحديد الورق الجديد لسه أصفر يبقى التربة محتاجة تغيير.", "arStd": "إذا استمرت المشكلة بعد شهرين، استبدل التربة.", "en": "If new shoots remain pale after a month, test soil pH or repot."},
+    "signals": ["part_upper", "sym_yellow", "soil_normal"]
+  },
+  {
+    "id": "pr03", "category": "LEAVES", "icon": "🍂",
+    "title": {"arEg": "احتراق ونشفان أطراف الأوراق (لون بني)", "arStd": "احتراق وجفاف أطراف الأوراق", "en": "Brown Crispy Leaf Tips & Edges"},
+    "summary": {"arEg": "حواف أو بوز الورقة ناشف وبني أو أسود كأنه مقرمش.", "arStd": "جفاف وتلون أطراف وحواف الأوراق باللون البني.", "en": "Leaf tips and margins turn brown, dry, and papery."},
+    "kw": ["أطراف بنية", "حواف محروقة", "بوز الورق بني", "brown tips", "crispy"],
+    "plants": ["ALL", "دراسينيا", "أريكا", "كلوروفايتوم", "سنسيفيريا", "كالاتيا", "سباثفيليوم"],
+    "causes": [
+      {"arEg": "١. جفاف الهواء الشديد أو أملاح مية الحنفية (الكلور والفلورايد)", "arStd": "١. انخفاض الرطوبة أو تراكم أملاح ماء الصنبور", "en": "1. Dry indoor air or fluoride/salt buildup from tap water"},
+      {"arEg": "٢. زيادة السماد (حرق أملاح) أو عطش متكرر", "arStd": "٢. الإفراط في التسميد أو العطش المتكرر", "en": "2. Fertilizer salt burn or inconsistent watering"},
+      {"arEg": "٣. هوا ساقع أو سخن من التكييف أو الشباك", "arStd": "٣. تيارات الهواء الجافة من التكييف", "en": "3. AC or radiator airflow drafts"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل فيه قشرة بيضا مالحة على وش التربة أو حافة الأصيص؟", "arStd": "هل توجد ترسبات بيضاء ملحية على التربة؟", "en": "Is there white crusty salt buildup on soil or pot rim?"},
+      {"id": "c2", "arEg": "هل النبتة قريبة من التكييف أو في أوضة جافة جداً؟", "arStd": "هل النبات قريب من مكيف الهواء أو في جو جاف؟", "en": "Is the plant near an AC vent or in very dry air?"}
+    ],
+    "steps": [
+      {"arEg": "اغسل التربة بمية مركونة من امبارح (غمر حتى تنزل من تحت 3 مرات) لطرد الأملاح.", "arStd": "اغسل التربة بماء مفلتر أو مبيت لطرد الأملاح المتراكمة.", "en": "Flush soil thoroughly with filtered or aged water to wash out salts."},
+      {"arEg": "ابعد النبتة عن التكييف وحط طبق تحته حصى ومية (من غير ما قاع الأصيص يلمس المية) لرفع الرطوبة.", "arStd": "ارفع الرطوبة بصينية حصى مبللة وأبعد النبات عن التيارات.", "en": "Move away from drafts and set pot over a wet pebble tray."},
+      {"arEg": "قص فقط الجزء البني بمقص نضيف وسيب حافة رفيعة بني عشان متجرحش الأخضر.", "arStd": "قص الأطراف اليابسة مع ترك حد بسيط دون جرح النسيج الأخضر.", "en": "Trim brown tips leaving a sliver of brown to avoid wounding green tissue."}
+    ],
+    "prev": {"arEg": "سيب مية الحنفية في إزازة مفتوحة 24 ساعة قبل السقي لتبخر الكلور.", "arStd": "استخدم ماءً مبيتاً لـ 24 ساعة أو مفلترًا للنباتات الحساسة.", "en": "Let tap water sit 24h before watering or use filtered water."},
+    "spec": {"arEg": "لو الحرق بينتشر بسرعة في الورق كله بعد تسميد تقيل اغسل التربة فوراً مرتين.", "arStd": "إذا اتسع الاحتراق بعد التسميد مباشرة، كرر غسيل التربة فوراً.", "en": "If browning spreads fast after fertilizing, leach soil again immediately."},
+    "signals": ["part_upper", "sym_brown", "env_heat", "env_fert"]
+  },
+  {
+    "id": "pr04", "category": "LEAVES", "icon": "🥀",
+    "title": {"arEg": "ذبول وتهدل الأوراق فجأة", "arStd": "ذبول وتهدل الأوراق", "en": "Sudden Wilting & Drooping"},
+    "summary": {"arEg": "الأوراق نازلة لتحت ومرتخية والنبتة شكلها عطشانة أو مهبوطة.", "arStd": "ارتخاء وتهدل الأوراق نحو الأسفل وفقدان صلابتها.", "en": "Leaves hang limp and lose turgor, making the plant look collapsed."},
+    "kw": ["دبلانة", "ذبول", "نازلة لتحت", "تهدل", "wilting", "drooping"],
+    "plants": ["ALL", "ريحان", "نعناع", "طماطم", "سباثفيليوم", "فيكس", "جيرانيوم"],
+    "causes": [
+      {"arEg": "١. عطش شديد وجفاف التربة", "arStd": "١. جفاف التربة والعطش الشديد", "en": "1. Severe underwatering and dry soil"},
+      {"arEg": "٢. عفن الجذور (التراب مبلول والورق دبلان لأن الجذر باظ ومش بيشرب!)", "arStd": "٢. تعفن الجذور الذي يمنع امتصاص الماء رغم بلل التربة", "en": "2. Root rot (wet soil yet drooping because dead roots can't drink)"},
+      {"arEg": "٣. حر الظهر الشديد أو صدمة نقل لأصيص جديد", "arStd": "٣. حرارة الظهيرة العالية أو صدمة النقل", "en": "3. Midday heat stress or transplant shock"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل التربة ناشفة وخفيفة والأصيص وزنه خفيف جداً؟", "arStd": "هل التربة جافة والأصيص خفيف الوزن؟", "en": "Is the soil bone-dry and the pot very light?"},
+      {"id": "c2", "arEg": "هل التربة مبلولة جداً ورغم كدة الورق مرتخي ودبلان؟", "arStd": "هل التربة غارقة بالماء ورغم ذلك النبات ذابل؟", "en": "Is soil soaked yet the plant is still drooping?"}
+    ],
+    "steps": [
+      {"arEg": "لو ناشفة: اغمر الأصيص في طبق مية 20 دقيقة عشان التربة تشرب بالراحة ثم صفيه.", "arStd": "في حالة الجفاف: اروِ ببطء أو انقع الأصيص 20 دقيقة حتى يتشبع.", "en": "If dry: bottom-soak pot in water 20 minutes until bubbles stop, then drain."},
+      {"arEg": "لو غرقانة: طلع النبتة وشيل الجذور البنية اللزجة وانقلها في تربة جديدة جافة.", "arStd": "في حالة الغرق: افحص الجذور وقص المتعفن وانقل لتربة جافة.", "en": "If soggy: unpot, trim mushy dark roots, and repot in fresh aerated mix."},
+      {"arEg": "انقل النبتة في مكان ظليل هادي يومين لحد ما تشد حيلها.", "arStd": "انقل النبات مؤقتاً إلى ظل لطيف لمدة يومين.", "en": "Keep in bright shade for 48 hours while recovering."}
+    ],
+    "prev": {"arEg": "الذبول وقت ضهر أغسطس ممكن يكون حماية مؤقتة وبترجع تفوق بالليل، افحص التربة قبل ما تسقي!", "arStd": "افحص رطوبة التربة قبل الري حتى لا تزيد تعفن الجذور.", "en": "Check soil moisture before watering—never blindly water a drooping plant."},
+    "spec": {"arEg": "لو دبلان وسوقه اسودت من تحت، غالباً فطر ذبول وعفن جذور خطير.", "arStd": "اسوداد الساق مع الذبول الدائم يستدعي استشارة مختص أو استبعاد التربة.", "en": "Blackened stems with persistent wilt often indicate severe vascular/root rot."},
+    "signals": ["part_whole", "sym_wilt", "soil_dry", "soil_wet"]
+  },
+  {
+    "id": "pr05", "category": "LEAVES", "icon": "🌀",
+    "title": {"arEg": "تجعد والتفاف الأوراق للداخل أو الخارج", "arStd": "تجعد والتفاف الأوراق", "en": "Curling or Cupping Leaves"},
+    "summary": {"arEg": "الورقة لافة على نفسها زي السيجار أو متنية ومكرمشة.", "arStd": "التفاف حواف الأوراق للأعلى أو للأسفل أو تشوهها.", "en": "Leaf margins roll inward, curl downward, or wrinkle tightly."},
+    "kw": ["ملفوفة", "متجعدة", "مكرمشة", "curling", "curled"],
+    "plants": ["طماطم", "فلفل", "كالاتيا", "بوتس", "فيكس", "موالح", "خوخ"],
+    "causes": [
+      {"arEg": "١. حشرات ماصة (منّ أو تربس أو أكاروس) مستخبية جوه الورقة الملفة", "arStd": "١. آفات ماصة للعصارة مثل المن والتربس", "en": "1. Sap-sucking pests (aphids, thrips, mites) hiding inside curls"},
+      {"arEg": "٢. حر شديد وعطش فبتلف الورقة لتقليل البخر", "arStd": "٢. إجهاد حراري وعطش فتلتف الورقة لتقليل النتح", "en": "2. Heat stress or thirst causing leaves to curl to conserve moisture"},
+      {"arEg": "٣. زيادة المية لو الورقة بتتني لتحت (clawing) مع تقلها", "arStd": "٣. إفراط في الري أو تسميد نيتروجيني زائد", "en": "3. Overwatering or nitrogen excess causing downward clawing"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "لو فتحت الورقة الملفوفة هل فيه حشرات صغيرة خضراء أو تلزيق جوه؟", "arStd": "هل توجد حشرات دقيقة أو ندوة لزجة داخل الأوراق الملتفة؟", "en": "Do you see tiny bugs or sticky honeydew inside curled leaves?"},
+      {"id": "c2", "arEg": "هل التربة ناشفة جداً والجو حر؟", "arStd": "هل التربة جافة والطقس حار؟", "en": "Is soil dry during a hot spell?"}
+    ],
+    "steps": [
+      {"arEg": "افحص ضهر الورق بعدسة أو بضوء الموبايل؛ لو فيه آفات رش زيت نيم مع صابون بوتاسيوم كل 5 أيام.", "arStd": "افحص السطح السفلي وعالج بالصابون الزراعي وزيت النيم عند وجود حشرات.", "en": "Check leaf undersides; treat pests with insecticidal soap and neem oil every 5 days."},
+      {"arEg": "لو حر وعطش: اسقي عميق وضلّل النبتة وقت الضهر.", "arStd": "إن كان سببه الحرارة، اروِ بعمق ووفر تظليلاً وسط النهار.", "en": "If dry/hot: water deeply and shade from harsh afternoon sun."},
+      {"arEg": "تأكد أن الأصيص غير غرقان وقلّل السماد مؤقتاً.", "arStd": "خفف الري وتوقف عن التسميد لأسبوعين إذا كان الالتفاف للأسفل.", "en": "Pause fertilizer and check drainage if leaves claw downward."}
+    ],
+    "prev": {"arEg": "رش مية ناعمة تحت الأوراق صباحاً في الحر الشديد وبص تحت القمم الجديدة دايماً.", "arStd": "افحص القمم النامية أسبوعياً لاكتشاف المن مبكراً.", "en": "Inspect young shoots weekly to catch curling aphids early."},
+    "spec": {"arEg": "لو الورق مكرمش بشدة مع موزايك أصفر وأخضر متقطع ممكن يكون فيروس، اعزل النبتة.", "arStd": "التشوه الشديد المصحوب بالتبرقش قد يكون فيروسياً ويستدعي العزل.", "en": "Severe distortion with yellow mosaic patches may be viral—isolate plant."},
+    "signals": ["part_upper", "sym_pests", "env_heat", "soil_dry"]
+  },
+  {
+    "id": "pr06", "category": "LEAVES", "icon": "🍁",
+    "title": {"arEg": "تساقط الأوراق الخضراء فجأة", "arStd": "تساقط الأوراق السليمة فجأة", "en": "Sudden Green Leaf Drop"},
+    "summary": {"arEg": "النبتة بتوقع ورق أخضر سليم بمجرد ما تهزها أو تلمسها.", "arStd": "سقوط أوراق خضراء سليمة دون اصفرار مسبق.", "en": "Plant drops healthy-looking green leaves suddenly."},
+    "kw": ["ورق بيقع", "تساقط الورق", "نبتتي بتقرع", "leaf drop"],
+    "plants": ["فيكس", "فل", "كروتون", "شفليرا", "ليمون", "بونسيتيا"],
+    "causes": [
+      {"arEg": "١. تغيير مكان النبتة أو تيار هواء ساقع/سخن مفاجئ (خاصة الفيكس بنجامينا!)", "arStd": "١. صدمة نقل المكان أو تيارات الهواء المفاجئة", "en": "1. Sudden move, light change, or cold/hot draft shock (classic in Ficus!)"},
+      {"arEg": "٢. تقلبات رهيبة بين عطش جامد وسقي زيادة", "arStd": "٢. تذبذب شديد بين الجفاف والإغراق", "en": "2. Extreme swings between drought and soaking"},
+      {"arEg": "٣. بداية برد الشتا لبعض النباتات الاستوائية", "arStd": "٣. دخول الشتاء وانخفاض الحرارة المفاجئ", "en": "3. Sudden autumn/winter chill indoors"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل لسه شاري النبتة من المشتل أو حركتها لمكان جديد في آخر أسبوعين؟", "arStd": "هل اشتريت النبات حديثاً أو غيرت مكانه خلال أسبوعين؟", "en": "Did you buy or move the plant in the past 2 weeks?"},
+      {"id": "c2", "arEg": "هل فيه تكييف أو شباك بيفتح عليها بهوا؟", "arStd": "هل يتعرض لتيار هواء مكيف أو نافذة؟", "en": "Is it near an open window draft or AC vent?"}
+    ],
+    "steps": [
+      {"arEg": "ثبّت النبتة في مكان واحد مضيء ومتنقلهاش تاني كل شوية.", "arStd": "أبقِ النبات في موقع ثابت ساطع دون تحريك متكرر.", "en": "Pick one bright draft-free spot and stop moving the pot."},
+      {"arEg": "ابعدها عن هوا التكييف والمراوح المباشرة.", "arStd": "أبعده عن تيارات التكييف والهواء المباشر.", "en": "Shield from direct AC or cold window drafts."},
+      {"arEg": "انظم مواعيد السقي على خفيف واصبر 3 أسابيع هتطلع ورق جديد أقوى.", "arStd": "انتظم في الري المعتدل وانتظر أسبوعين لظهور براعم جديدة.", "en": "Keep watering steady and light—new shoots emerge in 2–3 weeks."}
+    ],
+    "prev": {"arEg": "لما تجيب نبتة جديدة متسمّدهاش ولا تنقل أصيصها أول شهر خالص.", "arStd": "اترك النبات الجديد يتأقلم شهراً قبل النقل أو التسميد.", "en": "Give newly bought plants 3–4 weeks to acclimate before repotting or feeding."},
+    "spec": {"arEg": "لو ساق الفروع نفسها نشفت وتنكسر بسهولة بدون لون أخضر جوه القشرة، قلم الميت.", "arStd": "إذا جفت الأغصان وتكسرت دون نسيج أخضر داخلي، قلم الأجزاء الميتة.", "en": "Scratch bark gently; if brown and brittle beneath, prune back dead branches."},
+    "signals": ["part_whole", "sym_wilt", "env_cold"]
+  },
+  {
+    "id": "pr07", "category": "LEAVES", "icon": "☀️",
+    "title": {"arEg": "حروق الشمس على الورق (بقع بيضا أو بنية جافة)", "arStd": "لفحة وحروق الشمس على الأوراق", "en": "Sunburn / Sunscald Bleached Patches"},
+    "summary": {"arEg": "بقع مبيضة أو بنية ناشفة في الأماكن المواجهة للشمس مباشرة.", "arStd": "تبيض أو احتراق مناطق من الورقة المواجهة لأشعة الشمس الحارة.", "en": "Bleached white, tan, or scorched papery patches on sun-facing leaves."},
+    "kw": ["حرق شمس", "بقع بيضا", "ورق مبيض", "محروق", "sunburn"],
+    "plants": ["ألوفيرا", "فيكس", "مونستيرا", "هيدرانجيا", "ريحان", "جيرانيوم"],
+    "causes": [
+      {"arEg": "١. خروج نبتة ضل لشمس الصيف المصرية الحامية فجأة بدون تدرج", "arStd": "١. تعريض نبات داخلي للشمس المباشرة فجأة", "en": "1. Moving a shade plant straight into direct midday sun"},
+      {"arEg": "٢. موجة حر شديدة فوق 40 درجة في البلكونة الغربية أو القبلية", "arStd": "٢. موجات الحر الشديدة صيفاً", "en": "2. Extreme 40°C+ summer heatwave on unshaded balconies"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل البقع ظاهرة بس في ناحية الشمس المباشرة والورق اللي في الضل سليم؟", "arStd": "هل البقع في الجهة المواجهة للشمس فقط؟", "en": "Are scorched patches only on the sun-facing side?"},
+      {"id": "c2", "arEg": "هل لسه مطلع النبتة البلكونة أو شباك مشمس قريب؟", "arStd": "هل نقلتها للشمس القوية مؤخراً؟", "en": "Did you move it outdoors recently?"}
+    ],
+    "steps": [
+      {"arEg": "اسحب النبتة لضوء ساطع غير مباشر أو ركّب سيران (شبكة تظليل 50%) في الصيف.", "arStd": "انقلها إلى نصف ظل أو استخدم شبك التظليل الصيفي.", "en": "Move to bright shade or install 50% shade cloth during midday."},
+      {"arEg": "اسقي بعمق في الصبح بدري أو بعد المغرب، وماترشّش مية على الورق في الشمس!", "arStd": "اروِ باكراً صباحاً وتجنب رش الأوراق تحت الشمس.", "en": "Water early morning and never mist foliage under direct sun."},
+      {"arEg": "قص الورق المحروق جداً بس لما تبدأ أوراق جديدة تطلع.", "arStd": "أزل الأوراق المحروقة بشدة بعد تعافي النمو الجديد.", "en": "Leave slightly scorched leaves temporarily until fresh leaves replace them."}
+    ],
+    "prev": {"arEg": "التأقلم التدريجي (ساعة شمس صبح لمدة أسبوع ثم ساعتين) يحمي من الحروق.", "arStd": "عوّد النباتات على الشمس بالتدريج على مدى 10 أيام.", "en": "Acclimate plants gradually over 7–10 days before full outdoor sun."},
+    "spec": {"arEg": "عادةً لا تحتاج متخصص وبترجع تتعافى بسرعة بمجرد التظليل.", "arStd": "يتعافى النبات تلقائياً فور توفير الظل المناسب.", "en": "Non-contagious; plants bounce back reliably once shaded."},
+    "signals": ["part_upper", "sym_brown", "sun_strong", "env_heat"]
+  },
+  {
+    "id": "pr08", "category": "LEAVES", "icon": "⚫",
+    "title": {"arEg": "بقع سوداء أو بنية محاطة بهالة صفراء", "arStd": "تبقع الأوراق الفطري أو البكتيري", "en": "Leaf Spot (Black/Brown Spots with Yellow Halo)"},
+    "summary": {"arEg": "دوائر بنية أو سودة على الورق وحواليها إطار أصفر وبتكبر مع الوقت.", "arStd": "بقع دائرية داكنة محاطة بهالة صفراء تتسع تدريجياً.", "en": "Dark circular spots often ringed in yellow spreading across foliage."},
+    "kw": ["بقع سودا", "بقع بنية", "نقط على الورق", "تبقع", "leaf spot"],
+    "plants": ["ورد بلدي", "طماطم", "فيكس ليراتا", "فراولة", "كالاتيا", "سباثفيليوم"],
+    "causes": [
+      {"arEg": "١. فطريات تبقع الأوراق بسبب رش الورق بالمية بالليل وسوء التهوية", "arStd": "١. عدوى فطرية نتيجة بلل الأوراق ليلاً وضعف التهوية", "en": "1. Fungal leaf spot from overhead watering & poor airflow"},
+      {"arEg": "٢. بقاء أوراق مريضة واقعة على وش التربة", "arStd": "٢. تناثر التربة المصابة على الأوراق أثناء الري", "en": "2. Soil-borne spores splashing onto lower leaves"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل بتسقي النبتة من فوق الورق خاصة المغرب أو بالليل؟", "arStd": "هل تتبلل الأوراق أثناء الري أو في المساء؟", "en": "Do leaves frequently stay wet overnight?"},
+      {"id": "c2", "arEg": "هل البقع بتنتشر من الورق القديم التحتاني لفوق؟", "arStd": "هل تصعد البقع تدريجياً من الأوراق السفلية؟", "en": "Do spots spread upward from lower leaves?"}
+    ],
+    "steps": [
+      {"arEg": "اقطع كل ورقة فيها بقع وارميها في الزبالة (مترميهاش في التربة!) وعقم المقص بالكحول.", "arStd": "اقطع جميع الأوراق المصابة وتخلص منها وعقم المقص.", "en": "Prune off spotted leaves immediately, bag them, and sterilize shears."},
+      {"arEg": "وقف رش الورق تماماً واسقي مباشرة في التربة الصبح فقط.", "arStd": "توقف عن تبليل الأوراق واروِ التربة صباحاً فقط.", "en": "Stop misting; water strictly at soil base in morning hours."},
+      {"arEg": "رش مبيد فطري نحاسي آمن أو بيكربونات صوديوم + زيت نيم مرتين بفاصل أسبوع.", "arStd": "رش بمبيد فطري نحاسي أو زيت النيم وبيكربونات الصوديوم.", "en": "Spray copper fungicide or baking soda + neem oil once weekly."}
+    ],
+    "prev": {"arEg": "سقي الصبح عند الجدر والتهوية المستمرة تمنع 90% من البقع.", "arStd": "التهوية الجيدة والري الأرضي الصباحي يمنعان العدوى.", "en": "Good spacing, airflow, and morning soil-level watering."},
+    "spec": {"arEg": "لو البقع وصلت للسوق أو الثمار وتفشت جداً اسأل مهندس زراعي.", "arStd": "إذا امتدت للسيقان والثمار بقوة استشر مختصاً زراعياً.", "en": "If lesions spread onto stems and fruit rapidly, consult a local nursery pro."},
+    "signals": ["part_lower", "sym_spots", "soil_wet"]
+  },
+  {
+    "id": "pr09", "category": "LEAVES", "icon": "⚪",
+    "title": {"arEg": "بودرة بيضاء على الورق (البياض الدقيقي)", "arStd": "البياض الدقيقي (طبقة بيضاء مسحوقية)", "en": "Powdery Mildew (White Dust on Leaves)"},
+    "summary": {"arEg": "طبقة عاملة زي الدقيق أو البودرة البيضا فوق وتحت الورق والبراعم.", "arStd": "ظهور مسحوق أبيض يشبه الدقيق يغطي سطح الأوراق والبراعم.", "en": "White chalky flour-like coating dusting leaves, stems, or buds."},
+    "kw": ["بودرة بيضا", "دقيق", "بياض دقيقي", "powdery mildew"],
+    "plants": ["ورد بلدي", "خيار", "كوسة", "مانجو", "روزماري", "زينا", "بطيخ"],
+    "causes": [
+      {"arEg": "١. فطر البياض الدقيقي بسبب فرق حرارة بين النهار والليل ورطوبة بدون هوا", "arStd": "١. فطر البياض الدقيقي في الأجواء الرطبة قليلة التهوية", "en": "1. Powdery mildew thriving in humid, stagnant air or shady spots"},
+      {"arEg": "٢. تزاحم الفروع والنيتروجين الزيادة", "arStd": "٢. تكدس الأغصان وكثرة التسميد النيتروجيني", "en": "2. Overcrowded canopy and excess nitrogen feeding"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل البياض عامل زي البودرة وبيروح لو مسحته بصابعك؟", "arStd": "هل يبدو كمسحوق أبيض ناعم يزول بالمسح؟", "en": "Does the white patch look powdery and rub off lightly?"},
+      {"id": "c2", "arEg": "هل النبتة في ركن مقفول أو شمس قليلة؟", "arStd": "هل الموقع ضعيف التهوية والإضاءة؟", "en": "Is the plant in a crowded or shady corner?"}
+    ],
+    "steps": [
+      {"arEg": "قص الأوراق المصابة بشدة لفتح النبتة للهواء والشمس.", "arStd": "قلّم الأوراق والأغصان المصابة لتحسين التهوية.", "en": "Prune badly coated leaves and thin crowded stems for airflow."},
+      {"arEg": "اخلط معلقة صغيرة بيكربونات صوديوم + نقطتين صابون سايل في لتر مية ورش الورق.", "arStd": "رش بمحلول بيكربونات الصوديوم المخفف أو الكبريت الميكروني.", "en": "Spray 1 tsp baking soda + 2 drops liquid soap per liter of water (or sulfur)."},
+      {"arEg": "كرر الرش بعد 7 أيام وقت العصر (مش في عز الشمس).", "arStd": "كرر المعاملة بعد أسبوع في المساء بعيداً عن الشمس.", "en": "Repeat in 7 days during late afternoon out of direct sun."}
+    ],
+    "prev": {"arEg": "ابعد الأصص عن بعض عشان الهوا يعدي وماترشش مية بالليل.", "arStd": "باعد بين النباتات للتهوية واسمد باعتدال.", "en": "Space plants generously for cross-breezes."},
+    "spec": {"arEg": "لو الورد البلدي كله أبيض ومتقفّل ممكن تحتاج كبريت ميكروني من محل مبيدات زراعية.", "arStd": "عند انتشاره الكامل في الورد استخدم الكبريت الميكروني الموصى به.", "en": "For heavy rose or squash outbreaks, pick up micronized sulfur."},
+    "signals": ["part_upper", "sym_spots", "sun_low"]
+  },
+  {
+    "id": "pr10", "category": "LEAVES", "icon": "🟠",
+    "title": {"arEg": "نقط برتقالية أو صدأ أسفل الأوراق", "arStd": "مرض الصدأ الفطري", "en": "Plant Rust (Orange/Brown Pustules)"},
+    "summary": {"arEg": "بقع بارزة لونها برتقالي أو بني محمر زي الصدأ تحت الورق.", "arStd": "بثرات برتقالية أو بنية محمرة تشبه صدأ الحديد أسفل الأوراق.", "en": "Powdery orange, rust-red, or yellow bumps mostly on leaf undersides."},
+    "kw": ["صدأ", "نقط برتقالي", "تحت الورقة", "rust"],
+    "plants": ["ورد بلدي", "نعناع", "توم", "لوبيا", "جرانيوم"],
+    "causes": [
+      {"arEg": "١. فطر الصدأ اللي بيعيش في الورق المبلول مدة طويلة", "arStd": "١. فطر الصدأ المنتشر مع بقاء الندى والبلل", "en": "1. Rust fungus spread by splashing water and prolonged wet leaves"},
+      {"arEg": "٢. تزاحم النباتات وقلة الشمس", "arStd": "٢. الرطوبة الليلية مع غياب التهوية", "en": "2. High nighttime humidity with poor air movement"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل فيه بودرة برتقالي بتسيب لون على صابعك لو لمست ضهر الورقة؟", "arStd": "هل تترك البثرات أثراً برتقالياً عند لمسها؟", "en": "Do undersides release orange dust when touched?"},
+      {"id": "c2", "arEg": "هل سقيت من فوق أو حصل مطر/شبورة قريب؟", "arStd": "هل تعرضت الأوراق لبلل متكرر؟", "en": "Have leaves been wet from misting or dew?"}
+    ],
+    "steps": [
+      {"arEg": "اقطع كل الأوراق اللي فيها صدأ وحطها في كيس مقفول برا البيت.", "arStd": "أزل الأوراق المصابة تماماً وتخلص منها بعيداً.", "en": "Strip and discard all infected leaves—never compost them."},
+      {"arEg": "رش كبريت ميكروني أو زيت نيم على ضهر باقي الورق كوقاية.", "arStd": "رش الأوراق السليمة بالكبريت الميكروني أو مبيد نحاسي.", "en": "Spray remaining foliage undersides with sulfur or copper fungicide."},
+      {"arEg": "اوقف تماماً رش المية على الأوراق.", "arStd": "امنع تبليل الأوراق تماماً.", "en": "Water strictly at soil level in the morning."}
+    ],
+    "prev": {"arEg": "نضّف أي ورق واقع في الأصيص عشان الفطر ميعشش.", "arStd": "حافظ على نظافة سطح التربة من الأوراق المتساقطة.", "en": "Keep pot surfaces spotless of fallen leaves."},
+    "spec": {"arEg": "النعناع لو اتصاب بشدة الأفضل تقص الساق كلها من فوق التربة بـ 3 سم يطلع جديد نضيف.", "arStd": "في النعناع المصاب بشدة، قص المجموع الخضري ليتجدد سليماً.", "en": "For heavy mint rust, cut stems back 3 cm above soil for clean regrowth."},
+    "signals": ["part_lower", "sym_spots", "soil_normal"]
+  },
+  {
+    "id": "pr11", "category": "LEAVES", "icon": "🧪",
+    "title": {"arEg": "حروق أطراف مع تربة عليها قشرة بيضا (زيادة سماد)", "arStd": "تسمم الأملاح والإفراط في التسميد", "en": "Fertilizer Burn & Salt Crust"},
+    "summary": {"arEg": "الورق بيتحرق من الحواف فجأة بعد التسميد ووش التربة عليه أملاح بيضا.", "arStd": "احتراق الأوراق وذبولها رغم رطوبة التربة مع ترسبات ملحية بيضاء.", "en": "Sudden scorched leaf edges and wilting after fertilizing; white crust on soil."},
+    "kw": ["حرق سماد", "ملح أبيض", "قشرة بيضا", "تسمم سماد", "fertilizer burn"],
+    "plants": ["ALL"],
+    "causes": [
+      {"arEg": "١. جرعة سماد NPK زيادة أو تسميد تربة ناشفة تماماً!", "arStd": "١. جرعة سماد زائدة أو التسميد على تربة جافة", "en": "1. Too-strong fertilizer dose or feeding bone-dry soil"},
+      {"arEg": "٢. عدم غسل التربة من مية الحنفية المالحة", "arStd": "٢. تراكم الأملاح المعدنية دون غسيل التربة", "en": "2. Months of mineral salt accumulation without flushing"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل سمّدت النبتة في آخر 5 أيام والمشكلة بدأت بعدها؟", "arStd": "هل بدأت الأعراض بعد التسميد الأخير مباشرة؟", "en": "Did scorching start within days after feeding?"},
+      {"id": "c2", "arEg": "هل شايف رواسب بيضا أو صفرا على التربة أو حواف الفخار؟", "arStd": "هل توجد طبقة ملحية بيضاء على سطح التربة؟", "en": "Is there white crust on soil or terracotta rim?"}
+    ],
+    "steps": [
+      {"arEg": "اكشط الطبقة الفوقانية المملحة من التربة وحط شوية تربة نضيفة.", "arStd": "أزل الطبقة السطحية المملحة واستبدلها بتربة نظيفة.", "en": "Scrape away crusty top 1–2 cm of soil and top up fresh mix."},
+      {"arEg": "اعمل غسيل تربة (Leaching): حط الأصيص في الحوض وخلي مية نضيفة تعدي فيه وتنزل من تحت 3-4 دقائق.", "arStd": "اغسل التربة بماء غزير متدفق من فتحات الصرف عدة دقائق.", "en": "Leach pot in the sink by running lukewarm water through soil for 3–4 minutes."},
+      {"arEg": "اوقف أي سماد لمدة شهرين على الأقل.", "arStd": "أوقف التسميد تماماً لمدة شهرين.", "en": "Stop all fertilizer for at least 6–8 weeks."}
+    ],
+    "prev": {"arEg": "دايماً اسقي النبتة مية عادية قبل التسميد بساعة واستخدم نص الجرعة المكتوبة!", "arStd": "اروِ بالماء أولاً قبل التسميد واستخدم نصف التركيز الموصى به.", "en": "Always water soil BEFORE feeding and dilute fertilizer to half strength."},
+    "spec": {"arEg": "لو الجذور اسودت واتحرقت كلها لازم تغير التربة بالكامل.", "arStd": "إن تلفت الجذور تماماً، استبدل التربة فوراً.", "en": "If roots look browned and brittle, repot cleanly in fresh soil."},
+    "signals": ["part_whole", "sym_brown", "env_fert"]
+  },
+  {
+    "id": "pr12", "category": "LEAVES", "icon": "🎨",
+    "title": {"arEg": "الورق المبرقش فقد ألوانه وبقى أخضر بس", "arStd": "فقدان التبرقش وعودة الأوراق للون الأخضر", "en": "Variegated Leaves Turning Plain Green"},
+    "summary": {"arEg": "البوتس أو الكروتون أو الشفليرا الملونة بقت تطلع ورق أخضر سادة.", "arStd": "تحول الأوراق الملونة أو المبرقشة إلى اللون الأخضر الكامل.", "en": "White, yellow, or colorful patterns fade as new leaves come in solid green."},
+    "kw": ["مبرقش", "فقد اللون", "كروتون", "بوتس", "variegation"],
+    "plants": ["بوتس", "كروتون", "شفليرا", "مونستيرا", "ديفنباخيا", "جلد النمر"],
+    "causes": [
+      {"arEg": "١. قلة الإضاءة (النبتة بتعمل كلوروفيل أخضر زيادة عشان تصنع غذاء)", "arStd": "١. ضعف الإضاءة فيدفع النبات لإنتاج مزيد من الكلوروفيل الأخضر", "en": "1. Insufficient light—plant produces extra green chlorophyll to survive"},
+      {"arEg": "٢. زيادة النيتروجين", "arStd": "٢. زيادة التسميد النيتروجيني", "en": "2. Excess nitrogen pushing plain green growth"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل النبتة في مكان ضل شوية بعيد عن الشباك؟", "arStd": "هل الإضاءة منخفضة في موقع النبات؟", "en": "Is the plant in dim light away from bright windows?"}
+    ],
+    "steps": [
+      {"arEg": "قرب النبتة لمكان ضوء ساطع أكبر (من غير شمس ظهيرة تحرقها).", "arStd": "انقلها إلى مكان أكثر سطوعاً بضوء غير مباشر.", "en": "Move to much brighter indirect light."},
+      {"arEg": "قص الفروع اللي رجعت خضراء تماماً عشان النبتة تركز طاقتها في المبرقش.", "arStd": "قلم الأفرع التي عادت للخضرة الكاملة لتشجيع النمو المبرقش.", "en": "Prune back reverted all-green stems back to a variegated node."}
+    ],
+    "prev": {"arEg": "النباتات المبرقشة بتحتاج ضو أعلى 30% من النباتات الخضراء السادة.", "arStd": "النباتات المبرقشة تتطلب إضاءة أقوى من نظيراتها الخضراء.", "en": "Variegated plants need ~30% brighter light than solid-green ones."},
+    "spec": {"arEg": "مش مرض خطير خالص، بس إشارة للنور الأقوى.", "arStd": "ظاهرة فسيولوجية غير ضارة تعالج برفع الإضاءة.", "en": "Harmless cosmetic shift—simply increase light."},
+    "signals": ["part_upper", "sym_growth", "sun_low"]
+  },
+  {
+    "id": "pr13", "category": "LEAVES", "icon": "🍃",
+    "title": {"arEg": "اصفرار ما بين العروق في الورق القديم (نقص ماغنيسيوم)", "arStd": "اصفرار بين العروق في الأوراق القديمة", "en": "Interveinal Yellowing on Old Leaves (Magnesium)"},
+    "summary": {"arEg": "الورق التحتاني مصفر بين العروق بينما العرق نفسه أخضر، عكس الحديد اللي بيجي فوق!", "arStd": "شحوب النسيج بين العروق في الأوراق السفلية الكبيرة.", "en": "Yellow marbling between green veins specifically on older lower leaves."},
+    "kw": ["ماغنيسيوم", "عروق", "اصفرار قديم", "magnesium"],
+    "plants": ["طماطم", "فلفل", "ورد بلدي", "موالح", "ليمون", "مونستيرا"],
+    "causes": [
+      {"arEg": "١. نقص الماغنيسيوم في التربة أو زيادة البوتاسيوم اللي بتنافسه", "arStd": "١. نقص عنصر المغنيسيوم في التربة", "en": "1. Magnesium deficiency or excess potassium blocking uptake"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الاصفرار بين العروق في الورق القديم تحت مش القمة الجديدة؟", "arStd": "هل يظهر في الأوراق السفلية القديمة فقط؟", "en": "Does marbling appear on older bottom leaves rather than top tips?"}
+    ],
+    "steps": [
+      {"arEg": "دوب معلقة صغيرة ملح إبسوم (سلفات ماغنيسيوم من الصيدلية) في 4 لتر مية واسقي مرة في الشهر.", "arStd": "أذب ملعقة صغيرة من ملح إبسوم (كبريتات المغنيسيوم) في 4 لتر ماء واسقِ النبات.", "en": "Dissolve 1 tsp Epsom salt in 4 liters of water and apply once."}
+    ],
+    "prev": {"arEg": "استخدم سماد متكامل فيه عناصر صغرى وماغنيسيوم للخضار والورد.", "arStd": "استخدم سماداً كاملاً يحتوي على المغنيسيوم والعناصر الصغرى.", "en": "Choose complete fertilizers containing Mg + trace minerals."},
+    "spec": {"arEg": "لو لم يتوقف بعد 3 أسابيع افحص جذور النبات أو النيماتودا في الجاردن.", "arStd": "إن استمر الضعف بعد شهر، افحص صحة الجذور.", "en": "If yellowing worsens after 3 weeks, inspect root health."},
+    "signals": ["part_lower", "sym_yellow", "soil_normal"]
+  },
+  {
+    "id": "pr14", "category": "LEAVES", "icon": "🧪",
+    "title": {"arEg": "بقع بلون صدأ أو برونزي وقلب ميت (نقص كالسيوم)", "arStd": "تشوه القمم وعفن الطرف الزهري (نقص الكالسيوم)", "en": "Blossom-End Rot & Stunted Tips (Calcium)"},
+    "summary": {"arEg": "ثمرة الطماطم أو الفلفل بتسود من تحت أو الورق الجديد طالع متشوه وبني.", "arStd": "تعفن قاع ثمار الطماطم والفلفل أو احتراق أطراف البراعم الجديدة.", "en": "Dark leathery sunken bottom on tomatoes/peppers or hooked deformed young tips."},
+    "kw": ["عفن الطرف", "بقعة سودة في الطماطم", "كالسيوم", "blossom end rot"],
+    "plants": ["طماطم", "فلفل", "كوسة", "بتنجان"],
+    "causes": [
+      {"arEg": "١. عدم انتظام السقي (تنشيف ثم غمر) اللي بيمنع الكالسيوم يطلع مع المية!", "arStd": "١. تذبذب الري الذي يمنع انتقال الكالسيوم للثمار والقمم", "en": "1. Irregular watering (drought then soak) blocking calcium transport"},
+      {"arEg": "٢. فقر الكالسيوم في التربة", "arStd": "٢. نقص الكالسيوم الفعلي في التربة", "en": "2. Low soil calcium"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل بتنسى تسقي أحياناً وبعدين تغرقها؟", "arStd": "هل تتفاوت فترات الري بين الجفاف والغزارة؟", "en": "Has watering alternated between bone-dry and soaked?"}
+    ],
+    "steps": [
+      {"arEg": "انتظم في السقي يومياً أو كل يومين بنفس الكمية الثابتة.", "arStd": "ثبت مواعيد وكميات الري دون تذبذب.", "en": "Water on a steady consistent schedule so moisture never swings."},
+      {"arEg": "شيل الثمرة البايظة وأضف سماد كالسيوم بورون أو نترات كالسيوم.", "arStd": "أزل الثمار المصابة وأضف سماد كالسيوم سريع الامتصاص.", "en": "Remove affected fruit and feed with liquid calcium supplement."}
+    ],
+    "prev": {"arEg": "التغطية بقش خفيف على التربة في الصيف بتحفظ الرطوبة ثابتة.", "arStd": "تغطية التربة (المالش) تحافظ على استقرار الرطوبة.", "en": "Mulch topsoil in summer to keep moisture steady."},
+    "spec": {"arEg": "عادة ينتهي في الدفعة الجديدة من الثمار بمجرد انتظام الري.", "arStd": "الثمار الجديدة ستسلم تماماً عند انتظام الري.", "en": "New fruits recover cleanly once watering stabilizes."},
+    "signals": ["part_flowers", "sym_brown", "soil_dry"]
+  },
+  {
+    "id": "pr15", "category": "ROOTS_SOIL", "icon": "🍄",
+    "title": {"arEg": "عفن الجذور (أخطر مشكلة من كتر المية)", "arStd": "تعفن الجذور", "en": "Root Rot (Soggy Mushy Roots)"},
+    "summary": {"arEg": "التربة مبلولة دايماً وليها ريحة وحشة والورق بيصفر ويطرى ويقع.", "arStd": "تعفن الجذور واسودادها مع رائحة كريهة وذبول النبات رغم الري.", "en": "Soggy foul-smelling soil; plant wilts and yellows even though pot is wet."},
+    "kw": ["عفن جذور", "ريحة وحشة", "تربة غرقانة", "ساق مسودة", "root rot"],
+    "plants": ["ALL", "صبار", "بوتس", "فيكس", "زاميا", "سنسيفيريا", "روزماري"],
+    "causes": [
+      {"arEg": "١. سقي متكرر قبل ما التربة تنشف", "arStd": "١. الري المتكرر قبل جفاف التربة", "en": "1. Watering too frequently before soil dries"},
+      {"arEg": "٢. أصيص مفيهوش أخرام صرف تحت أو تربة طينية مكتومة", "arStd": "٢. انعدام فتحات التصريف أو تربة طينية ثقيلة", "en": "2. Pot lacking drainage holes or heavy compacted soil"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل فيه ريحة طين عفن أو مستنقع طالعة من التربة؟", "arStd": "هل تنبعث رائحة تعفن من التربة؟", "en": "Does the soil smell musty, sour, or swampy?"},
+      {"id": "c2", "arEg": "لو بصيت على الجذور هل لونها بني غامق وطري وبيتسلخ بدل ما تبقى بيضا ومشدودة؟", "arStd": "هل الجذور بنية طرية تتفتت باللمس بدل أن تكون بيضاء متماسكة؟", "en": "Are roots dark brown, slimy, and mushy instead of firm and white/tan?"}
+    ],
+    "steps": [
+      {"arEg": "طلع النبتة من الأصيص فوراً واغسل التربة من الجذور بمية جارية بالراحة.", "arStd": "أخرج النبات من الأصيص واغسل التربة القديمة برفق.", "en": "Unpot gently and rinse rotting soil off the root ball."},
+      {"arEg": "بمقص متعقم اقطع كل جذر أسود وطري وسيب بس الجذور البيضا أو الصفرا الجامدة.", "arStd": "قص جميع الجذور السوداء اللينة بمقص معقم وأبقِ السليمة فقط.", "en": "Trim away all dark mushy roots using sterilized scissors."},
+      {"arEg": "رش رشة قرفة أو مبيد فطري خفيف على الجذور وازرعها في تربة جديدة خفيفة مسامية في أصيص بأخرام صرف.", "arStd": "عقم الجذور وازرعها في تربة جديدة خفيفة وجيدة الصرف.", "en": "Dust healthy roots lightly with cinnamon/fungicide and repot in fresh aerated mix."}
+    ],
+    "prev": {"arEg": "اخلط 30% برليت أو رمل خشن مع التربة واستخدم أصيص مخرم دايماً.", "arStd": "أضف البيرلايت للتربة وتأكد من تصريف الأصيص دائماً.", "en": "Always mix perlite into potting soil and use pots with drainage holes."},
+    "spec": {"arEg": "لو كل الجذور ماتت بس الساق فوق خضرا (زي البوتس أو الفيكس)، قصها وحطها في مية تعمل جذور جديدة!", "arStd": "إذا تعفنت كل الجذور وبقي الساق أخضر، أعد تجذير العقل السليمة.", "en": "If zero healthy roots remain, take green stem cuttings and re-root!"},
+    "signals": ["part_soil", "part_whole", "sym_wilt", "sym_yellow", "soil_wet"]
+  },
+  {
+    "id": "pr16", "category": "ROOTS_SOIL", "icon": "🧱",
+    "title": {"arEg": "تربة ناشفة ومكتومة بتزحلق المية (Hydrophobic)", "arStd": "تصلب التربة وجفافها الطارد للماء", "en": "Compacted Hydrophobic Soil"},
+    "summary": {"arEg": "بتسقي النبتة فتلاقي المية جريت على طول من بين التربة وحافة الأصيص ونزلت تحت!", "arStd": "ينساب الماء سريعاً من حواف الأصيص دون أن يتغلغل داخل كتلة التربة.", "en": "Water runs straight down the gap between pot and dry brick-like soil without soaking in."},
+    "kw": ["تربة ناشفة", "المية بتنزل بسرعة", "محجرة", "hydrophobic", "compacted"],
+    "plants": ["ALL"],
+    "causes": [
+      {"arEg": "١. البيتموس لما بينشف تماماً بيبقى طارد للمية ومش بيشربها بسهولة", "arStd": "١. جفاف البيتموس التام يجعله طارداً للماء", "en": "1. Dried-out peat moss repels water until soaked slowly"},
+      {"arEg": "٢. تربة قديمة بقالها سنين ومحجرة", "arStd": "٢. تربة قديمة متماسكة تمنع نفاذ الماء والهواء", "en": "2. Old compacted potting mix needing aeration"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل التربة سايبة فراغ بينها وبين جدار الأصيص؟", "arStd": "هل انفصلت التربة عن حواف الأصيص؟", "en": "Has the soil shrunk away from the pot walls?"},
+      {"id": "c2", "arEg": "هل لما بتسقي المية بتخرج من تحت بعد 3 ثواني والقلب جوه لسه ناشف؟", "arStd": "هل يتسرب الماء فوراً من الأسفل بينما قلب التربة جاف؟", "en": "Does water drain instantly while the root ball center stays dry?"}
+    ],
+    "steps": [
+      {"arEg": "بشوكة أو خلة خشب اعمل خروم بالراحة في سطح التربة بس بعيد عن الجذع.", "arStd": "ثقّب سطح التربة برفق بعيداً عن الجذور الرئيسية.", "en": "Gently poke several aeration holes into soil with a wooden chopstick."},
+      {"arEg": "انقع الأصيص نص ساعة في طبق عميق فيه مية دافية لحد ما الفقاقيع تخلص والتربة تتقل.", "arStd": "انقع الأصيص 30 دقيقة في وعاء ماء حتى تتشرب التربة تماماً.", "en": "Submerge pot halfway in lukewarm water for 30 minutes until thoroughly rehydrated."},
+      {"arEg": "حط طبقة جديدة رقيقة من الكمبوست أو البيتموس على الوش.", "arStd": "أضف طبقة سطحية من الكمبوست لتحسين احتفاظها بالماء.", "en": "Top-dress with fresh compost or repot next spring."}
+    ],
+    "prev": {"arEg": "نكّش السطح بخفة كل شهر ومتسيبش البيتموس يتحجر.", "arStd": "قلّب السطح العلوي شهرياً ولا تترك البيتموس يجف تماماً.", "en": "Aerated soil with perlite/bark resists compacting."},
+    "spec": {"arEg": "مشكلة سهلة وبتتحل بالكامل بالنقع.", "arStd": "تُحل بسهولة بنقع الأصيص وتنكيش السطح.", "en": "Easily fixed at home via bottom-soaking."},
+    "signals": ["part_soil", "sym_wilt", "soil_dry"]
+  },
+  {
+    "id": "pr17", "category": "ROOTS_SOIL", "icon": "🪰",
+    "title": {"arEg": "دبان التربة الصغير (هاموش أسود حول الأصيص)", "arStd": "ذبابة التربة (هاموش الفطريات)", "en": "Fungus Gnats (Tiny Black Flies in Soil)"},
+    "summary": {"arEg": "دبان أسود صغير أوي بيطير حوالين التربة وشباك البيت لما تسقي أو تهز الأصيص.", "arStd": "ذباب أسود دقيق يحوم فوق سطح التربة الرطبة.", "en": "Tiny slow-flying black gnats hovering around soil surface."},
+    "kw": ["دبان", "هاموش", "ذباب التربة", "حشرات التربة", "fungus gnats"],
+    "plants": ["ALL", "بوتس", "فيكس", "سباثفيليوم", "نعناع"],
+    "causes": [
+      {"arEg": "١. التربة دايماً مبلولة من فوق فبتحط فيها الذبابة بيضها", "arStd": "١. بقاء سطح التربة رطباً باستمرار يجذب الذباب لوضع البيض", "en": "1. Constantly damp topsoil lets gnat larvae feed and breed"},
+      {"arEg": "٢. تربة مخزنة مفتوحة أو كمبوست مش متعقم بالكامل", "arStd": "٢. تربة ملوثة أو بقايا نباتية متحللة على السطح", "en": "2. Egg-contaminated potting soil bag or rotting leaf litter"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل بتشوف دبان صغير أوي بيطير من فوق التربة لما تهز الأصيص؟", "arStd": "هل يطير ذباب دقيق عند تحريك الأصيص؟", "en": "Do tiny flies rise when you tap the pot?"},
+      {"id": "c2", "arEg": "هل وش التربة بيفضل مبلول طول الأسبوع؟", "arStd": "هل سطح التربة رطب طوال الوقت؟", "en": "Is the top layer constantly damp?"}
+    ],
+    "steps": [
+      {"arEg": "سيب أعلى 4 سم من التربة تنشف تماماً؛ ده بيقتل اليرقات من غير ما يضر النبتة.", "arStd": "دع أعلى 4 سم من التربة تجف تماماً للقضاء على اليرقات.", "en": "Let top 4 cm dry completely between waterings—larvae die in dry soil."},
+      {"arEg": "علق كروت لاصقة صفراء في الأصيص لصيد الذباب الطائر.", "arStd": "ضع المصائد الصفراء اللاصقة لاصطياد الحشرات البالغة.", "en": "Stick yellow sticky traps in pots to catch flying adults."},
+      {"arEg": "غطي وش التربة بطبقة 1.5 سم رمل مغسول أو زلط ناعم واسقي من الطبق التحتاني أسبوعين.", "arStd": "غطِّ السطح بطبقة رمل نظيف واروِ من الأسفل لأسبوعين.", "en": "Top soil with 1.5 cm coarse sand/gravel and bottom-water for 2 weeks."}
+    ],
+    "prev": {"arEg": "بلاش تسيب مية في طبق الأصيص ولا ورق واقع يعفن عالتربة.", "arStd": "نظف الأوراق المتساقطة واترك السطح يجف بين الريات.", "en": "Keep pot surfaces free of decaying leaves and avoid constant top dampness."},
+    "spec": {"arEg": "مزعجة أكتر ما هي مضرة، إلا لو الشتلات لسه طالعة من البذور؛ ساعتها استخدم قرفة أو Bti.", "arStd": "تؤذي الشتلات الصغيرة فقط؛ وتُعالج بالتجفيف والمصائد.", "en": "Mostly a nuisance; only threatens tiny seedlings."},
+    "signals": ["part_soil", "sym_pests", "soil_wet"]
+  },
+  {
+    "id": "pr18", "category": "ROOTS_SOIL", "icon": "🍄",
+    "title": {"arEg": "طبقة بيضاء أو عفن أبيض أو فطر على وش التربة", "arStd": "نمو عفن أبيض أو فطر عيش الغراب على التربة", "en": "White Mold or Mushrooms on Soil Surface"},
+    "summary": {"arEg": "زغب أبيض قطني أو فطر عيش غراب صغير طالع على سطح التربة.", "arStd": "ظهور طبقة بيضاء قطنية أو فطريات صغيرة فوق التربة.", "en": "Fuzzy white mold crust or tiny mushrooms sprouting on topsoil."},
+    "kw": ["عفن أبيض", "فطر على التربة", "مشروم", "mold on soil", "mushrooms"],
+    "plants": ["ALL"],
+    "causes": [
+      {"arEg": "١. رطوبة عالية + ضل + عدم حركة هوا في الأوضة", "arStd": "١. ارتفاع الرطوبة وقلة التهوية مع غنى التربة العضوي", "en": "1. Damp organic soil + shade + stagnant indoor air"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الفطر على التربة بس مش على ورق النبتة نفسه؟", "arStd": "هل يقتصر النمو على سطح التربة فقط؟", "en": "Is it strictly on soil rather than the plant leaves?"}
+    ],
+    "steps": [
+      {"arEg": "اكشط الطبقة البيضا وارميها بمعلقة نضيفة.", "arStd": "أزل الطبقة المتعفنة من سطح التربة.", "en": "Scoop off the fuzzy mold layer and discard."},
+      {"arEg": "رش رشة قرفة مطحونة خفيفة عالوش لأنها مضاد فطريات طبيعي!", "arStd": "انثر رشة خفيفة من القرفة المطحونة كمضاد فطريات طبيعي.", "en": "Dust soil surface lightly with ground cinnamon (natural antifungal)."},
+      {"arEg": "زود التهوية وقلل السقي شوية.", "arStd": "حسّن التهوية وباعد بين الريات.", "en": "Increase airflow and water slightly less often."}
+    ],
+    "prev": {"arEg": "شباك مفتوح ساعة يومياً بيمنع عفن التربة نهائياً.", "arStd": "التهوية الدورية تمنع نمو فطريات السطح.", "en": "Good air circulation prevents harmless saprophytic mold."},
+    "spec": {"arEg": "عيش الغراب الصغير غالباً علامة تربة غنية مش بيأذي النبتة بس علامة تحذير إنك بتسقي كتير.", "arStd": "ليست خطيرة على النبات لكنها تنبيه لزيادة الرطوبة؛ قلل الري.", "en": "Mostly harmless to plants, just a clear sign soil is staying too damp."},
+    "signals": ["part_soil", "soil_wet", "sun_low"]
+  },
+  {
+    "id": "pr19", "category": "ROOTS_SOIL", "icon": "🪴",
+    "title": {"arEg": "الجذور طالعة من تحت ومالية الأصيص (زحمة جذور)", "arStd": "تزاحم والتفاف الجذور في الأصيص", "en": "Root-Bound Plant (Roots Outgrown Pot)"},
+    "summary": {"arEg": "الجذور خارجة من فتحات الصرف تحت أو باينة فوق التربة والنبتة بتعطش كل يوم.", "arStd": "خروج الجذور من فتحات الصرف والتفافها مع سرعة جفاف التربة.", "en": "Roots poke out drainage holes or circle top; plant dries out within hours."},
+    "kw": ["أصيص ضيق", "جذور طالعة", "نقل أصيص", "root bound"],
+    "plants": ["ALL"],
+    "causes": [
+      {"arEg": "١. النبتة كبرت على الأصيص ومحتاجة بيت أوسع", "arStd": "١. امتلاء الأصيص بالكامل بشبكة الجذور", "en": "1. Plant has outgrown its current container"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل شايف جذور بيضا خارجة من تحت الأصيص؟", "arStd": "هل تبرز جذور من فتحات التصريف السفلية؟", "en": "Are roots escaping through bottom holes?"},
+      {"id": "c2", "arEg": "هل النبتة بتدبل وتنشف بعد السقي بيوم واحد؟", "arStd": "هل تجف التربة وتذبل الأوراق سريعاً جداً بعد الري؟", "en": "Does it dry out and wilt within a single day of watering?"}
+    ],
+    "steps": [
+      {"arEg": "اختار أصيص أوسع بـ 3 لـ 5 سم فقط في القطر (بلاش أصيص ضخم مرة واحدة عشان ميعملش عفن!).", "arStd": "انقل إلى أصيص أكبر بدرجة واحدة (3-5 سم أوسع في القطر).", "en": "Choose a pot only 3–5 cm wider (avoid oversized pots that hold soggy soil)."},
+      {"arEg": "فك الجذور الملفة تحت بصوابعك بالراحة وحط تربة جديدة حوالين الكتلة.", "arStd": "فكّك التفاف الجذور السفلية برفق وأضف تربة جديدة.", "en": "Gently tease apart circling bottom roots and fill around with fresh potting mix."},
+      {"arEg": "اسقي كويس وسيبه في ضل خفيف أسبوع من غير سماد.", "arStd": "اروِ جيداً ولا تسمد لمدة أسبوعين.", "en": "Water well and hold fertilizer for 2–3 weeks."}
+    ],
+    "prev": {"arEg": "النقل بيحصل أحسن في الربيع (مارس-مايو).", "arStd": "أنسب وقت لتدوير الأصص هو الربيع.", "en": "Check roots every spring and size up when needed."},
+    "spec": {"arEg": "لو نبتة ضخمة في أصيص كبير جداً وصعب نقلها، شيل 5 سم من التربة فوق وحط كمبوست جديد (Top-dressing).", "arStd": "للنباتات الكبيرة جداً يكفي تجديد الطبقة السطحية سنوياً.", "en": "For huge floor plants, replace top 5 cm of soil yearly instead of lifting."},
+    "signals": ["part_soil", "sym_growth", "soil_dry"]
+  },
+  {
+    "id": "pr20", "category": "ROOTS_SOIL", "icon": "🪱",
+    "title": {"arEg": "عقد أو انتفاخات في الجذور (نيماتودا التربة)", "arStd": "نيماتودا تعقد الجذور", "en": "Root-Knot Nematodes"},
+    "summary": {"arEg": "النبتة بتتقزّم وتدبل في عز الضهر مع ري كويس، والجذور عليها كور وانتفاخات.", "arStd": "تقزم النبات وذبوله نهاراً مع وجود انتفاخات وعقد غير طبيعية على الجذور.", "en": "Stunted daytime wilting; inspecting roots reveals bumpy galls and knots."},
+    "kw": ["نيماتودا", "عقد جذور", "تقزم", "nematodes"],
+    "plants": ["طماطم", "خيار", "بتنجان", "بامية", "فيكس"],
+    "causes": [
+      {"arEg": "١. تربة حديقة أو رمل غير معقم فيه ديدان نيماتودا مجهرية", "arStd": "١. تربة مصابة بالنيماتودا المتطفلة على الجذور", "en": "1. Microscopic parasitic roundworms in unsterilized garden soil"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل استخدمت تربة أو طمي من أرض زراعية بدون تعقيم؟", "arStd": "هل التربة مأخوذة من الحديقة أو الأرض الزراعية مباشرة؟", "en": "Did you plant in raw outdoor soil rather than sterile potting mix?"},
+      {"id": "c2", "arEg": "هل الجذور عليها كور وكلاكيع مش عقد بكتيريا نافعة (للبقوليات فقط)؟", "arStd": "هل توجد عقد صلبة مشوهة على الجذور؟", "en": "Do roots have swollen galls/knots?"}
+    ],
+    "steps": [
+      {"arEg": "للأصص: ارمي التربة المصابة تماماً واغسل الأصيص بكلور مخفف، وازرع في بيتموس وبرليت معقم.", "arStd": "في الأصص: تخلص من التربة المصابة وعقم الأصيص وازرع في بيتموس نظيف.", "en": "In pots: discard infected soil, sanitize pot, and restart in clean mix."},
+      {"arEg": "في الجاردن: ازرع نبات القطيفة (Marigold) وسط الخضار لأنه بيطرد النيماتودا طبيعياً وأضف كمبوست غني.", "arStd": "في الحدائق: أضف كمبوست ناضج وازرع القطيفة لطرد النيماتودا.", "en": "In garden beds: plant French marigolds and solarize/enrich with compost."}
+    ],
+    "prev": {"arEg": "استخدم دايماً تربة أصص نظيفة وموثوقة للزراعة المنزلية.", "arStd": "استخدم أوساط زراعة معقمة في الأصص.", "en": "Always use bagged sterile potting mix for container plants."},
+    "spec": {"arEg": "الإصابة الشديدة في الجاردن بتحتاج مستحضر حيوي للنيماتودا من مكتب زراعي.", "arStd": "في الإصابات الواسعة بالحدائق استشر مهندس وقاية نباتات.", "en": "Severe in-ground infestations benefit from bio-nematicides from an ag store."},
+    "signals": ["part_soil", "sym_wilt", "sym_growth"]
+  },
+  {
+    "id": "pr21", "category": "ROOTS_SOIL", "icon": "🧪",
+    "title": {"arEg": "مشكلة رقم حموضة التربة (التربة القلوية أو الحامضية)", "arStd": "اختلال درجة حموضة التربة (pH)", "en": "Soil pH Imbalance (Alkaline Lockout)"},
+    "summary": {"arEg": "بتسمد النبتة كويس جداً ومع ذلك ورقها أصفر ونموها واقف لأن الجذر مش قادر ياخد الغذاء.", "arStd": "توقف النمو واصفرار الأوراق رغم التسميد المنتظم بسبب تعطل الامتصاص.", "en": "Plant shows nutrient deficiencies despite regular feeding due to pH lockout."},
+    "kw": ["حموضة التربة", "قلوية", "بي اتش", "ph", "alkaline"],
+    "plants": ["جاردينيا", "هيدرانجيا", "أزاليا", "كاميليا", "ليمون", "توت"],
+    "causes": [
+      {"arEg": "١. تربة ومية مصر قلوية بطبيعتها (pH فوق 7.5)، وده بيضايق النباتات المحبة للحموضة", "arStd": "١. ارتفاع قلوية الماء والتربة مما يقيد امتصاص الحديد والفوسفور", "en": "1. Naturally alkaline water/soil locking out iron & micronutrients"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل النبتة من المحبين للحموضة زي الجاردينيا أو الهيدرانجيا أو الموالح؟", "arStd": "هل النبات محب للتربة الحامضية كالغاردينيا والحمضيات؟", "en": "Is it an acid-loving plant like gardenia, hydrangea, or citrus?"}
+    ],
+    "steps": [
+      {"arEg": "استخدم بيتموس (حامضي طبيعياً) عند التدوير أو حط على وش التربة تفل قهوة مخفف نادراً أو سماد مخصص للحمضيات/جاردينيا.", "arStd": "استخدم أسمدة ذات تأثير حامضي مع البيتموس والشيلات.", "en": "Use acid-loving fertilizer (or sulfur soil acidifier) and peat-based mix."},
+      {"arEg": "نقطتين ليمون أو خل تفاح في 4 لتر مية مرة كل 3 أسابيع للنباتات الحامضية الشديدة.", "arStd": "يمكن خفض قلوية ماء الري قليلاً عند اللزوم.", "en": "Water sensitive acid-lovers with slightly acidified or rainwater/AC condensate."}
+    ],
+    "prev": {"arEg": "مية تكييف الهواء المقطرة ممتازة للجاردينيا والهيدرانجيا لأنها خالية من الأملاح!", "arStd": "ماء المكيفات المقطر ممتاز للنباتات الحساسة للأملاح.", "en": "AC condensate water is zero-mineral and wonderful for acid-lovers!"},
+    "spec": {"arEg": "اختبر بشريط pH بسيط لو المشكلة مزمنة.", "arStd": "يمكن قياس الحموضة بشرائط pH البسيطة.", "en": "Use simple pH test strips if issues persist."},
+    "signals": ["part_upper", "sym_yellow", "sym_growth"]
+  },
+  {
+    "id": "pr22", "category": "ROOTS_SOIL", "icon": "💧",
+    "title": {"arEg": "تربة طينية ثقيلة بتشقق وتخنق الجذور", "arStd": "انضغاط التربة الطينية وتهويتها السيئة", "en": "Heavy Clay Choking Roots"},
+    "summary": {"arEg": "التربة طينية تقيلة بتلزق زي العجينة لما تتسقي وبتشقق زي الطوب لما تنشف.", "arStd": "تربة ثقيلة متماسكة تحبس الماء وتمنع وصول الأكسجين للجذور.", "en": "Dense clay soil stays muddy when wet and cracks rock-hard when dry."},
+    "kw": ["طين", "تربة ثقيلة", "تربة متشققة", "heavy clay"],
+    "plants": ["ALL", "صبار", "لافندر", "روزماري", "فيكس"],
+    "causes": [
+      {"arEg": "١. زراعة في طين زراعي صافي جوه أصيص بدون رمل أو برليت أو كمبوست", "arStd": "١. استخدام طمي زراعي ثقيل منفرداً داخل الأصص", "en": "1. Using pure field clay inside containers without aeration"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل التربة في الأصيص طمي مصري تقيل لوحده من غير حاجة بيضا أو رمل؟", "arStd": "هل الأصيص مملوء بطين زراعي ثقيل خالٍ من المحسنات؟", "en": "Is pot filled with heavy garden clay alone?"}
+    ],
+    "steps": [
+      {"arEg": "في الربيع غير التربة لخلطة خفيفة: 50% بيتموس أو طمي + 25% رمل مغسول + 25% برليت أو كمبوست.", "arStd": "جهز خليطاً متوازناً بإضافة الرمل المغسول والبيرلايت والكمبوست.", "en": "Repot into an airy blend: equal parts soil/peat, compost, and perlite/coarse sand."},
+      {"arEg": "مؤقتاً: قلل الري ونكّش السطح بشوكة.", "arStd": "مؤقتاً باعد فترات الري وفكك السطح.", "en": "Until repotting, space waterings wider and loosen topsoil carefully."}
+    ],
+    "prev": {"arEg": "الطين الصافي ينفع في الأرض المفتوحة بس جوه الأصيص بيخنق الجذور.", "arStd": "الأصص تحتاج خلطات أخف وأعلى مسامية من الحديقة المفتوحة.", "en": "Containers always need looser mix than open ground soil."},
+    "spec": {"arEg": "الصبار واللافندر بيموتوا سريعاً في الطين الصافي؛ انقلهم فوراً.", "arStd": "انقل الصباريات والأعشاب العطرية فوراً إذا كانت في طين ثقيل.", "en": "Succulents and Mediterranean herbs must be moved out of pure clay promptly."},
+    "signals": ["part_soil", "soil_wet", "soil_dry"]
+  }
+]

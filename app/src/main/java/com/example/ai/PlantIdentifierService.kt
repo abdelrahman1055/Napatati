@@ -2,7 +2,10 @@ package com.example.ai
 
 import android.content.Context
 import android.net.Uri
+import com.example.data.AiAnalysisCacheDao
+import com.example.data.AiAnalysisCacheEntity
 import com.example.data.ClimateSettings
+import com.example.data.PlantLibraryRepository
 import com.example.data.PlantTipsCatalog
 import com.example.data.WeatherSeasonAdvisor
 import com.example.i18n.AppLanguage
@@ -21,10 +24,17 @@ data class PlantIdentificationResult(
     val fertilizingIntervalDays: Int,
     val temperatureRange: String,
     val seasonalAdvice: String,
-    val tipsAndCommonProblems: List<String>
+    val tipsAndCommonProblems: List<String>,
+    val fromCache: Boolean = false,
+    val fromOfflineLibrary: Boolean = false,
+    val matchedLibraryPlantId: String? = null
 )
 
-class PlantIdentifierService(private val context: Context) {
+class PlantIdentifierService(
+    private val context: Context,
+    private val libraryRepository: PlantLibraryRepository? = null,
+    private val cacheDao: AiAnalysisCacheDao? = null
+) {
 
     private fun buildPlantSchema(): JSONObject = JSONObject().apply {
         put("type", "OBJECT")
@@ -78,41 +88,109 @@ class PlantIdentifierService(private val context: Context) {
         language: AppLanguage = AppLanguage.EGYPTIAN_ARABIC,
         onStageChange: (AiExecutionStage, Int) -> Unit = { _, _ -> }
     ): PlantIdentificationResult {
-        val imageBase64 = GeminiRetryHelper.encodeImageToBase64Jpeg(context, imageUri)
+        val encoded = GeminiRetryHelper.encodeImageWithHash(context, imageUri)
+        val cacheKey = "identify_${encoded.sha256}_${language.code}"
+
+        // 1. Check SHA-256 local Room cache first (0 API calls)
+        val cached = cacheDao?.getByKey(cacheKey)
+        if (cached != null) {
+            val parsedCached = runCatching { parseResult(cached.jsonPayload, fromCache = true) }.getOrNull()
+            if (parsedCached != null) {
+                return enrichFromOfflineLibrary(parsedCached, climate, language)
+            }
+        }
+
+        // 2. Call Gemini once on lightest model -> single fallback on stronger model
         val activeSeason = climate.activeSeason
         val activeWeather = climate.weatherCondition
         val schema = buildPlantSchema()
 
         val prompt = """
-            أنت خبير نباتات وبستنة. حلل صورة النبتة بدقة.
-            يجب أن تكون جميع الحقول النصية (arabicName, wateringMethod, sunExposure, soilType, fertilizingInfo, temperatureRange, seasonalAdvice, tipsAndCommonProblems) مكتوبة ${language.geminiInstruction}.
-            وفي حقل englishName اكتب الاسم الإنجليزي أو العلمي للنبتة.
-            معلومات المناخ الحالية: الفصل هو (${activeSeason.arabicName}) وحالة الجو (${activeWeather.arabicName}).
-            راعِ الفصل وحالة الجو في تحديد طريقة الري ومعدل الأيام (wateringIntervalDays) والتسميد الاختياري (fertilizingIntervalDays) واكتب نصيحة موسمية في seasonalAdvice.
-            قيم مرجعية في الجو المعتدل: النعناع كل 2 يوم للسقي و21 للتسميد، والبوتس كل 5 أيام للسقي و30 للتسميد.
+            أنت خبير نباتات وبستنة. حلل صورة النبتة بدقة واختصار.
+            يجب أن تكون جميع الحقول النصية مكتوبة ${language.geminiInstruction}.
+            وفي حقل englishName اكتب الاسم الإنجليزي والعلمي للنبتة.
+            الفصل الحالي: (${activeSeason.arabicName}) وحالة الجو (${activeWeather.arabicName}).
             إذا لم تكن الصورة لنبتة واضحة فاجعل isPlant = false.
         """.trimIndent()
 
-        val jsonText = GeminiRetryHelper.executeWithRetryAndFallback(
+        val jsonText = GeminiRetryHelper.executeWithSingleFallback(
             onStageChange = onStageChange
         ) { modelName ->
             GeminiRetryHelper.generateJsonWithImage(
                 modelName = modelName,
                 prompt = prompt,
-                imageBase64Jpeg = imageBase64,
+                imageBase64Jpeg = encoded.base64Jpeg,
                 responseSchema = schema
             )
         }
 
-        val parsed = parseResult(jsonText)
-        return alignKnownDefaultsIfApplicable(parsed, climate)
+        val parsed = parseResult(jsonText, fromCache = false)
+        if (parsed.isPlant) {
+            cacheDao?.upsert(
+                AiAnalysisCacheEntity(
+                    cacheKey = cacheKey,
+                    analysisType = "identify",
+                    imageHash = encoded.sha256,
+                    languageCode = language.code,
+                    jsonPayload = jsonText
+                )
+            )
+        }
+
+        return enrichFromOfflineLibrary(parsed, climate, language)
     }
 
-    private fun alignKnownDefaultsIfApplicable(
+    /**
+     * Immediately populates detailed care instructions from the 150-plant offline library
+     * whenever the recognized plant matches an offline entry—with zero additional API calls.
+     */
+    private suspend fun enrichFromOfflineLibrary(
         result: PlantIdentificationResult,
-        climate: ClimateSettings
+        climate: ClimateSettings,
+        language: AppLanguage
     ): PlantIdentificationResult {
         if (!result.isPlant) return result
+
+        val libMatch = libraryRepository?.findBestMatch(
+            arabicName = result.arabicName,
+            englishName = result.englishName,
+            scientificName = result.englishName
+        )
+
+        if (libMatch != null) {
+            val seasonBaseWater = libMatch.wateringDays.forSeason(climate.activeSeason)
+            val adjustedWater = WeatherSeasonAdvisor.adjustedWateringDays(
+                baseDays = seasonBaseWater,
+                season = climate.activeSeason,
+                weather = climate.weatherCondition,
+                autoAdjust = climate.autoAdjustSchedule
+            )
+            val adjustedFert = WeatherSeasonAdvisor.adjustedFertilizingDays(
+                baseDays = libMatch.fertilizingDays,
+                season = climate.activeSeason,
+                autoAdjust = climate.autoAdjustSchedule
+            )
+            return result.copy(
+                arabicName = libMatch.name.get(language),
+                englishName = "${libMatch.name.en} (${libMatch.scientificName})",
+                wateringMethod = libMatch.wateringGuide.get(language),
+                wateringIntervalDays = adjustedWater,
+                sunExposure = libMatch.sunGuide.get(language),
+                soilType = libMatch.soil.get(language),
+                fertilizingInfo = libMatch.fertilizing.get(language),
+                fertilizingIntervalDays = adjustedFert,
+                seasonalAdvice = "${libMatch.bestPlantingTime.get(language)} — ${libMatch.quickTip.get(language)}",
+                tipsAndCommonProblems = listOf(
+                    libMatch.pruning.get(language),
+                    libMatch.pestsAndTreatment.get(language),
+                    libMatch.quickTip.get(language)
+                ).filter { it.isNotBlank() },
+                fromOfflineLibrary = true,
+                matchedLibraryPlantId = libMatch.id
+            )
+        }
+
+        // Fallback to quick PlantTipsCatalog alignment if not in main library
         val catalogMatch = PlantTipsCatalog.findBestMatch(
             "${result.arabicName} ${result.englishName}",
             PlantTipsCatalog.defaultTips
@@ -135,7 +213,7 @@ class PlantIdentifierService(private val context: Context) {
         )
     }
 
-    private fun parseResult(jsonString: String): PlantIdentificationResult {
+    private fun parseResult(jsonString: String, fromCache: Boolean): PlantIdentificationResult {
         val json = JSONObject(jsonString)
         val tipsArray = json.optJSONArray("tipsAndCommonProblems")
         val tips = buildList {
@@ -158,7 +236,8 @@ class PlantIdentifierService(private val context: Context) {
             fertilizingIntervalDays = json.optInt("fertilizingIntervalDays", 14).coerceIn(1, 365),
             temperatureRange = json.optString("temperatureRange", "").trim(),
             seasonalAdvice = json.optString("seasonalAdvice", "").trim(),
-            tipsAndCommonProblems = tips
+            tipsAndCommonProblems = tips,
+            fromCache = fromCache
         )
     }
 }

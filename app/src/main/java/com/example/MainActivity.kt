@@ -8,33 +8,51 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.Help
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Eco
+import androidx.compose.material.icons.outlined.LocalFlorist
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.LocalFlorist
 import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,27 +61,36 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.i18n.AppStrings
+import com.example.i18n.LocalAppStrings
 import com.example.notifications.NotificationHelper
 import com.example.ui.AddEditPlantScreen
 import com.example.ui.DiagnoseDiseaseScreen
 import com.example.ui.DiagnosisHistoryScreen
 import com.example.ui.EgyptCalendarScreen
 import com.example.ui.HomeScreen
+import com.example.ui.HomeUiState
 import com.example.ui.IdentificationHistoryScreen
 import com.example.ui.IdentifyPlantScreen
 import com.example.ui.NabatatiViewModel
 import com.example.ui.PlantDetailScreen
+import com.example.ui.PlantLibraryScreen
 import com.example.ui.PlantPrefill
+import com.example.ui.ProblemsGuideScreen
 import com.example.ui.SettingsScreen
+import com.example.ui.ThemeSettingsScreen
 import com.example.ui.components.ClimateSettingsDialog
 import com.example.ui.components.PoliteNotificationPermissionDialog
 import com.example.ui.components.ReminderSettingsDialog
@@ -78,6 +105,16 @@ private enum class AppTab(
         selectedIcon = Icons.Rounded.Eco,
         unselectedIcon = Icons.Outlined.Eco,
         testTag = "nav_tab_my_plants"
+    ),
+    LIBRARY(
+        selectedIcon = Icons.Rounded.LocalFlorist,
+        unselectedIcon = Icons.Outlined.LocalFlorist,
+        testTag = "nav_tab_library"
+    ),
+    PROBLEMS(
+        selectedIcon = Icons.AutoMirrored.Rounded.Help,
+        unselectedIcon = Icons.AutoMirrored.Outlined.HelpOutline,
+        testTag = "nav_tab_problems"
     ),
     IDENTIFY(
         selectedIcon = Icons.Rounded.PhotoCamera,
@@ -102,6 +139,8 @@ private enum class AppTab(
 
     fun label(strings: AppStrings): String = when (this) {
         MY_PLANTS -> strings.navMyPlants
+        LIBRARY -> strings.navLibrary
+        PROBLEMS -> strings.navProblems
         IDENTIFY -> strings.navIdentify
         DIAGNOSE -> strings.navDiagnose
         CALENDAR -> strings.navCalendar
@@ -117,8 +156,14 @@ private sealed interface AppRoute {
         val prefill: PlantPrefill? = null
     ) : AppRoute
     data class DiagnoseForPlant(val plantId: Long) : AppRoute
+    data class ProblemsForPlant(
+        val plantName: String,
+        val returnToPlantId: Long? = null,
+        val returnToTab: AppTab = AppTab.LIBRARY
+    ) : AppRoute
     data class DiagnosisHistory(val returnToTab: AppTab = AppTab.DIAGNOSE) : AppRoute
     data class IdentificationHistory(val returnToTab: AppTab = AppTab.IDENTIFY) : AppRoute
+    data object ThemeSettings : AppRoute
 }
 
 class MainActivity : ComponentActivity() {
@@ -138,25 +183,57 @@ private fun NabatatiAppRoot() {
     val viewModel: NabatatiViewModel = viewModel(factory = NabatatiViewModel.Factory(app))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    var currentRoute by remember { mutableStateOf<AppRoute>(AppRoute.Tabs()) }
+
+    val dynamicAccent = remember(
+        uiState.dynamicPlantTheme,
+        currentRoute,
+        uiState.plants,
+        uiState.libraryPlants
+    ) {
+        if (!uiState.dynamicPlantTheme) {
+            null
+        } else {
+            val route = currentRoute
+            val activePlantName = if (route is AppRoute.Detail) {
+                uiState.plants.firstOrNull { it.entity.id == route.plantId }?.entity?.name
+            } else {
+                uiState.plants.firstOrNull()?.entity?.name
+            }
+            val match = activePlantName?.let {
+                viewModel.findLibraryMatchForPlant(it, uiState.libraryPlants)
+            }
+            match?.let { Color(it.dominantColorHex) }
+        }
+    }
+
     NabatatiTheme(
         appLanguage = uiState.appLanguage,
-        themeMode = uiState.appThemeMode
+        themeMode = uiState.appThemeMode,
+        colorPalette = uiState.appColorPalette,
+        dynamicPlantAccent = dynamicAccent
     ) {
-        NabatatiAppContent(viewModel = viewModel, uiState = uiState)
+        NabatatiAppContent(
+            viewModel = viewModel,
+            uiState = uiState,
+            currentRoute = currentRoute,
+            onNavigate = { currentRoute = it }
+        )
     }
 }
 
 @Composable
 private fun NabatatiAppContent(
     viewModel: NabatatiViewModel,
-    uiState: com.example.ui.HomeUiState
+    uiState: HomeUiState,
+    currentRoute: AppRoute,
+    onNavigate: (AppRoute) -> Unit
 ) {
     val context = LocalContext.current
-    val strings = com.example.i18n.LocalAppStrings.current
+    val strings = LocalAppStrings.current
     val identifyState by viewModel.identifyState.collectAsStateWithLifecycle()
     val diagnoseState by viewModel.diagnoseState.collectAsStateWithLifecycle()
 
-    var currentRoute by remember { mutableStateOf<AppRoute>(AppRoute.Tabs()) }
     var showReminderDialog by rememberSaveable { mutableStateOf(false) }
     var showClimateDialog by rememberSaveable { mutableStateOf(false) }
     var showPolitePermissionDialog by rememberSaveable { mutableStateOf(false) }
@@ -203,7 +280,7 @@ private fun NabatatiAppContent(
                 if (newTab != activeTab) {
                     if (newTab == AppTab.IDENTIFY) viewModel.resetIdentifyState()
                     if (newTab == AppTab.DIAGNOSE) viewModel.resetDiagnoseState()
-                    currentRoute = AppRoute.Tabs(newTab)
+                    onNavigate(AppRoute.Tabs(newTab))
                 }
             }
 
@@ -217,30 +294,11 @@ private fun NabatatiAppContent(
                     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                     bottomBar = {
                         if (!useNavRail) {
-                            NavigationBar {
-                                AppTab.entries.forEach { tab ->
-                                    val selected = activeTab == tab
-                                    val label = tab.label(strings)
-                                    NavigationBarItem(
-                                        selected = selected,
-                                        onClick = { switchTab(tab) },
-                                        icon = {
-                                            Icon(
-                                                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                                contentDescription = label
-                                            )
-                                        },
-                                        label = {
-                                            Text(
-                                                text = label,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        },
-                                        modifier = Modifier.testTag(tab.testTag)
-                                    )
-                                }
-                            }
+                            ScrollableBottomNavBar(
+                                activeTab = activeTab,
+                                strings = strings,
+                                onSelectTab = switchTab
+                            )
                         }
                     }
                 ) { innerPadding ->
@@ -250,7 +308,9 @@ private fun NabatatiAppContent(
                             .padding(innerPadding)
                     ) {
                         if (useNavRail) {
-                            NavigationRail {
+                            NavigationRail(
+                                modifier = Modifier.verticalScroll(rememberScrollState())
+                            ) {
                                 AppTab.entries.forEach { tab ->
                                     val selected = activeTab == tab
                                     val label = tab.label(strings)
@@ -283,13 +343,46 @@ private fun NabatatiAppContent(
                                         onOpenClimateSettings = { showClimateDialog = true },
                                         onIdentifyPlantClick = { switchTab(AppTab.IDENTIFY) },
                                         onAddPlantClick = {
-                                            currentRoute = AppRoute.AddEdit(editingPlantId = null)
+                                            onNavigate(AppRoute.AddEdit(editingPlantId = null))
                                         },
                                         onPlantClick = { plantId ->
-                                            currentRoute = AppRoute.Detail(plantId)
+                                            onNavigate(AppRoute.Detail(plantId))
                                         },
                                         onWateredClick = { plant -> viewModel.markWatered(plant) },
-                                        onFertilizeClick = { plant -> viewModel.markFertilized(plant) }
+                                        onFertilizeClick = { plant -> viewModel.markFertilized(plant) },
+                                        onOpenBackupSettings = { switchTab(AppTab.SETTINGS) },
+                                        onDismissBackupReminder = { viewModel.dismissBackupReminder() }
+                                    )
+                                }
+
+                                AppTab.LIBRARY -> {
+                                    PlantLibraryScreen(
+                                        plants = uiState.libraryPlants,
+                                        currentSeason = uiState.climateSettings.activeSeason,
+                                        onAddPlantFromLibrary = { libPlant ->
+                                            viewModel.addPlantFromLibrary(libPlant)
+                                        },
+                                        onOpenProblemsForPlant = { plantName ->
+                                            onNavigate(
+                                                AppRoute.ProblemsForPlant(
+                                                    plantName = plantName,
+                                                    returnToPlantId = null,
+                                                    returnToTab = AppTab.LIBRARY
+                                                )
+                                            )
+                                        },
+                                        onBack = { switchTab(AppTab.MY_PLANTS) }
+                                    )
+                                }
+
+                                AppTab.PROBLEMS -> {
+                                    ProblemsGuideScreen(
+                                        problems = uiState.problems,
+                                        initialPlantFilter = null,
+                                        showBackButton = false,
+                                        onClearPlantFilter = {},
+                                        onOpenAiDiagnose = { switchTab(AppTab.DIAGNOSE) },
+                                        onBack = { switchTab(AppTab.MY_PLANTS) }
                                     )
                                 }
 
@@ -302,16 +395,18 @@ private fun NabatatiAppContent(
                                         onRetry = { uri -> viewModel.identifyPlant(uri) },
                                         onReset = { viewModel.resetIdentifyState() },
                                         onOpenHistory = {
-                                            currentRoute = AppRoute.IdentificationHistory(AppTab.IDENTIFY)
+                                            onNavigate(AppRoute.IdentificationHistory(AppTab.IDENTIFY))
                                         },
                                         onAddToMyPlants = { result, photoUri ->
-                                            currentRoute = AppRoute.AddEdit(
-                                                editingPlantId = null,
-                                                prefill = PlantPrefill(
-                                                    name = result.arabicName,
-                                                    wateringIntervalDays = result.wateringIntervalDays,
-                                                    fertilizingIntervalDays = result.fertilizingIntervalDays,
-                                                    photoUri = photoUri
+                                            onNavigate(
+                                                AppRoute.AddEdit(
+                                                    editingPlantId = null,
+                                                    prefill = PlantPrefill(
+                                                        name = result.arabicName,
+                                                        wateringIntervalDays = result.wateringIntervalDays,
+                                                        fertilizingIntervalDays = result.fertilizingIntervalDays,
+                                                        photoUri = photoUri
+                                                    )
                                                 )
                                             )
                                         },
@@ -330,14 +425,15 @@ private fun NabatatiAppContent(
                                         onRetry = { uri -> viewModel.diagnosePlant(uri) },
                                         onReset = { viewModel.resetDiagnoseState() },
                                         onOpenHistory = {
-                                            currentRoute = AppRoute.DiagnosisHistory(AppTab.DIAGNOSE)
+                                            onNavigate(AppRoute.DiagnosisHistory(AppTab.DIAGNOSE))
                                         },
                                         onSaveToPlant = { chosenPlant, result ->
                                             viewModel.saveDiagnosisToPlant(chosenPlant, result) {
                                                 viewModel.resetDiagnoseState()
-                                                currentRoute = AppRoute.Detail(chosenPlant.id)
+                                                onNavigate(AppRoute.Detail(chosenPlant.id))
                                             }
                                         },
+                                        onOpenOfflineProblems = { switchTab(AppTab.PROBLEMS) },
                                         onBack = { switchTab(AppTab.MY_PLANTS) }
                                     )
                                 }
@@ -377,11 +473,23 @@ private fun NabatatiAppContent(
                                         },
                                         onSelectLanguage = { lang -> viewModel.setAppLanguage(lang) },
                                         onSelectTheme = { mode -> viewModel.setAppThemeMode(mode) },
+                                        onOpenThemeSettings = { onNavigate(AppRoute.ThemeSettings) },
+                                        onExportBackupToUri = { uri -> viewModel.exportBackupToUri(uri) },
+                                        onCreateShareBackup = { onReady -> viewModel.createShareableBackup(onReady) },
+                                        onInspectBackupUri = { uri, onPreview ->
+                                            viewModel.inspectBackupUri(uri, onPreview)
+                                        },
+                                        onInspectAutoBackupFile = { file, onPreview ->
+                                            viewModel.inspectAutoBackupFile(file, onPreview)
+                                        },
+                                        onConfirmRestoreBackup = { preview, mode ->
+                                            viewModel.confirmRestoreBackup(preview, mode)
+                                        },
                                         onOpenDiagnosisHistory = {
-                                            currentRoute = AppRoute.DiagnosisHistory(AppTab.SETTINGS)
+                                            onNavigate(AppRoute.DiagnosisHistory(AppTab.SETTINGS))
                                         },
                                         onOpenIdentificationHistory = {
-                                            currentRoute = AppRoute.IdentificationHistory(AppTab.SETTINGS)
+                                            onNavigate(AppRoute.IdentificationHistory(AppTab.SETTINGS))
                                         },
                                         onClearDiagnosisHistory = { viewModel.clearAllDiagnosisHistory() },
                                         onClearIdentificationHistory = { viewModel.clearAllIdentificationHistory() },
@@ -399,7 +507,7 @@ private fun NabatatiAppContent(
         is AppRoute.Detail -> {
             val plant = uiState.plants.firstOrNull { it.entity.id == route.plantId }
             if (plant == null) {
-                currentRoute = AppRoute.Tabs(AppTab.MY_PLANTS)
+                onNavigate(AppRoute.Tabs(AppTab.MY_PLANTS))
             } else {
                 val careLogs by viewModel.observeCareLogs(plant.entity.id)
                     .collectAsStateWithLifecycle(initialValue = emptyList())
@@ -412,11 +520,11 @@ private fun NabatatiAppContent(
                     careLogs = careLogs,
                     matchedTip = matchedTip,
                     snackbarMessage = uiState.snackbarMessage,
-                    onBack = { currentRoute = AppRoute.Tabs(AppTab.MY_PLANTS) },
-                    onEdit = { currentRoute = AppRoute.AddEdit(editingPlantId = plant.entity.id) },
+                    onBack = { onNavigate(AppRoute.Tabs(AppTab.MY_PLANTS)) },
+                    onEdit = { onNavigate(AppRoute.AddEdit(editingPlantId = plant.entity.id)) },
                     onDelete = {
                         viewModel.deletePlant(plant.entity) {
-                            currentRoute = AppRoute.Tabs(AppTab.MY_PLANTS)
+                            onNavigate(AppRoute.Tabs(AppTab.MY_PLANTS))
                         }
                     },
                     onWatered = { viewModel.markWatered(plant) },
@@ -437,11 +545,55 @@ private fun NabatatiAppContent(
                     },
                     onDiagnosePlant = {
                         viewModel.resetDiagnoseState()
-                        currentRoute = AppRoute.DiagnoseForPlant(plant.entity.id)
+                        onNavigate(AppRoute.DiagnoseForPlant(plant.entity.id))
+                    },
+                    onOpenCommonProblems = { plantName ->
+                        onNavigate(
+                            AppRoute.ProblemsForPlant(
+                                plantName = plantName,
+                                returnToPlantId = plant.entity.id
+                            )
+                        )
                     },
                     onSnackbarShown = { viewModel.clearSnackbar() }
                 )
             }
+        }
+
+        is AppRoute.ProblemsForPlant -> {
+            ProblemsGuideScreen(
+                problems = uiState.problems,
+                initialPlantFilter = route.plantName,
+                showBackButton = true,
+                onClearPlantFilter = {},
+                onOpenAiDiagnose = {
+                    if (route.returnToPlantId != null) {
+                        viewModel.resetDiagnoseState()
+                        onNavigate(AppRoute.DiagnoseForPlant(route.returnToPlantId))
+                    } else {
+                        onNavigate(AppRoute.Tabs(AppTab.DIAGNOSE))
+                    }
+                },
+                onBack = {
+                    if (route.returnToPlantId != null) {
+                        onNavigate(AppRoute.Detail(route.returnToPlantId))
+                    } else {
+                        onNavigate(AppRoute.Tabs(route.returnToTab))
+                    }
+                }
+            )
+        }
+
+        is AppRoute.ThemeSettings -> {
+            ThemeSettingsScreen(
+                currentThemeMode = uiState.appThemeMode,
+                currentPalette = uiState.appColorPalette,
+                currentDynamicPlantTheme = uiState.dynamicPlantTheme,
+                onApply = { mode, palette, dynamicPlant ->
+                    viewModel.applyThemeSettings(mode, palette, dynamicPlant)
+                },
+                onBack = { onNavigate(AppRoute.Tabs(AppTab.SETTINGS)) }
+            )
         }
 
         is AppRoute.DiagnoseForPlant -> {
@@ -456,17 +608,25 @@ private fun NabatatiAppContent(
                 onRetry = { uri -> viewModel.diagnosePlant(uri) },
                 onReset = { viewModel.resetDiagnoseState() },
                 onOpenHistory = {
-                    currentRoute = AppRoute.DiagnosisHistory(AppTab.DIAGNOSE)
+                    onNavigate(AppRoute.DiagnosisHistory(AppTab.DIAGNOSE))
                 },
                 onSaveToPlant = { chosenPlant, result ->
                     viewModel.saveDiagnosisToPlant(chosenPlant, result) {
                         viewModel.resetDiagnoseState()
-                        currentRoute = AppRoute.Detail(chosenPlant.id)
+                        onNavigate(AppRoute.Detail(chosenPlant.id))
                     }
+                },
+                onOpenOfflineProblems = {
+                    onNavigate(
+                        AppRoute.ProblemsForPlant(
+                            plantName = targetPlant?.name.orEmpty(),
+                            returnToPlantId = route.plantId
+                        )
+                    )
                 },
                 onBack = {
                     viewModel.resetDiagnoseState()
-                    currentRoute = AppRoute.Detail(route.plantId)
+                    onNavigate(AppRoute.Detail(route.plantId))
                 }
             )
         }
@@ -476,7 +636,7 @@ private fun NabatatiAppContent(
                 items = uiState.diagnosisHistory,
                 onDeleteItem = { item -> viewModel.deleteDiagnosisHistoryItem(item) },
                 onClearAll = { viewModel.clearAllDiagnosisHistory() },
-                onBack = { currentRoute = AppRoute.Tabs(route.returnToTab) }
+                onBack = { onNavigate(AppRoute.Tabs(route.returnToTab)) }
             )
         }
 
@@ -484,11 +644,11 @@ private fun NabatatiAppContent(
             IdentificationHistoryScreen(
                 items = uiState.identificationHistory,
                 onAddToMyPlants = { prefill ->
-                    currentRoute = AppRoute.AddEdit(editingPlantId = null, prefill = prefill)
+                    onNavigate(AppRoute.AddEdit(editingPlantId = null, prefill = prefill))
                 },
                 onDeleteItem = { item -> viewModel.deleteIdentificationHistoryItem(item) },
                 onClearAll = { viewModel.clearAllIdentificationHistory() },
-                onBack = { currentRoute = AppRoute.Tabs(route.returnToTab) }
+                onBack = { onNavigate(AppRoute.Tabs(route.returnToTab)) }
             )
         }
 
@@ -502,10 +662,10 @@ private fun NabatatiAppContent(
                 climateSettings = uiState.climateSettings,
                 allTips = uiState.tips,
                 onBack = {
-                    currentRoute = if (route.editingPlantId != null) {
-                        AppRoute.Detail(route.editingPlantId)
+                    if (route.editingPlantId != null) {
+                        onNavigate(AppRoute.Detail(route.editingPlantId))
                     } else {
-                        AppRoute.Tabs(AppTab.MY_PLANTS)
+                        onNavigate(AppRoute.Tabs(AppTab.MY_PLANTS))
                     }
                 },
                 onSave = { editingId, name, wateringDays, fertilizingDays, pruningDays, wEn, fEn, pEn, hour, min, photoUri, existingPath, removePhoto ->
@@ -524,10 +684,10 @@ private fun NabatatiAppContent(
                         existingPhotoPath = existingPath,
                         removePhoto = removePhoto
                     ) {
-                        currentRoute = if (editingId != null) {
-                            AppRoute.Detail(editingId)
+                        if (editingId != null) {
+                            onNavigate(AppRoute.Detail(editingId))
                         } else {
-                            AppRoute.Tabs(AppTab.MY_PLANTS)
+                            onNavigate(AppRoute.Tabs(AppTab.MY_PLANTS))
                         }
                     }
                 }
@@ -578,5 +738,80 @@ private fun NabatatiAppContent(
             },
             onDismiss = { showPolitePermissionDialog = false }
         )
+    }
+}
+
+@Composable
+private fun ScrollableBottomNavBar(
+    activeTab: AppTab,
+    strings: AppStrings,
+    onSelectTab: (AppTab) -> Unit
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 4.dp,
+        shadowElevation = 6.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AppTab.entries.forEach { tab ->
+                val selected = activeTab == tab
+                val label = tab.label(strings)
+                Column(
+                    modifier = Modifier
+                        .widthIn(min = 66.dp)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { onSelectTab(tab) }
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                        .testTag(tab.testTag),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.secondaryContainer
+                                else Color.Transparent
+                            )
+                            .padding(horizontal = 12.dp, vertical = 3.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                            contentDescription = label,
+                            tint = if (selected) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
     }
 }

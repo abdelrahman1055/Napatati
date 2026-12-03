@@ -2,8 +2,11 @@ package com.example
 
 import android.app.Application
 import androidx.work.Configuration
+import com.example.data.NabatatiBackupManager
 import com.example.data.NabatatiDatabase
+import com.example.data.PlantLibraryRepository
 import com.example.data.PlantPhotoStorage
+import com.example.data.PlantProblemsRepository
 import com.example.data.PlantRepository
 import com.example.data.ReminderPreferences
 import com.example.notifications.NotificationHelper
@@ -26,6 +29,15 @@ class NabatatiApplication : Application(), Configuration.Provider {
     lateinit var reminderPreferences: ReminderPreferences
         private set
 
+    lateinit var plantLibraryRepository: PlantLibraryRepository
+        private set
+
+    lateinit var plantProblemsRepository: PlantProblemsRepository
+        private set
+
+    lateinit var backupManager: NabatatiBackupManager
+        private set
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().build()
 
@@ -41,10 +53,14 @@ class NabatatiApplication : Application(), Configuration.Provider {
             photoStorage = PlantPhotoStorage(this)
         )
         reminderPreferences = ReminderPreferences(this)
+        plantLibraryRepository = PlantLibraryRepository(this)
+        plantProblemsRepository = PlantProblemsRepository(this)
+        backupManager = NabatatiBackupManager(this, plantRepository, reminderPreferences)
 
         NotificationHelper.createChannel(this)
         appScope.launch {
             runCatching {
+                reminderPreferences.ensureFirstLaunchRecorded()
                 plantRepository.ensureTipsSeeded()
                 ReminderScheduler.rescheduleAll(this@NabatatiApplication)
             }

@@ -14,17 +14,26 @@ import com.example.ai.PlantDiagnosisResult
 import com.example.ai.PlantDiseaseService
 import com.example.ai.PlantIdentificationResult
 import com.example.ai.PlantIdentifierService
+import com.example.data.AutoBackupFileInfo
+import com.example.data.BackupPreviewSummary
+import com.example.data.BackupRestoreMode
 import com.example.data.CareLogEntity
 import com.example.data.ClimateSettings
 import com.example.data.DiagnosisHistoryEntity
 import com.example.data.EgyptPlantingEntry
 import com.example.data.IdentificationHistoryEntity
+import com.example.data.LibraryPlant
+import com.example.data.NabatatiBackupManager
 import com.example.data.PlantEntity
 import com.example.data.PlantItem
+import com.example.data.PlantLibraryRepository
+import com.example.data.PlantProblemEntry
+import com.example.data.PlantProblemsRepository
 import com.example.data.PlantRepository
 import com.example.data.PlantTipEntity
 import com.example.data.PlantTipsCatalog
 import com.example.data.ReminderPreferences
+import com.example.i18n.AppColorPalette
 import com.example.i18n.AppLanguage
 import com.example.i18n.AppStrings
 import com.example.i18n.AppThemeMode
@@ -40,6 +49,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 
 private const val TAG = "NabatatiViewModel"
 
@@ -52,13 +62,28 @@ data class HomeUiState(
     val climateSettings: ClimateSettings = ClimateSettings(),
     val appLanguage: AppLanguage = AppLanguage.EGYPTIAN_ARABIC,
     val appThemeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val appColorPalette: AppColorPalette = AppColorPalette.NATURE_GREEN,
+    val dynamicPlantTheme: Boolean = false,
+    val libraryPlants: List<LibraryPlant> = emptyList(),
+    val problems: List<PlantProblemEntry> = emptyList(),
     val diagnosisHistory: List<DiagnosisHistoryEntity> = emptyList(),
     val identificationHistory: List<IdentificationHistoryEntity> = emptyList(),
+    val lastBackupMillis: Long = 0L,
+    val firstLaunchMillis: Long = 0L,
+    val backupReminderDismissedAt: Long = 0L,
+    val autoBackups: List<AutoBackupFileInfo> = emptyList(),
     val snackbarMessage: String? = null
 ) {
     val totalCount: Int get() = plants.size
     val needWaterTodayCount: Int get() = plants.count { it.needsWaterTodayOrOverdue }
     val healthyCount: Int get() = plants.count { !it.needsWaterTodayOrOverdue }
+    val shouldShowBackupReminder: Boolean
+        get() = !isLoading && NabatatiBackupManager.shouldShowMonthlyBackupReminder(
+            plantCount = plants.size,
+            firstLaunchMillis = firstLaunchMillis,
+            lastBackupMillis = lastBackupMillis,
+            dismissedAtMillis = backupReminderDismissedAt
+        )
 }
 
 sealed interface IdentifyUiState {
@@ -80,24 +105,57 @@ class NabatatiViewModel(
     private val repository: PlantRepository,
     private val reminderPreferences: ReminderPreferences,
     private val identifierService: PlantIdentifierService,
-    private val diseaseService: PlantDiseaseService
+    private val diseaseService: PlantDiseaseService,
+    private val libraryRepository: PlantLibraryRepository,
+    private val problemsRepository: PlantProblemsRepository,
+    private val backupManager: NabatatiBackupManager
 ) : AndroidViewModel(application) {
 
     private val snackbarFlow = MutableStateFlow<String?>(null)
+    private val libraryFlow = MutableStateFlow<List<LibraryPlant>>(emptyList())
+    private val problemsFlow = MutableStateFlow<List<PlantProblemEntry>>(emptyList())
+    private val autoBackupsFlow = MutableStateFlow<List<AutoBackupFileInfo>>(emptyList())
+
     private val _identifyState = MutableStateFlow<IdentifyUiState>(IdentifyUiState.Idle)
     val identifyState: StateFlow<IdentifyUiState> = _identifyState.asStateFlow()
 
     private val _diagnoseState = MutableStateFlow<DiagnoseUiState>(DiagnoseUiState.Idle)
     val diagnoseState: StateFlow<DiagnoseUiState> = _diagnoseState.asStateFlow()
 
+    private val appearanceFlow = combine(
+        reminderPreferences.appLanguage,
+        reminderPreferences.appThemeMode,
+        reminderPreferences.appColorPalette,
+        reminderPreferences.dynamicPlantTheme
+    ) { lang, theme, palette, dynamicPlant ->
+        AppearanceSnapshot(lang, theme, palette, dynamicPlant)
+    }
+
+    private val backupMetaFlow = combine(
+        reminderPreferences.lastBackupMillis,
+        reminderPreferences.firstLaunchMillis,
+        reminderPreferences.backupReminderDismissedAt,
+        autoBackupsFlow
+    ) { lastBackup, firstLaunch, dismissedAt, autos ->
+        BackupMetaSnapshot(lastBackup, firstLaunch, dismissedAt, autos)
+    }
+
     private val settingsTupleFlow = combine(
         reminderPreferences.isDailyReminderEnabled,
         reminderPreferences.isWeeklyCalendarReminderEnabled,
         reminderPreferences.climateSettings,
-        reminderPreferences.appLanguage,
-        reminderPreferences.appThemeMode
-    ) { daily, weekly, climate, lang, theme ->
-        SettingsSnapshot(daily, weekly, climate, lang, theme)
+        appearanceFlow,
+        backupMetaFlow
+    ) { daily, weekly, climate, appearance, backupMeta ->
+        SettingsSnapshot(daily, weekly, climate, appearance, backupMeta)
+    }
+
+    private val catalogsAndSnackbarFlow = combine(
+        libraryFlow,
+        problemsFlow,
+        snackbarFlow
+    ) { lib, probs, snack ->
+        CatalogsSnapshot(lib, probs, snack)
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -106,7 +164,7 @@ class NabatatiViewModel(
         settingsTupleFlow,
         repository.observeDiagnosisHistory(),
         repository.observeIdentificationHistory(),
-        snackbarFlow
+        catalogsAndSnackbarFlow
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val plants = values[0] as List<PlantItem>
@@ -117,7 +175,7 @@ class NabatatiViewModel(
         val diagHistory = values[3] as List<DiagnosisHistoryEntity>
         @Suppress("UNCHECKED_CAST")
         val identHistory = values[4] as List<IdentificationHistoryEntity>
-        val snackbar = values[5] as String?
+        val catalogs = values[5] as CatalogsSnapshot
 
         HomeUiState(
             isLoading = false,
@@ -126,11 +184,19 @@ class NabatatiViewModel(
             reminderEnabled = settings.dailyEnabled,
             weeklyCalendarReminderEnabled = settings.weeklyEnabled,
             climateSettings = settings.climate,
-            appLanguage = settings.language,
-            appThemeMode = settings.theme,
+            appLanguage = settings.appearance.language,
+            appThemeMode = settings.appearance.themeMode,
+            appColorPalette = settings.appearance.palette,
+            dynamicPlantTheme = settings.appearance.dynamicPlantTheme,
+            libraryPlants = catalogs.libraryPlants,
+            problems = catalogs.problems,
             diagnosisHistory = diagHistory,
             identificationHistory = identHistory,
-            snackbarMessage = snackbar
+            lastBackupMillis = settings.backupMeta.lastBackupMillis,
+            firstLaunchMillis = settings.backupMeta.firstLaunchMillis,
+            backupReminderDismissedAt = settings.backupMeta.dismissedAt,
+            autoBackups = settings.backupMeta.autoBackups,
+            snackbarMessage = catalogs.snackbarMessage
         )
     }.stateIn(
         scope = viewModelScope,
@@ -138,12 +204,46 @@ class NabatatiViewModel(
         initialValue = HomeUiState()
     )
 
+    init {
+        viewModelScope.launch {
+            runCatching { libraryRepository.getAllPlants() }
+                .onSuccess { libraryFlow.value = it }
+                .onFailure { Log.e(TAG, "Failed loading offline plant library", it) }
+        }
+        viewModelScope.launch {
+            runCatching { problemsRepository.getAllProblems() }
+                .onSuccess { problemsFlow.value = it }
+                .onFailure { Log.e(TAG, "Failed loading offline problems guide", it) }
+        }
+        refreshAutoBackups()
+    }
+
+    private data class AppearanceSnapshot(
+        val language: AppLanguage,
+        val themeMode: AppThemeMode,
+        val palette: AppColorPalette,
+        val dynamicPlantTheme: Boolean
+    )
+
+    private data class BackupMetaSnapshot(
+        val lastBackupMillis: Long,
+        val firstLaunchMillis: Long,
+        val dismissedAt: Long,
+        val autoBackups: List<AutoBackupFileInfo>
+    )
+
     private data class SettingsSnapshot(
         val dailyEnabled: Boolean,
         val weeklyEnabled: Boolean,
         val climate: ClimateSettings,
-        val language: AppLanguage,
-        val theme: AppThemeMode
+        val appearance: AppearanceSnapshot,
+        val backupMeta: BackupMetaSnapshot
+    )
+
+    private data class CatalogsSnapshot(
+        val libraryPlants: List<LibraryPlant>,
+        val problems: List<PlantProblemEntry>,
+        val snackbarMessage: String?
     )
 
     private fun currentStrings(): AppStrings =
@@ -154,6 +254,11 @@ class NabatatiViewModel(
 
     fun findMatchingTip(plantName: String, tips: List<PlantTipEntity>): PlantTipEntity? =
         PlantTipsCatalog.findBestMatch(plantName, tips)
+
+    fun findLibraryMatchForPlant(plantName: String, libraryPlants: List<LibraryPlant>): LibraryPlant? {
+        if (plantName.isBlank() || libraryPlants.isEmpty()) return null
+        return PlantLibraryRepository.findBestMatchSync(libraryPlants, arabicName = plantName)
+    }
 
     fun updateClimateSettings(settings: ClimateSettings) {
         viewModelScope.launch {
@@ -173,29 +278,44 @@ class NabatatiViewModel(
         }
     }
 
-    private fun stageHintFor(strings: AppStrings, stage: AiExecutionStage, attempt: Int): String? {
-        return when (stage) {
-            AiExecutionStage.PRIMARY_INITIAL -> null
-            AiExecutionStage.RETRYING_HIGH_DEMAND -> strings.aiRetryingHighDemand(attempt)
-            AiExecutionStage.FALLBACK_LIGHTER_MODEL -> strings.aiFallbackLighterModel
+    fun applyThemeSettings(
+        themeMode: AppThemeMode,
+        palette: AppColorPalette,
+        dynamicPlantTheme: Boolean
+    ) {
+        viewModelScope.launch {
+            val strings = currentStrings()
+            reminderPreferences.setAppThemeMode(themeMode)
+            reminderPreferences.setAppColorPalette(palette)
+            reminderPreferences.setDynamicPlantTheme(dynamicPlantTheme)
+            snackbarFlow.value = strings.themeAppliedSnackbar
         }
     }
 
+    private fun stageHintFor(strings: AppStrings, stage: AiExecutionStage): String = when (stage) {
+        AiExecutionStage.TRYING_LIGHT_MODEL -> strings.aiTryingLightModel
+        AiExecutionStage.FALLBACK_STRONGER_MODEL -> strings.aiFallbackStrongerModel
+    }
+
     fun identifyPlant(photoUri: Uri) {
+        if (_identifyState.value is IdentifyUiState.Loading) return
         viewModelScope.launch {
             val language = uiState.value.appLanguage
             val strings = AppStrings.forLanguage(language)
-            _identifyState.value = IdentifyUiState.Loading(photoUri)
+            _identifyState.value = IdentifyUiState.Loading(
+                photoUri = photoUri,
+                statusHint = strings.aiTryingLightModel
+            )
             try {
                 val climate = uiState.value.climateSettings
                 val result = identifierService.identifyPlant(
                     imageUri = photoUri,
                     climate = climate,
                     language = language,
-                    onStageChange = { stage, attempt ->
+                    onStageChange = { stage, _ ->
                         _identifyState.value = IdentifyUiState.Loading(
                             photoUri = photoUri,
-                            statusHint = stageHintFor(strings, stage, attempt)
+                            statusHint = stageHintFor(strings, stage)
                         )
                     }
                 )
@@ -234,20 +354,24 @@ class NabatatiViewModel(
     }
 
     fun diagnosePlant(photoUri: Uri) {
+        if (_diagnoseState.value is DiagnoseUiState.Loading) return
         viewModelScope.launch {
             val language = uiState.value.appLanguage
             val strings = AppStrings.forLanguage(language)
-            _diagnoseState.value = DiagnoseUiState.Loading(photoUri)
+            _diagnoseState.value = DiagnoseUiState.Loading(
+                photoUri = photoUri,
+                statusHint = strings.aiTryingLightModel
+            )
             try {
                 val climate = uiState.value.climateSettings
                 val result = diseaseService.diagnosePlant(
                     imageUri = photoUri,
                     climate = climate,
                     language = language,
-                    onStageChange = { stage, attempt ->
+                    onStageChange = { stage, _ ->
                         _diagnoseState.value = DiagnoseUiState.Loading(
                             photoUri = photoUri,
-                            statusHint = stageHintFor(strings, stage, attempt)
+                            statusHint = stageHintFor(strings, stage)
                         )
                     }
                 )
@@ -309,6 +433,32 @@ class NabatatiViewModel(
             val added = repository.addPlantFromCalendar(entry)
             ReminderScheduler.schedulePlantReminder(getApplication(), added)
             snackbarFlow.value = currentStrings().addedFromCalendarSnackbar(entry.name)
+        }
+    }
+
+    fun addPlantFromLibrary(plant: LibraryPlant) {
+        viewModelScope.launch {
+            val state = uiState.value
+            val season = state.climateSettings.activeSeason
+            val seasonWaterDays = plant.wateringDays.forSeason(season)
+            val plantDisplayName = plant.name.get(state.appLanguage)
+            val added = repository.savePlant(
+                editingId = null,
+                name = plantDisplayName,
+                wateringIntervalDays = seasonWaterDays,
+                fertilizingIntervalDays = plant.fertilizingDays,
+                pruningIntervalDays = plant.pruningDays,
+                waterReminderEnabled = true,
+                fertilizeReminderEnabled = false,
+                pruneReminderEnabled = false,
+                reminderHour = 8,
+                reminderMinute = 0,
+                selectedPhotoUri = null,
+                existingPhotoPath = null,
+                removePhoto = false
+            )
+            ReminderScheduler.schedulePlantReminder(getApplication(), added)
+            snackbarFlow.value = currentStrings().addedFromCalendarSnackbar(plantDisplayName)
         }
     }
 
@@ -443,6 +593,95 @@ class NabatatiViewModel(
         }
     }
 
+    // Backup & Restore operations (100% offline)
+    fun refreshAutoBackups() {
+        viewModelScope.launch {
+            runCatching { backupManager.listAutoBackups() }
+                .onSuccess { autoBackupsFlow.value = it }
+        }
+    }
+
+    fun exportBackupToUri(uri: Uri) {
+        viewModelScope.launch {
+            val strings = currentStrings()
+            backupManager.writeBackupToUri(uri)
+                .onSuccess {
+                    refreshAutoBackups()
+                    snackbarFlow.value = strings.backupCreatedSnackbar
+                }
+                .onFailure { err ->
+                    Log.e(TAG, "Backup export to URI failed", err)
+                    snackbarFlow.value = strings.backupFailedSnackbar
+                }
+        }
+    }
+
+    fun createShareableBackup(onReady: (File) -> Unit) {
+        viewModelScope.launch {
+            val strings = currentStrings()
+            backupManager.createShareableBackupFile()
+                .onSuccess { file ->
+                    refreshAutoBackups()
+                    onReady(file)
+                }
+                .onFailure { err ->
+                    Log.e(TAG, "Shareable backup creation failed", err)
+                    snackbarFlow.value = strings.backupFailedSnackbar
+                }
+        }
+    }
+
+    fun inspectBackupUri(uri: Uri, onPreview: (BackupPreviewSummary) -> Unit) {
+        viewModelScope.launch {
+            val strings = currentStrings()
+            backupManager.readAndValidateUri(uri)
+                .onSuccess { preview -> onPreview(preview) }
+                .onFailure { err ->
+                    Log.e(TAG, "Invalid backup file", err)
+                    snackbarFlow.value = strings.backupInvalidFileMessage
+                }
+        }
+    }
+
+    fun inspectAutoBackupFile(file: File, onPreview: (BackupPreviewSummary) -> Unit) {
+        viewModelScope.launch {
+            val strings = currentStrings()
+            backupManager.readAndValidateFile(file)
+                .onSuccess { preview -> onPreview(preview) }
+                .onFailure { err ->
+                    Log.e(TAG, "Invalid auto backup file", err)
+                    snackbarFlow.value = strings.backupInvalidFileMessage
+                }
+        }
+    }
+
+    fun confirmRestoreBackup(
+        preview: BackupPreviewSummary,
+        mode: BackupRestoreMode,
+        onComplete: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            val strings = currentStrings()
+            backupManager.restoreFromPreview(preview, mode)
+                .onSuccess {
+                    ReminderScheduler.rescheduleAll(getApplication())
+                    refreshAutoBackups()
+                    snackbarFlow.value = strings.backupRestoredSnackbar
+                    onComplete()
+                }
+                .onFailure { err ->
+                    Log.e(TAG, "Backup restore failed", err)
+                    snackbarFlow.value = strings.backupFailedSnackbar
+                }
+        }
+    }
+
+    fun dismissBackupReminder() {
+        viewModelScope.launch {
+            reminderPreferences.dismissBackupReminderNow()
+        }
+    }
+
     // History management
     fun deleteDiagnosisHistoryItem(item: DiagnosisHistoryEntity) {
         viewModelScope.launch {
@@ -490,12 +729,16 @@ class NabatatiViewModel(
     class Factory(private val app: NabatatiApplication) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            val cacheDao = app.database.aiAnalysisCacheDao()
             return NabatatiViewModel(
                 application = app,
                 repository = app.plantRepository,
                 reminderPreferences = app.reminderPreferences,
-                identifierService = PlantIdentifierService(app),
-                diseaseService = PlantDiseaseService(app)
+                identifierService = PlantIdentifierService(app, app.plantLibraryRepository, cacheDao),
+                diseaseService = PlantDiseaseService(app, cacheDao),
+                libraryRepository = app.plantLibraryRepository,
+                problemsRepository = app.plantProblemsRepository,
+                backupManager = app.backupManager
             ) as T
         }
     }

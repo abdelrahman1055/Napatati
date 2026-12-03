@@ -31,4 +31,7 @@ interface PlantDao {
 
     @Query("DELETE FROM plants WHERE id = :id")
     suspend fun deletePlantById(id: Long)
+
+    @Query("DELETE FROM plants")
+    suspend fun deleteAllPlants()
 }

@@ -2,6 +2,8 @@ package com.example.ai
 
 import android.content.Context
 import android.net.Uri
+import com.example.data.AiAnalysisCacheDao
+import com.example.data.AiAnalysisCacheEntity
 import com.example.data.ClimateSettings
 import com.example.i18n.AppLanguage
 import org.json.JSONArray
@@ -13,10 +15,14 @@ data class PlantDiagnosisResult(
     val severityLevel: String,
     val probableCause: String,
     val treatmentSteps: List<String>,
-    val preventionTip: String
+    val preventionTip: String,
+    val fromCache: Boolean = false
 )
 
-class PlantDiseaseService(private val context: Context) {
+class PlantDiseaseService(
+    private val context: Context,
+    private val cacheDao: AiAnalysisCacheDao? = null
+) {
 
     private fun buildDiagnosisSchema(): JSONObject = JSONObject().apply {
         put("type", "OBJECT")
@@ -58,7 +64,18 @@ class PlantDiseaseService(private val context: Context) {
         language: AppLanguage = AppLanguage.EGYPTIAN_ARABIC,
         onStageChange: (AiExecutionStage, Int) -> Unit = { _, _ -> }
     ): PlantDiagnosisResult {
-        val imageBase64 = GeminiRetryHelper.encodeImageToBase64Jpeg(context, imageUri)
+        val encoded = GeminiRetryHelper.encodeImageWithHash(context, imageUri)
+        val cacheKey = "diagnose_${encoded.sha256}_${language.code}"
+
+        // Check SHA-256 local Room cache first (0 API calls)
+        val cached = cacheDao?.getByKey(cacheKey)
+        if (cached != null) {
+            val parsedCached = runCatching { parseDiagnosis(cached.jsonPayload, fromCache = true) }.getOrNull()
+            if (parsedCached != null) {
+                return parsedCached
+            }
+        }
+
         val season = climate.activeSeason
         val weather = climate.weatherCondition
         val schema = buildDiagnosisSchema()
@@ -67,27 +84,39 @@ class PlantDiseaseService(private val context: Context) {
             أنت مهندس زراعي خبير في أمراض النباتات المنزلية. افحص هذه الصورة بعناية
             (مثل اصفرار الأوراق، البقع البنية أو السوداء، الذبول، الحشرات مثل المن أو البق الدقيقي، أو الفطريات).
             الفصل الحالي: (${season.arabicName}) وحالة الجو: (${weather.arabicName}).
-            قدّم التشخيص التقريبي وجميع الحقول النصية (issueTitle, severityLevel, probableCause, treatmentSteps, preventionTip) ${language.geminiInstruction}.
-            في حقل severityLevel اختر كلمة قصيرة مناسبة مثل (خفيف / متوسط / يحتاج تدخل سريع) باللغة المطلوبة.
+            قدّم التشخيص التقريبي وجميع الحقول النصية ${language.geminiInstruction}.
+            في حقل severityLevel اختر كلمة قصيرة مناسبة باللغة المطلوبة.
             اكتب 3 إلى 5 خطوات علاجية عملية واضحة في treatmentSteps.
             إذا لم تكن هناك نبتة واضحة في الصورة اجعل isPlantVisible = false.
         """.trimIndent()
 
-        val jsonText = GeminiRetryHelper.executeWithRetryAndFallback(
+        val jsonText = GeminiRetryHelper.executeWithSingleFallback(
             onStageChange = onStageChange
         ) { modelName ->
             GeminiRetryHelper.generateJsonWithImage(
                 modelName = modelName,
                 prompt = prompt,
-                imageBase64Jpeg = imageBase64,
+                imageBase64Jpeg = encoded.base64Jpeg,
                 responseSchema = schema
             )
         }
 
-        return parseDiagnosis(jsonText)
+        val result = parseDiagnosis(jsonText, fromCache = false)
+        if (result.isPlantVisible) {
+            cacheDao?.upsert(
+                AiAnalysisCacheEntity(
+                    cacheKey = cacheKey,
+                    analysisType = "diagnose",
+                    imageHash = encoded.sha256,
+                    languageCode = language.code,
+                    jsonPayload = jsonText
+                )
+            )
+        }
+        return result
     }
 
-    private fun parseDiagnosis(jsonString: String): PlantDiagnosisResult {
+    private fun parseDiagnosis(jsonString: String, fromCache: Boolean): PlantDiagnosisResult {
         val json = JSONObject(jsonString)
         val stepsArray = json.optJSONArray("treatmentSteps")
         val steps = buildList {
@@ -104,7 +133,8 @@ class PlantDiseaseService(private val context: Context) {
             severityLevel = json.optString("severityLevel", "").trim(),
             probableCause = json.optString("probableCause", "").trim(),
             treatmentSteps = steps,
-            preventionTip = json.optString("preventionTip", "").trim()
+            preventionTip = json.optString("preventionTip", "").trim(),
+            fromCache = fromCache
         )
     }
 }

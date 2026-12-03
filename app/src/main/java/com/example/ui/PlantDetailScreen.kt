@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Healing
+import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -114,6 +115,7 @@ fun PlantDetailScreen(
         pruningDays: Int
     ) -> Unit,
     onDiagnosePlant: () -> Unit,
+    onOpenCommonProblems: (String) -> Unit = {},
     onSnackbarShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -390,6 +392,25 @@ fun PlantDetailScreen(
 
                 item(key = "care_tips") {
                     CareTipsCard(tip = matchedTip)
+                }
+
+                item(key = "common_problems_button") {
+                    OutlinedButton(
+                        onClick = { onOpenCommonProblems(plant.entity.name) },
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("detail_common_problems_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.HelpOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = strings.commonProblemsForPlant)
+                    }
                 }
 
                 item(key = "care_log_header") {

@@ -1,0 +1,464 @@
+[
+  {
+    "id": "pr23", "category": "PESTS", "icon": "🐛",
+    "title": {"arEg": "حشرة المنّ (حشرات خضراء أو سودة متجمعة على البراعم)", "arStd": "حشرة المنّ", "en": "Aphids (Tiny Sap-Sucking Bugs)"},
+    "summary": {"arEg": "تجمعات حشرات صغيرة خضراء أو سودة أو صفرا على القمم الطرية وتحت الورق ومعاها تلزيق.", "arStd": "تجمعات حشرات دقيقة على القمم النامية والأزهار مع إفرازات عسلية لزجة.", "en": "Clusters of tiny green, black, or yellow insects crowding soft tips & flower buds."},
+    "kw": ["من", "حشرات خضراء", "ندوة عسلية", "ورق ملزق", "aphids"],
+    "plants": ["ALL", "ورد بلدي", "نعناع", "فلفل", "فول", "ريحان", "بامية"],
+    "causes": [
+      {"arEg": "١. نمو طري سريع في الربيع أو الخريف بيجذب المن", "arStd": "١. النموات الفتية الغضة في الربيع والخريف تجذب المن", "en": "1. Flush of tender spring/fall shoots attracting winged aphids"},
+      {"arEg": "٢. زيادة سماد النيتروجين", "arStd": "٢. الإفراط في التسميد النيتروجيني", "en": "2. Over-fertilizing with nitrogen"},
+      {"arEg": "٣. وجود نمل بيحمي المن عشان ياكل العسل بتاعه", "arStd": "٣. النمل الذي يرعى المن لحماية الندوة العسلية", "en": "3. Ants farming aphids for honeydew"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل شايف حشرات صغيرة أوي لازقة في القمة الفوقانية أو الزهور؟", "arStd": "هل تتجمع الحشرات الدقيقة على القمم والبراعم؟", "en": "Are tiny soft-bodied bugs clustered on fresh tips or buds?"},
+      {"id": "c2", "arEg": "هل فيه نمل رايح جاي على الساق؟", "arStd": "هل يتردد النمل على ساق النبات؟", "en": "Are ants marching up and down the stems?"}
+    ],
+    "steps": [
+      {"arEg": "اكبسهم أو اغسلهم برشاش مية قوي الصبح يوقع معظمهم.", "arStd": "اغسل القمم بتيار ماء موجه لإسقاط التجمعات.", "en": "Blast colonies off with a sharp stream of water in the morning."},
+      {"arEg": "رش خليط زيت نيم + معلقة صغيرة صابون بوتاسيوم (أو صابون أطباق لطيف جداً) في لتر مية العصر.", "arStd": "رش بصابون البوتاسيوم وزيت النيم كل 4-5 أيام.", "en": "Spray insecticidal soap + neem oil thoroughly every 4–5 days."},
+      {"arEg": "ابعد النمل برشة قرفة حوالين قاعدة الأصيص.", "arStd": "تخلص من النمل لمنع إعادة نقل المن للنبات.", "en": "Keep ants away with cinnamon/barrier at pot rim."}
+    ],
+    "prev": {"arEg": "الريحان والقطيفة جنب النباتات بتقلل المن، ومتزودش نيتروجين.", "arStd": "تجنب النيتروجين الزائد وافحص البراعم أسبوعياً.", "en": "Inspect new buds weekly and avoid heavy nitrogen."},
+    "spec": {"arEg": "تتحل بسهولة في البيت؛ لو في محصول كبير اسأل على مبيد جهازي آمن قبل الحصاد بفترة.", "arStd": "يُعالج منزلياً بسهولة إلا في المزارع الواسعة.", "en": "Easy to control at home with soap/neem sprays."},
+    "signals": ["part_upper", "part_flowers", "sym_pests"]
+  },
+  {
+    "id": "pr24", "category": "PESTS", "icon": "☁️",
+    "title": {"arEg": "البق الدقيقي (كتل بيضا زي القطن)", "arStd": "البق الدقيقي", "en": "Mealybugs (White Cottony Fluff)"},
+    "summary": {"arEg": "نقط بيضا عاملة زي القطن أو الدقيق لازقة في زاوية الورقة مع الساق وتحت الورق.", "arStd": "تجمعات قطنية بيضاء لزجة عند تفرعات الأوراق وأعناقها.", "en": "White fluffy cotton-like blobs nestled in leaf axils and undersides."},
+    "kw": ["بق دقيقي", "قطن أبيض", "تلزيق", "mealybugs"],
+    "plants": ["ALL", "صبار", "كروتون", "هيبسكس", "فيكس", "كراسولا", "جوافة"],
+    "causes": [
+      {"arEg": "١. عدوى من نبتة جديدة مدخلتش حجر صحي", "arStd": "١. انتقال الآفة من نبات مصاب مجاور", "en": "1. Hitchhiking in on a new plant without quarantine"},
+      {"arEg": "٢. مكان دافي مقفول قليل الهوا", "arStd": "٢. جو دافئ ساكن قليل التهوية", "en": "2. Warm sheltered indoor corners with stagnant air"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الحاجة البيضا دي شبه حتت قطن صغيرة وفيه سائل ملزق حواليها؟", "arStd": "هل تبدو ككتل قطنية بيضاء مصحوبة بمادة لزجة؟", "en": "Does it look like tiny tufts of sticky white cotton?"},
+      {"id": "c2", "arEg": "هل لو مسحتها بعود ودان مبلول كحول بتدوب وتبان حشرة بنية صغيرة؟", "arStd": "هل تذوب الطبقة البيضاء بالكحول لتظهر الحشرة؟", "en": "Does rubbing alcohol dissolve the fluff immediately?"}
+    ],
+    "steps": [
+      {"arEg": "اعزل النبتة المصابة فوراً عن باقي زرعك!", "arStd": "اعزل النبات المصاب عن بقية النباتات فوراً.", "en": "Quarantine the infected plant away from others right away."},
+      {"arEg": "بقطنة ودان فيها كحول طبي 70% امسح كل كتلة بيضا هتموت في لحظتها.", "arStd": "امسح التجمعات بقطنة مبللة بكحول 70%.", "en": "Dab every cottony cluster with a 70% rubbing alcohol swab."},
+      {"arEg": "رش النبتة كلها بعد كده بزيت النيم والصابون وكرر كل أسبوع 3 مرات.", "arStd": "رش النبات بالكامل بزيت النيم وكرر أسبوعياً ثلاث مرات.", "en": "Spray entire plant with neem oil weekly for 3 weeks to catch hatchlings."}
+    ],
+    "prev": {"arEg": "أي نبتة جديدة تقعد لوحدها 14 يوم قبل ما تحطها وسط زرعك.", "arStd": "اعزل أي نبات جديد أسبوعين لفحصه قبل دمجه.", "en": "Quarantine every new plant for 14 days."},
+    "spec": {"arEg": "لو وصل لجذور الصبار (بق الجذور) لازم تغير التربة وتغسل الجذور.", "arStd": "إن أصاب الجذور، استبدل التربة واغسل الجذور.", "en": "If root mealybugs infest soil, rinse roots and repot cleanly."},
+    "signals": ["part_upper", "part_flowers", "sym_pests"]
+  },
+  {
+    "id": "pr25", "category": "PESTS", "icon": "🛡️",
+    "title": {"arEg": "الحشرة القشرية (قشور بنية لازقة عالساق والورق)", "arStd": "الحشرة القشرية", "en": "Scale Insects (Brown Crusty Bumps)"},
+    "summary": {"arEg": "حبوب صغيرة بنية أو رمادية ناشفة لازقة جامد في العود والورقة كأنها جزء من القشرة، مع تلزيق.", "arStd": "قشور درعية بنية صلبة ملتصقة بالسيقان وعروق الأوراق مع ندوة لزجة.", "en": "Hard brown/tan oval bumps glued tightly to stems & veins, with sticky sap."},
+    "kw": ["قشرية", "قشور بني", "حبوب على الساق", "scale"],
+    "plants": ["ليمون", "فيكس", "شيفليرا", "ورق لورا", "نخيل أريكا", "أوركيد", "زيتون"],
+    "causes": [
+      {"arEg": "١. حشرة القشرة المغطاة بدرع يحميها من الرش العادي", "arStd": "١. حشرات قشرية محمية بدرع شمعي تمنع وصول الرش", "en": "1. Armored or soft scale protected beneath a waxy shell"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل النتوءات البنية بتتقشط بضفرك أو فرشة سنان وبتسيب علامة؟", "arStd": "هل تنفصل القشور عند كشطها برفق؟", "en": "Can the brown bumps be scraped off cleanly with a fingernail?"}
+    ],
+    "steps": [
+      {"arEg": "اكشط القشور بفرشة أسنان قديمة مبلولة بكحول أو صابون.", "arStd": "اكشط القشور بفرشاة ناعمة مبللة بالكحول أو الصابون.", "en": "Gently scrub shells off stems/leaves with a soft brush dipped in soap/alcohol."},
+      {"arEg": "قص الأغصان اللي مليانة أوي قشور.", "arStd": "اقطع الأفرع الشديدة الإصابة.", "en": "Prune off heavily encrusted twigs."},
+      {"arEg": "رش زيت معدني زراعي أو زيت نيم لتغطية الصغار وتكرار بعد أسبوع.", "arStd": "رش بزيت النيم أو الزيت الزراعي أسبوعياً 3 مرات.", "en": "Coat thoroughly with horticultural oil or neem weekly for 3 cycles."}
+    ],
+    "prev": {"arEg": "امسح أوراق الفيكس والموالح بقماشة مبلولة كل شهر.", "arStd": "تنظيف الأوراق دورياً يكشف القشور مبكراً.", "en": "Wipe glossy foliage monthly to spot scale early."},
+    "spec": {"arEg": "في أشجار الموالح الكبيرة قد تحتاج رش زيت صيفي/شتوي شامل.", "arStd": "للأشجار المثمرة الكبيرة استشر مختصاً حول الزيت المعدني.", "en": "Large citrus trees may require full horticultural oil spraying."},
+    "signals": ["part_flowers", "sym_pests"]
+  },
+  {
+    "id": "pr26", "category": "PESTS", "icon": "🕷️",
+    "title": {"arEg": "العنكبوت الأحمر (نقط صفرا وخيوط رفيعة تحت الورق)", "arStd": "العنكبوت الأحمر (الأكاروس)", "en": "Spider Mites (Stippling & Fine Webbing)"},
+    "summary": {"arEg": "الورقة منقطة نقط باهتة صفرا/رمادي وتحت الورقة خيوط حريرية دقيقة جداً.", "arStd": "تنقط شاحب على الأوراق مع خيوط عنكبوتية دقيقة في الزوايا وأسفل الورق.", "en": "Dusty stippled pale leaves with ultra-fine silky webs around joints."},
+    "kw": ["عنكبوت أحمر", "أكاروس", "خيوط عنكبوت", "نقط باهتة", "spider mites"],
+    "plants": ["ALL", "نعناع", "ورد بلدي", "خيار", "فراولة", "أريكا", "باشن فروت"],
+    "causes": [
+      {"arEg": "١. الجو الحار والجاف (صيف مصر + التكييف/الدفاية!)", "arStd": "١. الأجواء الحارة والجافة تشجع تكاثر الأكاروس بسرعة", "en": "1. Hot, dry air causes spider mite populations to explode"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "لو مسكت ورقة بيضا تحت النبتة وخبطت الورق فوقها، هل فيه نقط حمرا أو سودة دقيقة بتتحرك؟", "arStd": "هل تسقط نقاط دقيقة متحركة على ورقة بيضاء عند هز النبات؟", "en": "Tap a leaf over white paper—do tiny specks start crawling?"},
+      {"id": "c2", "arEg": "هل شايف خيوط رفيعة زي خيوط العنكبوت بين الورق؟", "arStd": "هل تظهر خيوط دقيقة عند أعناق الأوراق؟", "en": "Do you spot faint webbing between leaf petioles?"}
+    ],
+    "steps": [
+      {"arEg": "خد النبتة تحت الدش واغسل ضهر الأوراق بمية فاترة كويس جداً!", "arStd": "اغسل أسفل الأوراق بالماء الفاتر جيداً في الحمام أو البلكونة.", "en": "Shower leaf undersides thoroughly with tepid water to knock mites off."},
+      {"arEg": "رش خليط زيت نيم + صابون بوتاسيوم من تحت لفوق كل 3 أيام عشان الأكاروس بيتكاثر بسرعة في الحر.", "arStd": "رش أسفل الأوراق بزيت النيم والصابون كل 3 أيام ثلاث مرات.", "en": "Spray undersides every 3 days with neem oil + soap (breaks 3-day summer cycle)."},
+      {"arEg": "زود الرطوبة حوالين النبتة.", "arStd": "ارفع الرطوبة المحيطة قليلاً.", "en": "Increase humidity around the plant and avoid dry heat vents."}
+    ],
+    "prev": {"arEg": "اغسل ورق نباتات الزينة من التراب بالرشاشة مرة أسبوعياً لأن الأكاروس بيكره الرطوبة!", "arStd": "غسل الأوراق دورياً من الغبار يمنع استيطان العنكبوت الأحمر.", "en": "Rinsing dust off leaves regularly keeps spider mites away."},
+    "spec": {"arEg": "في المزارع والمحاصيل ممكن يحتاج مبيد أكاروسي متخصص من الجمعية الزراعية.", "arStd": "عند الإصابة الشديدة في المحاصيل استشر أخصائياً لمبيد أكاروسي.", "en": "Heavy crop outbreaks may need an agricultural miticide."},
+    "signals": ["part_upper", "sym_pests", "env_heat"]
+  },
+  {
+    "id": "pr27", "category": "PESTS", "icon": "🦟",
+    "title": {"arEg": "الذبابة البيضاء (حشرات بيضا بتطير أول ما تلمس الورقة)", "arStd": "الذبابة البيضاء", "en": "Whiteflies (Tiny White Moth-like Flies)"},
+    "summary": {"arEg": "حشرات صغيرة أوي لونها أبيض بتطير في سحابة لما تهز الطماطم أو الفلفل أو الكوسة.", "arStd": "حشرات بيضاء مجنحة دقيقة تطير بكثافة عند لمس الأوراق وتترك ندوة لزجة.", "en": "Clouds of tiny white winged bugs fluttering up when foliage is brushed."},
+    "kw": ["ذبابة بيضا", "حشرة بيضا بتطير", "whiteflies", "whitefly"],
+    "plants": ["طماطم", "خيار", "فلفل", "كوسة", "بامية", "هيبسكس", "فراولة"],
+    "causes": [
+      {"arEg": "١. حشرة سريعة الانتشار في الصيف والخريف وبتنقل فيروسات الطماطم", "arStd": "١. حشرة ماصة سريعة التكاثر في المواسم الدافئة", "en": "1. Warm-season sap-sucker reproducing rapidly on leaf undersides"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل بتطير حشرات بيضا دقيقة أول ما تهز النبتة؟", "arStd": "هل يتطاير ذباب أبيض صغير عند لمس النبات؟", "en": "Do tiny white flies flutter up when you touch leaves?"}
+    ],
+    "steps": [
+      {"arEg": "علق مصائد صفراء لاصقة فوراً لأن الذبابة البيضاء بتنجذب للون الأصفر جداً!", "arStd": "علّق مصائد صفراء لاصقة فوراً بين النباتات.", "en": "Hang yellow sticky cards right at canopy height—whiteflies swarm yellow!"},
+      {"arEg": "رش ضهر الأوراق (لأن البيض واليرقات تحت!) بصابون بوتاسيوم + زيت نيم الفجر أو المغرب.", "arStd": "رش أسفل الأوراق بصابون البوتاسيوم وزيت النيم كل 4 أيام.", "en": "Spray undersides every 4 days with soap + neem at dusk."},
+      {"arEg": "شيل الأوراق السفلية اللي عليها مستعمرات بيض.", "arStd": "أزل الأوراق السفلية الشديدة الإصابة.", "en": "Remove heavily encrusted lower leaves."}
+    ],
+    "prev": {"arEg": "المصايد الصفراء الوقائية وسط الخضار في الصيف بتلقطها من أول يوم.", "arStd": "المصائد الصفراء تمنع تفاقم الإصابة مبكراً.", "en": "Keep a preventative yellow sticky trap near summer veggies."},
+    "spec": {"arEg": "لو ورق الطماطم التف وبقى أصفر أوي ممكن تكون نقلت فيروس تجعد الورق؛ لو مفيش تحسن أزِلها لحماية الباقي.", "arStd": "عند ظهور تبرقش فيروسي شديد اعزل النبات المصاب لحماية البقية.", "en": "If viral leaf curl sets in on tomatoes, remove infected plant to spare others."},
+    "signals": ["part_upper", "sym_pests", "env_heat"]
+  },
+  {
+    "id": "pr28", "category": "PESTS", "icon": "🐛",
+    "title": {"arEg": "ديدان بتاكل الورق (خروم وتآكل في الأوراق)", "arStd": "الديدان القارضة ويرقات الفراشات", "en": "Caterpillars & Leaf-Eating Worms"},
+    "summary": {"arEg": "حتت متاكلة من نص وحواف الورق أو خرم في البراعم ومعاها نقط خضرا/سودة صغيرة (فضلات).", "arStd": "ثقوب وتآكل واضح في نصل وحواف الأوراق مع وجود فضلات خضراء داكنة.", "en": "Chewed holes and scalloped edges on leaves plus tiny dark droppings."},
+    "kw": ["دودة", "ورق متاكل", "خروم في الورق", "caterpillar", "worms"],
+    "plants": ["ريحان", "ملوخية", "طماطم", "كرنب", "نعناع", "جيرانيوم"],
+    "causes": [
+      {"arEg": "١. يرقات فراشات الليل (دودة ورق القطن أو دودة الكرنب) مستخبية تحت الورق!", "arStd": "١. يرقات الفراشات الليلية تتغذى على الأوراق ليلاً", "en": "1. Moth/butterfly caterpillars chewing leaves mostly at dusk and night"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الحواف متقرضة ومقصوصة مش مجرد بقع ناشفة؟", "arStd": "هل الأوراق مقروضة ومثقوبة فعلياً؟", "en": "Are chunks physically eaten away from leaves?"}
+    ],
+    "steps": [
+      {"arEg": "دور تحت الورق بالليل بكشاف الموبايل هتلاقي الدودة الخضرا، شيلها بملقاط وارميها!", "arStd": "افحص أسفل الأوراق ليلاً وأزل اليرقات يدوياً.", "en": "Inspect leaf undersides at dusk with a flashlight and hand-pick worms!"},
+      {"arEg": "استخدم رش بكتيريا طبيعية آمنة جداً للخضار (Bt) أو زيت نيم.", "arStd": "رش بمستحضر حيوي آمن (B.t) أو زيت النيم.", "en": "Spray organic Bt (Bacillus thuringiensis) or neem oil on foliage."}
+    ],
+    "prev": {"arEg": "شبك زراعي خفيف على الخضار بيمنع الفراشات تحط بيضها.", "arStd": "التغطية بشاش خفيف تمنع الفراشات من وضع البيض.", "en": "Cover leafy brassicas with lightweight netting."},
+    "spec": {"arEg": "لو دودة حفار الطماطم (توتا أبسولوتا) دخلت جوه الورق والثمار هتحتاج مصيدة فرمونات ومبيد حيوي متخصص.", "arStd": "لحفار الطماطم استخدم مصائد الفرمونات والمبيد الحيوي المختص.", "en": "If Tuta absoluta leafminers burrow inside tomatoes, consult an ag advisor."},
+    "signals": ["part_upper", "sym_pests"]
+  },
+  {
+    "id": "pr29", "category": "PESTS", "icon": "〰️",
+    "title": {"arEg": "خطوط وأنفاق متعرجة جوه الورقة (صانعات الأنفاق)", "arStd": "صانعات الأنفاق", "en": "Leaf Miners (Squiggly Trails Inside Leaves)"},
+    "summary": {"arEg": "رسومات وخطوط متعرجة بيضا أو فضية ماشية جوه الورقة نفسها زي الخريطة!", "arStd": "أنفاق متعرجة شفافة أو فضية محفورة داخل نسيج الورقة.", "en": "Winding white or translucent tunnels carved inside leaf tissue."},
+    "kw": ["خطوط جوه الورقة", "خريطة", "صانعات أنفاق", "leaf miner", "ليمون"],
+    "plants": ["ليمون", "يوسفي", "برتقال", "طماطم", "سبانخ", "بنجر", "سلق"],
+    "causes": [
+      {"arEg": "١. يرقة ذبابة صغيرة أوي دخلت بين طبقتي الورقة وبتاكل من جوه", "arStd": "١. يرقات دقيقة تحفر أنفاقاً داخل أنسجة الأوراق الغضة", "en": "1. Tiny larvae tunneling inside tender leaves (especially citrus flushes!)"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الخط الأبيض جوه الورقة ومش بيتمسح بإيدك؟", "arStd": "هل الأنفاق داخل الورقة ولا تزول بالمسح؟", "en": "Are trails inside the leaf rather than surface powder?"}
+    ],
+    "steps": [
+      {"arEg": "لو شوية صغيرين: افعص طرف النفق بصوابعك (هتقتل اليرقة جوه) أو اقطع الورقة المصابة.", "arStd": "اضغط على نهاية النفق لسحق اليرقة أو اقطع الورقة المصابة بشدة.", "en": "Squeeze the wide tip of each tunnel to crush the larva, or prune bad leaves."},
+      {"arEg": "للموالح: رش زيت معدني أو زيت نيم وقت ما البراعم الجديدة تبدأ تفتح في الصيف والخريف.", "arStd": "في الحمضيات، رش زيت النيم على النموات الحديثة الوقائية.", "en": "Coat new citrus flushes with neem/horticultural oil to deter egg-laying."}
+    ],
+    "prev": {"arEg": "الرش الوقائي بزيت النيم وقت تفتيح الورق الطري في الليمون بيمنعها بنسبة كبيرة.", "arStd": "الوقاية بزيت النيم عند خروج البراعم الجديدة.", "en": "Prevent with neem spray right as tender citrus shoots unfurl."},
+    "spec": {"arEg": "نادر ما تموت الشجرة بسببها بس بتقزّم الشتلات الصغيرة.", "arStd": "خطرها محدود على الأشجار الكبيرة لكنها تضعف الشتلات الفتية.", "en": "Rarely fatal to mature trees; mostly cosmetic unless saplings are defoliated."},
+    "signals": ["part_upper", "sym_pests"]
+  },
+  {
+    "id": "pr30", "category": "PESTS", "icon": "⚡",
+    "title": {"arEg": "التربس (خطوط فضية وبقع سودا صغيرة وتجعد)", "arStd": "حشرة التربس", "en": "Thrips (Silvery Streaks & Black Specks)"},
+    "summary": {"arEg": "بقع فضية بتلمع أو مطفية على الورق والزهور ومعاها نقط سودة صغيرة أوي وتشوه البراعم.", "arStd": "بقع فضية لامعة ونقاط سوداء دقيقة مع تشوه الأزهار والبراعم.", "en": "Silvery scraped patches and tiny black fecal dots on leaves or petals."},
+    "kw": ["تربس", "بقع فضية", "thrips"],
+    "plants": ["ورد بلدي", "بصل", "فلفل", "كالاتيا", "فراولة", "مونستيرا"],
+    "causes": [
+      {"arEg": "١. حشرة التربس الرفيعة جداً بتكشط سطح الورق وتمتص العصارة", "arStd": "١. حشرة التربس التي تخدش النسيج وتمتص العصارة", "en": "1. Slender microscopic thrips rasping leaf surfaces"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل فيه لمعان فضي وبقع سودا أد راس الدبوس على الورق أو الورد؟", "arStd": "هل توجد بقع فضية مع نقاط سوداء دقيقة؟", "en": "Do you see silvery patches dotted with tiny black specks?"}
+    ],
+    "steps": [
+      {"arEg": "اعزل النبتة وقص الزهور المصابة لأن التربس بيعيش جوه الورد!", "arStd": "اعزل النبات وأزل الأزهار المشوهة المصابة.", "en": "Isolate plant and snip off infested blooms where thrips hide."},
+      {"arEg": "رش صابون بوتاسيوم + زيت نيم 3 مرات كل 5 أيام، وحط مصيدة زرقاء أو صفراء.", "arStd": "رش بصابون البوتاسيوم وزيت النيم مع المصائد اللاصقة الزرقاء.", "en": "Spray soap + neem every 5 days for 3 rounds and hang blue sticky traps."}
+    ],
+    "prev": {"arEg": "فحص الورد المقطوف أو الجديد قبل إدخاله البيت.", "arStd": "فحص الأزهار الجديدة وتنظيف الأوراق دورياً.", "en": "Check new flowering plants carefully before bringing indoors."},
+    "spec": {"arEg": "التربس عنيد جداً فلو راجع في مجموعة كبيرة اسأل على سبينوساد حيوي.", "arStd": "في الإصابات المتكررة يمكن استخدام المبيد الحيوي سبينوساد.", "en": "Stubborn thrips respond well to organic spinosad spray."},
+    "signals": ["part_flowers", "sym_pests", "sym_spots"]
+  },
+  {
+    "id": "pr31", "category": "PESTS", "icon": "🐌",
+    "title": {"arEg": "القواقع والبزاقات (قرمشة الأوراق وآثار لزجة)", "arStd": "القواقع والبزاقات", "en": "Snails & Slugs (Slime Trails & Holes)"},
+    "summary": {"arEg": "تآكل كبير غير منتظم في الأوراق التحتانية ومعاه خط بيلمع لما ينشف (أثر لزج).", "arStd": "قرض غير منتظم للأوراق السفلية مع آثار مخاطية فضية لامعة.", "en": "Ragged holes in low leaves accompanied by dried silvery slime trails."},
+    "kw": ["قواقع", "حلزون", "أثر لزج", "snails", "slugs"],
+    "plants": ["خس", "فراولة", "كالاتيا", "هوستا", "ريحان", "سبانخ"],
+    "causes": [
+      {"arEg": "١. القواقع بتطلع بالليل في الأماكن الرطبة والمظللة", "arStd": "١. نشاط القواقع ليلاً في الحدائق والأصص الرطبة", "en": "1. Nocturnal snails and slugs thriving in damp shady pots"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل شايف خطوط بتلمع عالورق أو الأصيص من برة؟", "arStd": "هل توجد آثار مخاطية لامعة على الأوراق أو الأصيص؟", "en": "Do you see shiny dried slime tracks?"}
+    ],
+    "steps": [
+      {"arEg": "نضّف تحت الأصيص وجمعهم بإيدك بالليل أو الفجر، وطحن قشر بيض ناشف وحطه داير ما يدور حوالين الساق.", "arStd": "اجمعها ليلاً وانثر قشر البيض المطحون كحاجز حول النبات.", "en": "Hand-pick at dusk and ring plant stems with sharp crushed eggshells."},
+      {"arEg": "اسقي الصبح مش بالليل عشان السطح ينشف بالليل وميطلعوش.", "arStd": "اروِ صباحاً لتجف التربة ليلاً.", "en": "Water in mornings so soil dries out by nightfall."}
+    ],
+    "prev": {"arEg": "ارفع الأصص على طوب خفيف وارفع أي أطباق رطبة تحتها.", "arStd": "نظف محيط الأصص من المخابئ الرطبة.", "en": "Eliminate damp hiding spots under pots and stones."},
+    "spec": {"arEg": "لو الحديقة مليانة ممكن تجيب طعم فوسفات الحديد الآمن للحيوانات.", "arStd": "في الحدائق الكبيرة استخدم طعوم فوسفات الحديد الآمنة.", "en": "In large gardens, use pet-safe iron phosphate slug bait."},
+    "signals": ["part_lower", "sym_pests", "soil_wet"]
+  },
+  {
+    "id": "pr32", "category": "PESTS", "icon": "🖤",
+    "title": {"arEg": "طبقة سوداء زي هباب الفحم على الورق (العفن الهبابي)", "arStd": "العفن الهبابي الأسود", "en": "Sooty Mold (Black Soot Layer)"},
+    "summary": {"arEg": "الورقة متغطية بطبقة سودة ناشفة زي هباب الفحم وبتتمسح بمنديل مبلول.", "arStd": "تغطي الأوراق طبقة سوداء تشبه السخام يمكن مسحها بالماء.", "en": "Black soot-like dust coating upper leaf surfaces that wipes off cleanly."},
+    "kw": ["هباب", "عفن أسود", "طبقة سودا", "sooty mold"],
+    "plants": ["ليمون", "جوافة", "فيكس", "مانجو", "هيبسكس", "ياسمين"],
+    "causes": [
+      {"arEg": "١. فطر غير سام بينمو على السكر اللزج اللي رمته حشرات المن أو البق الدقيقي أو القشرية!", "arStd": "١. فطر رمي ينمو على الندوة العسلية المفرزة من المن والقشرية", "en": "1. Surface mold feeding on sticky honeydew dropped by aphids/scale/mealybugs"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل اللون الأسود بيتمسح معاك بقطنة مبلولة ويظهر تحته ورق أخضر؟", "arStd": "هل يزول السواد بالمسح تاركاً ورقة خضراء سليمة؟", "en": "Does the black coat wipe off showing healthy green underneath?"}
+    ],
+    "steps": [
+      {"arEg": "امسح الورق بمية وصابون لطيف، والأهم عالج الحشرة اللي فوقه (من / بق دقيقي / قشرية) بزيت نيم!", "arStd": "اغسل الأوراق بالماء والصابون وعالج الآفة الماصة المسببة له.", "en": "Wash soot off with warm soapy water, then treat the sap-sucking pests causing it!"}
+    ],
+    "prev": {"arEg": "لما تمنع المن والحشرة القشرية، العفن الهبابي مش هيظهر أصلاً.", "arStd": "مكافحة الآفات الماصة والنمل تمنع ظهور العفن الهبابي.", "en": "Control scale, whiteflies, and aphids—the mold starves without honeydew."},
+    "spec": {"arEg": "بمجرد ما الحشرة تموت السواد بيقع أو يتغسل لوحده.", "arStd": "يزول تلقائياً بعد القضاء على الحشرة.", "en": "Clears up completely once honeydew-producing bugs are gone."},
+    "signals": ["part_upper", "sym_spots", "sym_pests"]
+  },
+  {
+    "id": "pr33", "category": "PESTS", "icon": "🩶",
+    "title": {"arEg": "العفن الرمادي على الزهور والثمار (البوترايتس)", "arStd": "العفن الرمادي (بوترايتس)", "en": "Gray Mold (Botrytis)"},
+    "summary": {"arEg": "عفن وبودرة رمادية ناعمة على الزهور المقفولة أو الفراولة القريبة من التربة المبلولة.", "arStd": "نمو زغبي رمادي يؤدي لتلف البراعم الزهرية والثمار القريبة من التربة.", "en": "Fuzzy gray-brown mold rotting flower buds and soft fruits like strawberries."},
+    "kw": ["عفن رمادي", "فراولة معفنة", "زهر عفن", "botrytis", "gray mold"],
+    "plants": ["فراولة", "ورد بلدي", "جيرانيوم", "طماطم", "بطاطا"],
+    "causes": [
+      {"arEg": "١. رطوبة باردة ووقوف مية على البتلات أو الثمار", "arStd": "١. رطوبة عالية وبلل الزهور والثمار في جو بارد ساكن", "en": "1. Cool damp air and water sitting on petals or berries"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل فيه زغب رمادي ناعم فوق زهرة أو ثمرة مبلولة؟", "arStd": "هل يظهر زغب رمادي ناعم على الأزهار أو الثمار؟", "en": "Is there fuzzy gray mold on buds or strawberries?"}
+    ],
+    "steps": [
+      {"arEg": "اقطع كل وردة أو ثمرة فيها عفن وحطها في الزبالة فوراً.", "arStd": "أزل البراعم والثمار المصابة فوراً.", "en": "Clip away every moldy bud or fruit gently without shaking spores."},
+      {"arEg": "حط قش أو زلط تحت ثمار الفراولة ومتسقيش بالليل.", "arStd": "ارفع الثمار عن التربة الرطبة وحسّن التهوية.", "en": "Lift berries off damp soil with straw and water mornings only."}
+    ],
+    "prev": {"arEg": "تهوية المكان وتنظيف البتلات الواقعة.", "arStd": "التهوية الجيدة وإزالة الأزهار الذابلة أولاً بأول.", "en": "Deadhead faded blooms before they rot in place."},
+    "spec": {"arEg": "محتاج مبيد فطري فقط لو استمر في المزارع المحمية.", "arStd": "غالباً تكفي النظافة والتهوية في المنزل.", "en": "Hygiene and airflow resolve most home cases."},
+    "signals": ["part_flowers", "sym_spots", "soil_wet", "env_cold"]
+  },
+  {
+    "id": "pr34", "category": "GROWTH", "icon": "📏",
+    "title": {"arEg": "النبتة بتطول وتترفع زيادة (سرولة / Etiolation)", "arStd": "استطالة وضعف السيقان (السرولة)", "en": "Leggy & Stretched Growth"},
+    "summary": {"arEg": "الساق طويلة ورفيعة جداً والمسافة بين كل ورقة والتانية واسعة ومالت ناحية الشباك.", "arStd": "سيقان رفيعة ضعيفة متباعدة الأوراق تنحني بشدة نحو مصدر الضوء.", "en": "Long, thin pale stems leaning toward the window with wide gaps between leaves."},
+    "kw": ["طولانة", "رفيعة", "سرولة", "مايلة", "leggy", "stretching"],
+    "plants": ["ALL", "إيشيفيريا", "ريحان", "نعناع", "طماطم", "صباح الخير"],
+    "causes": [
+      {"arEg": "١. نقص الإضاءة! النبتة بتمد رقبتها تدور على الشمس أو الشباك", "arStd": "١. نقص الإضاءة الشديد يدفع النبات للتمدد بحثاً عن الضوء", "en": "1. Not enough light—plant stretches desperately toward the brightest window"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل النبتة مايلة في اتجاه واحد نحو الشباك أو الباب؟", "arStd": "هل تنحني السيقان بقوة تجاه النافذة؟", "en": "Are stems leaning heavily toward a window?"}
+    ],
+    "steps": [
+      {"arEg": "انقلها لأقرب مكان من الشباك المشمس أو بلكونة مناسبة (أو زود لمبة زراعية/ليد ساطعة).", "arStd": "قربها لمصدر ضوء ساطع أو أضف إضاءة نباتية مساعدة.", "en": "Move much closer to a bright window or supplement with a grow light."},
+      {"arEg": "لف الأصيص ربع لفة كل أسبوع عشان تطول متساوية.", "arStd": "أدر الأصيص ربع دورة أسبوعياً لنمو متوازن.", "en": "Rotate pot a quarter-turn weekly so growth stays upright."},
+      {"arEg": "في الأعشاب والصباريات: قص القمم الطويلة وازرعها من جديد في نور أقوى.", "arStd": "قلّم السيقان المستطيلة لتحفيز تفرع قوي قريب من القاعدة.", "en": "Prune back stretched tips (replant succulent heads) into bright light."}
+    ],
+    "prev": {"arEg": "ابدأ بالشتلات والبذور في أقوى إضاءة ممكنة من أول يوم.", "arStd": "توفير إضاءة قوية منذ مرحلة الإنبات يمنع السرولة.", "en": "Give seedlings and succulents bright light right from day one."},
+    "spec": {"arEg": "بتتحسن فوراً بعد تغيير المكان للأضوأ.", "arStd": "تتحسن النموات الجديدة فور زيادة الإضاءة.", "en": "All new growth tightens up once lighting improves."},
+    "signals": ["part_upper", "sym_growth", "sun_low"]
+  },
+  {
+    "id": "pr35", "category": "GROWTH", "icon": "⏳",
+    "title": {"arEg": "توقف النمو تماماً (نبتتي مش بتكبر)", "arStd": "توقف أو بطء النمو الشديد", "en": "Stunted or Stopped Growth"},
+    "summary": {"arEg": "بقالها شهور نفس الحجم مبتطلعش ولا ورقة جديدة رغم إن لونها عادي.", "arStd": "جمود النبات وعدم إنتاج أوراق أو براعم جديدة لفترة طويلة.", "en": "Plant looks okay but hasn't put out a single new leaf in months."},
+    "kw": ["مش بتكبر", "نمو بطيء", "واقفة", "slow growth", "stunted"],
+    "plants": ["ALL"],
+    "causes": [
+      {"arEg": "١. سكون شتوي طبيعي (في مصر من ديسمبر لفبراير معظم النباتات بتريح)", "arStd": "١. السكون الشتوي الطبيعي خلال الأشهر الباردة", "en": "1. Natural winter dormancy (Dec–Feb plants rest until spring)"},
+      {"arEg": "٢. الجذور ملت الأصيص أو التربة خلصت غذاها", "arStd": "٢. ضيق الأصيص والتفاف الجذور أو استنزاف العناصر", "en": "2. Root-bound pot or exhausted soil nutrients"},
+      {"arEg": "٣. إضاءة أقل من المطلوب", "arStd": "٣. إضاءة غير كافية للنشاط الخضري", "en": "3. Light too dim for active growth"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل إحنا في عز الشتا (نوفمبر–فبراير)؟", "arStd": "هل الوقت الحالي شتاءً؟", "en": "Is it currently cool winter months?"},
+      {"id": "c2", "arEg": "هل الجذور باينة من فتحات تحت؟", "arStd": "هل تخرج الجذور من أسفل الأصيص؟", "en": "Are roots circling the bottom holes?"}
+    ],
+    "steps": [
+      {"arEg": "لو في الشتا: طبيعي! متزودش مية ولا سماد واستنى الربيع.", "arStd": "في الشتاء: قلّل الري وأوقف التسميد حتى دفء الربيع.", "en": "If winter: leave it be, water sparingly, skip feeding until spring."},
+      {"arEg": "لو في الربيع/الصيف: انقلها لأصيص أوسع بنمرة واحدة وجدّد التربة واديها نور أكتر.", "arStd": "في الربيع: دوّر الأصيص لآخر أكبر قليلاً مع تربة جديدة وإضاءة أقوى.", "en": "If spring/summer: step up 1 pot size with fresh compost and brighter light."}
+    ],
+    "prev": {"arEg": "الربيع هو موسم الانطلاق؛ ساعد النبتة بتربة جديدة في مارس.", "arStd": "جدد التربة أو سمد باعتدال مع بداية الربيع.", "en": "Refresh top soil or repot each spring."},
+    "spec": {"arEg": "بعض النباتات زي الزاميا بتاخد شهور وتفاجئك بـ 3 فروع في أسبوع واحد!", "arStd": "بعض الأنواع تنمو على دفعات موسمية فلا تستعجل.", "en": "Slow growers like ZZ or Snake plants grow in sudden spurts."},
+    "signals": ["part_whole", "sym_growth", "env_cold", "sun_low"]
+  },
+  {
+    "id": "pr36", "category": "GROWTH", "icon": "🥀",
+    "title": {"arEg": "النبتة بتكبر ورق بس ومش بتزهّر", "arStd": "عدم الإزهار رغم كثافة الأوراق", "en": "Lush Foliage But Zero Flowers"},
+    "summary": {"arEg": "النبتة خضراء ومليانة ورق بس مفيش ولا وردة أو ثمرة بتطلع.", "arStd": "نمو خضري غزير دون تكوين براعم زهرية.", "en": "Healthy leafy green plant that simply refuses to produce flower buds."},
+    "kw": ["مش بتزهر", "مفيش ورد", "عدم تزهير", "no blooms", "not flowering"],
+    "plants": ["ورد بلدي", "فل", "ياسمين", "جهنمية", "جيرانيوم", "سباثفيليوم", "طماطم"],
+    "causes": [
+      {"arEg": "١. نقص الشمس! أغلب المزهر محتاج 5-6 ساعات شمس مباشرة", "arStd": "١. نقص الإضاءة الشمسية الكافية للإزهار", "en": "1. Too little sunlight (flowering shrubs usually need 5–6+ hrs direct sun)"},
+      {"arEg": "٢. زيادة سماد النيتروجين اللي بيعمل ورق على حساب الورد!", "arStd": "٢. الإفراط في النيتروجين الذي يوجه الطاقة للأوراق فقط", "en": "2. Too much nitrogen feeding leaves instead of flower buds"},
+      {"arEg": "٣. تقليم غلط في وقت التزهير", "arStd": "٣. تقليم البراعم قبل تفتحها أو في غير موسمها", "en": "3. Pruning off next season's flower buds"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الجهنمية أو الفل أو الورد واخدين أقل من 4 ساعات شمس؟", "arStd": "هل يتلقى النبات المزهر أقل من 4 ساعات شمس مباشرة؟", "en": "Is your flowering plant getting under 4 hours of direct sun?"},
+      {"id": "c2", "arEg": "هل بتحط سماد يوريا أو نيتروجين عالي باستمرار؟", "arStd": "هل تستخدم سماداً عالي النيتروجين باستمرار؟", "en": "Have you only been feeding high-nitrogen fertilizer?"}
+    ],
+    "steps": [
+      {"arEg": "انقل النبات لأكثر مكان مشمس في البلكونة أو السطح (6 ساعات شمس).", "arStd": "وفر 6 ساعات شمس مباشرة على الأقل للنباتات المزهرة.", "en": "Move flowering plants to 6+ hours of direct sunlight."},
+      {"arEg": "بدّل لسماد عالي الفوسفور والبوتاسيوم (زي NPK عالي P/K أو شاي قشر الموز) كل أسبوعين.", "arStd": "استبدل السماد بآخر غني بالفوسفور والبوتاسيوم لتحفيز التزهير.", "en": "Switch to a high-phosphorus/potassium bloom fertilizer every 14 days."},
+      {"arEg": "للجهنمية: عطشها بسيط أسبوعين هتتفاجئ إنها ملّت البلكونة ألوان!", "arStd": "للجهنمية: تقليل الري مؤقتاً يحفز موجة إزهار كثيفة.", "en": "For Bougainvillea: let soil dry slightly between drinks to trigger blooms."}
+    ],
+    "prev": {"arEg": "سمّي كل نبات بسماد التزهير أول الربيع واقطف الزهور الدبلانة فوراً.", "arStd": "التزم بالتسميد الفوسفوري البوتاسي قبل موسم الإزهار.", "en": "Feed bloom-boost in early spring and deadhead faded flowers."},
+    "spec": {"arEg": "النباتات اللي اتزرعت من البذرة (زي المانجو والليمون) بتاخد سنين لتزهر مقارنة بالمطعوم.", "arStd": "شتلات البذور تتأخر سنوات في الإزهار مقارنة بالمطعومة.", "en": "Seed-grown trees can take years to bloom compared to grafted ones."},
+    "signals": ["part_flowers", "sym_growth", "sun_low"]
+  },
+  {
+    "id": "pr37", "category": "GROWTH", "icon": "🥀",
+    "title": {"arEg": "سقوط البراعم قبل ما تتفتح", "arStd": "تساقط البراعم الزهرية قبل التفتح", "en": "Flower Buds Dropping Before Opening"},
+    "summary": {"arEg": "براعم الورد أو الفل أو الطماطم بتتكون وبعدين تصفر وتقع قبل ما تفتح!", "arStd": "جفاف وتساقط البراعم الزهرية قبيل تفتحها.", "en": "Flower buds swell nicely, then yellow and fall off unopened."},
+    "kw": ["براعم بتقع", "زهر بيقع", "سقوط الزهر", "bud drop"],
+    "plants": ["جاردينيا", "هيبسكس", "شلومبرجيرا", "فلفل", "طماطم", "ليمون"],
+    "causes": [
+      {"arEg": "١. صدمة تغيير المكان أو لف الأصيص (خاصة الجاردينيا وصبار الكريسماس!)", "arStd": "١. تحريك الأصيص أو تغيير اتجاه الضوء فجأة", "en": "1. Moving or rotating the pot once buds have formed"},
+      {"arEg": "٢. عطش مفاجئ أو غرق أو موجة حر فوق 38° أثناء التزهير", "arStd": "٢. تقلبات الري أو موجة حر شديدة وقت العقد", "en": "2. Sudden drought, soggy soil, or extreme heatwave"},
+      {"arEg": "٣. جفاف الجو جداً (للجاردينيا)", "arStd": "٣. جفاف الهواء حول البراعم الحساسة", "en": "3. Low indoor humidity around sensitive buds"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل غيرت مكان الأصيص بعد ما البراعم ظهرت؟", "arStd": "هل حرّكت الأصيص بعد تكوين البراعم؟", "en": "Did you move or rotate the pot after budding?"}
+    ],
+    "steps": [
+      {"arEg": "متحركش الأصيص نهائياً فترة التبرعم وثبّت السقي المعتدل.", "arStd": "ثبّت موقع الأصيص وانتظم في الري المعتدل.", "en": "Leave pot completely undisturbed until flowers finish blooming."},
+      {"arEg": "ثبّت الرطوبة بحصى ومية تحته (للجاردينيا).", "arStd": "حافظ على رطوبة محيطة معتدلة.", "en": "Use a pebble humidity tray nearby without misting buds directly."}
+    ],
+    "prev": {"arEg": "ضيف بوتاسيوم خفيف وبلاش إغراق وقت خروج البراعم.", "arStd": "التوازن في الري والبوتاسيوم يمنعان تساقط البراعم.", "en": "Steady moisture during bud swell keeps blossoms holding strong."},
+    "spec": {"arEg": "مشكلة بيئية بالكامل وبتروح في الموجة اللي بعدها.", "arStd": "أغلب الحالات بيئية وتتحسن بتثبيت الظروف.", "en": "Environmental issue; next flush will open nicely once stable."},
+    "signals": ["part_flowers", "sym_wilt", "env_heat"]
+  },
+  {
+    "id": "pr38", "category": "GROWTH", "icon": "🐝",
+    "title": {"arEg": "زهور الخضار بتقع من غير ما تعمل ثمار (نقص تلقيح)", "arStd": "تساقط أزهار الخضار دون عقد الثمار", "en": "Flowers Drop Without Setting Fruit (Poor Pollination)"},
+    "summary": {"arEg": "الطماطم أو الخيار أو الكوسة بتزهر كتير والوردة تقع من غير ما تكبر وتطلع ثمرة.", "arStd": "سقوط أزهار القرعيات والطماطم دون تحولها إلى ثمار.", "en": "Vegetable blooms open brightly, then wilt and drop with no baby fruit."},
+    "kw": ["مش بيعقد", "الورد بيقع", "تلقيح", "pollination", "fruit set"],
+    "plants": ["كوسة", "طماطم", "خيار", "فلفل", "باشن فروت", "قشطة"],
+    "causes": [
+      {"arEg": "١. مفيش نحل كفاية في البلكونة أو الشباك!", "arStd": "١. غياب الحشرات الملقحة في الشرفات المغلقة والأدوار العالية", "en": "1. Lack of bees/pollinators on city balconies"},
+      {"arEg": "٢. حرارة ليل فوق 25-30° تعقم حبوب اللقاح في الطماطم", "arStd": "٢. ارتفاع الحرارة ليلاً يعيق تلقيح الطماطم", "en": "2. Hot nights (above 25–30°C) temporarily sterilizing tomato pollen"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل زارع في بلكونة عالية ومش بتشوف نحل عند الزرع؟", "arStd": "هل الشرفة في طابق مرتفع يفتقر للنحل؟", "en": "Are flowers on a high balcony with few bees visiting?"}
+    ],
+    "steps": [
+      {"arEg": "للكوسة والبطيخ والباشن فروت: اعمل تلقيح يدوي الصبح بدري! خد حبوب اللقاح من الزهرة الذكر بفرشاة رفيعة وحطها في قلب الزهرة الأنثى (اللي تحتها ثمرة صغيرة).", "arStd": "لقّح يدوياً صباحاً بفرشاة ناعمة بنقل اللقاح من الزهرة المذكرة إلى المؤنثة.", "en": "Hand-pollinate in the morning: brush pollen from male blossom into female flower (with tiny fruit behind it)."},
+      {"arEg": "للطماطم والفلفل: هز الساق والزهور هزة خفيفة كل يوم الصبح لتسقيط اللقاح.", "arStd": "للطماطم والفلفل: هز العناقيد الزهرية برفق كل صباح.", "en": "For tomatoes & peppers: gently tap flower clusters every morning!"}
+    ],
+    "prev": {"arEg": "ازرع شوية ريحان أو قطيفة أو بابونج جنب الخضار عشان يجذبوا النحل للبلكونة.", "arStd": "زراعة أزهار عطرية بجانب الخضار تجذب الملقحات.", "en": "Grow basil or marigolds nearby to invite bees onto your balcony."},
+    "spec": {"arEg": "أول أسبوعين أحياناً بيطلع زهور ذكورة بس في الكوسة وده طبيعي جداً.", "arStd": "تظهر الأزهار المذكرة أولاً ثم المؤنثة بشكل طبيعي.", "en": "Squash always opens male flowers first before females appear—normal!"},
+    "signals": ["part_flowers", "sym_growth", "soil_normal"]
+  },
+  {
+    "id": "pr39", "category": "ENVIRONMENT", "icon": "🔥",
+    "title": {"arEg": "إجهاد موجة الحر الشديدة (شمس يوليو وأغسطس)", "arStd": "الإجهاد الحراري وموجات الحر الصيفية", "en": "Extreme Summer Heatwave Stress"},
+    "summary": {"arEg": "في عز الحر النبتة بتدبل الظهر والأرض سخنة أوي وحواف الورق بتتكرمش.", "arStd": "ذبول نهاري شديد وسخونة الأصيص وجفاف حواف الأوراق في موجات الحر.", "en": "Midday collapse, scorching hot pots, and rapid soil dry-out during heatwaves."},
+    "kw": ["حر", "صيف", "موجة حر", "سخونة", "heatwave", "heat stress"],
+    "plants": ["ALL"],
+    "causes": [
+      {"arEg": "١. حرارة فوق 38-42° مئوية تخلي النبتة تفقد مية أسرع ما تشرب، والأصيص البلاستيك الأسود بيسلق الجذور!", "arStd": "١. حرارة تتجاوز 38 مئوية وسخونة الأصص الداكنة الملامسة للشمس", "en": "1. Temperatures above 38°C; black pots baking roots in direct sun"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الأصيص لونه أسود ومحطوط في الشمس على البلاط السخن؟", "arStd": "هل الأصيص داكن وموضوع على بلاط حار مشمس؟", "en": "Is a dark pot sitting directly on hot concrete/tiles?"}
+    ],
+    "steps": [
+      {"arEg": "اسقي بعمق بدري جداً الفجر أو بعد الغروب بس، مش وقت الحر!", "arStd": "اروِ بعمق فجراً أو مساءً وتجنب الري في ذروة الحرارة.", "en": "Water deeply before 7 AM or after sunset—never midday."},
+      {"arEg": "لف الأصيص الأسود بخيش أو كرتونة أو ادخله جوه شوية وحطه على حتة خشب مش عالبلاط السخن.", "arStd": "ظلّل الأصص وارفعها عن البلاط الحار.", "en": "Shade dark pots, group them together, and lift off hot tiles onto wood/bricks."},
+      {"arEg": "شد سيران (شبكة تظليل 50%) فوق بلكونة الصيف.", "arStd": "استخدم شبك تظليل زراعي صيفي.", "en": "Drape 50% shade cloth above patio plants during July–August."}
+    ],
+    "prev": {"arEg": "استخدم أصص بيضاء أو فخار أكبر في البلكونة المشمسة.", "arStd": "الأصص الفاتحة والفخارية تحفظ الجذور أبرد صيفاً.", "en": "Use light-colored pots or terracotta on sunny balconies."},
+    "spec": {"arEg": "التسميد ممنوع تماماً في أيام الموجات الحارة فوق 38°!", "arStd": "أوقف التسميد تماماً خلال موجات الحر الشديدة.", "en": "Pause all fertilizing during extreme 38°C+ heatwaves."},
+    "signals": ["part_whole", "sym_wilt", "sym_brown", "sun_strong", "env_heat"]
+  },
+  {
+    "id": "pr40", "category": "ENVIRONMENT", "icon": "❄️",
+    "title": {"arEg": "صدمة البرد والصقيع في الشتا", "arStd": "إجهاد البرودة والصقيع الشتوي", "en": "Winter Cold Snap & Frost Damage"},
+    "summary": {"arEg": "الورق بقى لونه غامق مائي زي المسلوخ وبعدين اسود ودبل بعد ليلة برد أو هوا.", "arStd": "تلون الأوراق بلون داكن مائي ثم اسودادها وذبولها بعد ليالي البرد.", "en": "Leaves turn dark, water-soaked, translucent, then blackened after cold night air."},
+    "kw": ["برد", "سقيع", "شتا", "هوا بارد", "cold damage", "frost"],
+    "plants": ["ريحان", "ملوخية", "فيكس", "مانجو", "بابايا", "كوليس", "كالاتيا"],
+    "causes": [
+      {"arEg": "١. حرارة أقل من 10° بالليل للنباتات الاستوائية الحساسة أو ري بمية ساقعة تلج", "arStd": "١. تعرض النباتات الاستوائية لبرودة ليلية شديدة أو ماء بارد جداً", "en": "1. Cold drafts/frost below 10°C hitting tropical foliage or icy tap water"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل النبتة في البلكونة المفتوحة أو قدام شباك مفتوح في ليالي يناير الباردة؟", "arStd": "هل يتعرض النبات لتيار بارد ليلاً؟", "en": "Was the plant exposed to chilly night drafts under 10°C?"}
+    ],
+    "steps": [
+      {"arEg": "دخلها جوه البيت بالليل في ليالي الصقيع أو غطيها بكيس قماش/خيش بالليل فقط.", "arStd": "أدخل النباتات الحساسة ليلاً أو غطها بقماش خفيف.", "en": "Bring tender pots indoors overnight or drape fleece cloth."},
+      {"arEg": "استنى ومتقصّش السوق اللي شكلها تعبان غير لما البرد يخلص في مارس، عشان ممكن تكون لسه عايشة وتنبت!", "arStd": "تجنب التقليم الجائر للأجزاء المتضررة حتى ينتهي البرد ويبدأ الربيع.", "en": "Wait until spring warmth to prune damaged limbs—brown twigs often protect lower buds!"},
+      {"arEg": "اسقي بمية فاترة (بدرجة حرارة الأوضة) مش مية الحنفية الساقعة.", "arStd": "اروِ بماء معتدل الحرارة نهاراً وبكميات أقل.", "en": "Water sparingly at midday using room-temperature water."}
+    ],
+    "prev": {"arEg": "ابعد زرع البيت عن الازاز التلج في الشتا بالليل.", "arStd": "أبعد النباتات الداخلية عن زجاج النوافذ شديدة البرودة ليلاً.", "en": "Pull indoor plants a foot back from freezing window glass at night."},
+    "spec": {"arEg": "الساق الطرية تماماً زي العجينة بس هي اللي بتتقص.", "arStd": "قص فقط الأنسجة الطرية المتحللة لتجنب التعفن.", "en": "Only cut away mushy slimy sections so rot doesn't travel."},
+    "signals": ["part_whole", "sym_wilt", "env_cold"]
+  },
+  {
+    "id": "pr41", "category": "ENVIRONMENT", "icon": "💨",
+    "title": {"arEg": "تيارات هواء التكييف والمراوح", "arStd": "أضرار تيارات التكييف والرياح الجافة", "en": "AC Vent & Harsh Wind Desiccation"},
+    "summary": {"arEg": "الورق بيشقق أو ينشف من الحواف ويقع رغم إن التربة مظبوطة لأن الهوا ضارب فيه.", "arStd": "جفاف الحواف وتمزق الأوراق وسقوطها بفعل التيارات الهوائية المباشرة.", "en": "Crisp dry edges, torn fronds, and sudden leaf drop despite good soil moisture."},
+    "kw": ["تكييف", "مروحة", "تيار هواء", "ريح", "ac draft", "wind"],
+    "plants": ["كالاتيا", "فيكس", "موز", "سرخس", "سباثفيليوم", "أوركيد"],
+    "causes": [
+      {"arEg": "١. النبات واقف مباشرة قدام تكييف أو شباك في دور عالي بيضربه هوا شديد", "arStd": "١. وضع النبات أمام المكيف مباشرة أو في مهب رياح قوية", "en": "1. Placed directly in front of AC/heater vents or windy high-floor balconies"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل بتحس بهوا التكييف أو الشباك بيخبط في الورق؟", "arStd": "هل تتحرك الأوراق باستمرار بفعل تيار التكييف أو الرياح؟", "en": "Do leaves constantly flutter under a draft or breeze?"}
+    ],
+    "steps": [
+      {"arEg": "انقل الأصيص لمكان هادي بعيد عن مسار التكييف.", "arStd": "انقل النبات إلى زاوية هادئة بعيدة عن مسار الهواء.", "en": "Relocate plant out of direct HVAC or wind tunnel path."},
+      {"arEg": "في البلكونة الريح: حط مصد هواء خفيف أو ضم الأصص الكبيرة ورا السور.", "arStd": "وفر حاجزاً يحمي النباتات الحساسة في الشرفات العالية.", "en": "Cluster balcony pots behind railing shields."}
+    ],
+    "prev": {"arEg": "قبل ما تثبّت مكان نبتة جوه البيت اتأكد إن مفيش فتحة تكييف فوقها.", "arStd": "اختر مواقع مستقرة الحرارة وبعيدة عن المكيفات.", "en": "Avoid placing tropical foliage beneath AC units."},
+    "spec": {"arEg": "تتحل بالكامل بنقل المكان.", "arStd": "يزول الضرر فوراً بتغيير المكان.", "en": "Stops cleanly as soon as plant is moved."},
+    "signals": ["part_whole", "sym_brown", "env_heat", "env_cold"]
+  },
+  {
+    "id": "pr42", "category": "ENVIRONMENT", "icon": "🪴",
+    "title": {"arEg": "صدمة النقل لأصيص جديد (Transplant Shock)", "arStd": "صدمة النقل والتدوير", "en": "Transplant Shock After Repotting"},
+    "summary": {"arEg": "بعد ما نقلت النبتة لأصيص أكبر بكام يوم دبلت ووقعت ورقتين.", "arStd": "ذبول مؤقت وتساقط بعض الأوراق بعد تغيير الأصيص أو تفتيت التربة.", "en": "Plant looks droopy and stressed for days right after repotting."},
+    "kw": ["صدمة نقل", "نقل أصيص", "دبلت بعد النقل", "transplant shock"],
+    "plants": ["ALL"],
+    "causes": [
+      {"arEg": "١. الشعيرات الجذرية الدقيقة اتقطعت شوية أثناء النقل في الحر أو اتسمّدت فوراً", "arStd": "١. تضرر الشعيرات الجذرية أثناء النقل أو التسميد المبكر بعدها", "en": "1. Fine feeder root hairs disturbed during repotting or fertilized too soon"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل لسه ناقل النبتة من أسبوع أو أقل؟", "arStd": "هل أتممت نقل الأصيص خلال الأسبوع الماضي؟", "en": "Was the plant repotted within the last 7–10 days?"}
+    ],
+    "steps": [
+      {"arEg": "اسقي رية واحدة مظبوطة وحط النبتة في ضل هادي 5-7 أيام.", "arStd": "اروِ رية معتدلة وضع النبات في نصف ظل لأسبوع.", "en": "Give one thorough drink and keep in gentle bright shade for a week."},
+      {"arEg": "ممنوع أي سماد تماماً لمدة 3 أسابيع على الأقل لحد ما الجذر يمسك.", "arStd": "امنع التسميد 3 أسابيع حتى تستقر الجذور.", "en": "Hold ALL fertilizer for 3–4 weeks while fine roots rebuild."}
+    ],
+    "prev": {"arEg": "ابعد عن النقل وقت الحر الشديد أو التزهير وانقل بكتلة التربة سليمة قدر الإمكان.", "arStd": "انقل النبات مساءً دون تفكيك عنيف لكرة الجذور.", "en": "Repot in evening hours keeping the root ball intact."},
+    "spec": {"arEg": "لو النبات فضل دبلان أكتر من 10 أيام اتأكد إنك مدفنتش الساق تحت التربة زيادة.", "arStd": "تأكد من عدم دفن عنق الساق بعمق زائد داخل الأصيص الجديد.", "en": "Verify you didn't bury the stem crown deeper than before."},
+    "signals": ["part_whole", "sym_wilt", "env_fert"]
+  },
+  {
+    "id": "pr43", "category": "GROWTH", "icon": "💦",
+    "title": {"arEg": "نقط مية على أطراف الورق الصبح (الإدماع / Guttation)", "arStd": "ظاهرة الإدماع على حواف الأوراق", "en": "Water Droplets on Leaf Tips (Guttation)"},
+    "summary": {"arEg": "قطرات مية صافية واقفة على سنون الورق الصبح بدري (مش ندى ومش حشرة!).", "arStd": "خروج قطرات ماء من حواف الأوراق صباحاً نتيجة ضغط الجذور.", "en": "Clear water beads dripping from leaf tips early in the morning."},
+    "kw": ["نقط مية", "دموع", "مونستيرا بتعيط", "guttation"],
+    "plants": ["مونستيرا", "بوتس", "فيلوديندرون", "سباثفيليوم", "فراولة"],
+    "causes": [
+      {"arEg": "١. ظاهرة طبيعية جداً! النبتة شربت مية بالليل وضخت الزيادة من فتحات الأطراف", "arStd": "١. عملية طبيعية لتصريف الماء الزائد عبر ثغور الأوراق", "en": "1. Completely normal! Roots pump surplus moisture out leaf pores overnight"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل النقطة مية صافية مش ملزقة زي العسل ومش فيها حشرات؟", "arStd": "هل القطرات مائية صافية غير لزجة؟", "en": "Are droplets watery and non-sticky rather than syrupy honeydew?"}
+    ],
+    "steps": [
+      {"arEg": "اطمّن! مش مرض خالص. لو النقط كتير جداً بس قلل سقي خفيف أو اسقي الصبح بدل بالليل.", "arStd": "ليست مرضاً؛ يمكنك تقليل الري قليلاً والري صباحاً إذا كثرت.", "en": "Relax—it's healthy! Slightly reduce evening watering if heavy."}
+    ],
+    "prev": {"arEg": "اسقي الصبح وحط مفرش تحت النباتات اللي جنب الخشب.", "arStd": "الري الصباحي يقلل ظاهرة الإدماع الليلي.", "en": "Morning watering minimizes overnight guttation."},
+    "spec": {"arEg": "طبيعية 100% ومبتحتاجش أي تدخل.", "arStd": "ظاهرة صحية طبيعية لا تستدعي علاجاً.", "en": "100% natural phenomenon—not a disease."},
+    "signals": ["part_upper", "soil_wet", "env_none"]
+  },
+  {
+    "id": "pr44", "category": "LEAVES", "icon": "🤍",
+    "title": {"arEg": "تراكم التراب على أوراق الزينة (بيقفل المسام)", "arStd": "تراكم الغبار والأتربة على الأوراق", "en": "Dusty Leaves Blocking Sunlight"},
+    "summary": {"arEg": "الورق لونه مطفي ومش بيلمع وعليه طبقة تراب بتمنع النبتة تتنفس وتاخد نور.", "arStd": "طبقة غبار تعيق البناء الضوئي وتجذب الأكاروس.", "en": "Dull dust coating foliage cuts photosynthesis and invites mites."},
+    "kw": ["تراب", "غبار", "ورق مطفي", "dusty leaves"],
+    "plants": ["ALL", "فيكس", "مونستيرا", "زاميا", "بوتس", "أنتوريوم"],
+    "causes": [
+      {"arEg": "١. غبار جو المدينة والأتربة اليومية على الورق العريض", "arStd": "١. الغبار المنزلي والهوائي المتراكم على الأوراق العريضة", "en": "1. Household and street dust settling on broad indoor leaves"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "لو مسحت ورقة بمنديل أبيض هل بيطلع تراب؟", "arStd": "هل يترك مسح الورقة أثراً من الغبار؟", "en": "Does wiping a leaf turn a damp cloth dusty?"}
+    ],
+    "steps": [
+      {"arEg": "امسح الورق العريض بفوطة قطنية مبلولة مية فاترة وأيدك التانية ساندة ضهر الورقة.", "arStd": "امسح الأوراق بقطعة قماش مبللة بماء فاتر شهرياً.", "en": "Support each leaf with one hand and wipe gently with a damp soft cloth."},
+      {"arEg": "ماتدهنش الورق زيت أكل أو مايونيز أبداً لأنه بيسد المسام! استخدم مية بس.", "arStd": "تجنب تماماً دهن الأوراق بالزيوت المنزلية لأنها تسد الثغور.", "en": "Never coat leaves with cooking oil/mayo—plain lukewarm water is best!"}
+    ],
+    "prev": {"arEg": "شاور سريع أو مسحة شهرية للورق هتخلي نبتتك بتبرق وصحية.", "arStd": "المسح الشهري يحافظ على لمعان الورقة وكفاءة امتصاص الضوء.", "en": "Wipe indoor foliage once a month."},
+    "spec": {"arEg": "خطوة صيانة روتينية رائعة للصحة والنمو.", "arStd": "إجراء عناية روتيني يرفع كفاءة النمو.", "en": "Simple monthly habit that boosts indoor vigor dramatically."},
+    "signals": ["part_upper", "sym_growth", "env_none"]
+  }
+]

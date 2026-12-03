@@ -30,6 +30,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
@@ -95,6 +97,8 @@ fun HomeScreen(
     onPlantClick: (Long) -> Unit,
     onWateredClick: (PlantItem) -> Unit,
     onFertilizeClick: (PlantItem) -> Unit,
+    onOpenBackupSettings: () -> Unit = {},
+    onDismissBackupReminder: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
@@ -244,6 +248,15 @@ fun HomeScreen(
                             )
                         }
                     }
+                    if (uiState.shouldShowBackupReminder) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            BackupReminderBanner(
+                                strings = strings,
+                                onBackupClick = onOpenBackupSettings,
+                                onDismissClick = onDismissBackupReminder
+                            )
+                        }
+                    }
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         SummaryStatsRow(
                             strings = strings,
@@ -287,6 +300,15 @@ fun HomeScreen(
                             NotificationPermissionBanner(
                                 strings = strings,
                                 onEnableClick = onRequestNotificationPermission
+                            )
+                        }
+                    }
+                    if (uiState.shouldShowBackupReminder) {
+                        item(key = "backup_reminder_banner") {
+                            BackupReminderBanner(
+                                strings = strings,
+                                onBackupClick = onOpenBackupSettings,
+                                onDismissClick = onDismissBackupReminder
                             )
                         }
                     }
@@ -387,6 +409,59 @@ private fun NotificationPermissionBanner(
                 Text(
                     text = strings.enableNotifications,
                     fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackupReminderBanner(
+    strings: AppStrings,
+    onBackupClick: () -> Unit,
+    onDismissClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("backup_reminder_banner")
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Backup,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            )
+            Text(
+                text = strings.backupReminderBanner,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(
+                onClick = onBackupClick,
+                modifier = Modifier.testTag("backup_reminder_action_button")
+            ) {
+                Text(
+                    text = strings.backupReminderAction,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            IconButton(
+                onClick = onDismissClick,
+                modifier = Modifier.testTag("backup_reminder_dismiss_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = strings.closeButton,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }

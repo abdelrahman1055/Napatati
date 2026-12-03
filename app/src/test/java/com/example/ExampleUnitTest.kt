@@ -1,14 +1,19 @@
 package com.example
 
 import com.example.ai.AiExecutionStage
-import com.example.ai.FALLBACK_GEMINI_MODEL
+import com.example.ai.GeminiModelConfig
 import com.example.ai.GeminiRetryHelper
-import com.example.ai.PRIMARY_GEMINI_MODEL
+import com.example.data.BackupSettingsSnapshot
 import com.example.data.CalendarActivityType
 import com.example.data.CalendarCategory
 import com.example.data.CalendarSeasonFilter
+import com.example.data.CareActionType
+import com.example.data.CareLogEntity
 import com.example.data.ClimateSettings
+import com.example.data.DiagnosisHistoryEntity
 import com.example.data.EgyptPlantingCalendar
+import com.example.data.IdentificationHistoryEntity
+import com.example.data.NabatatiBackupManager
 import com.example.data.PlantEntity
 import com.example.data.PlantRepository.Companion.toPlantItem
 import com.example.data.PlantTipsCatalog
@@ -16,8 +21,11 @@ import com.example.data.Season
 import com.example.data.SeasonSelectionMode
 import com.example.data.WeatherCondition
 import com.example.data.WeatherSeasonAdvisor
+import com.example.i18n.AppColorPalette
 import com.example.i18n.AppLanguage
 import com.example.i18n.AppStrings
+import com.example.i18n.AppThemeMode
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -107,55 +115,54 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun `high demand 503 retries 3 times with 2s 4s 8s delays then falls back to lighter model`() = runTest {
-        val recordedDelays = mutableListOf<Long>()
+    fun `ai config defines light model first then single fallback with 25s timeout`() {
+        assertEquals(
+            listOf("gemini-3.5-flash-lite", "gemini-3.8-flash"),
+            GeminiModelConfig.MODEL_FALLBACK_ORDER
+        )
+        assertEquals(25_000L, GeminiModelConfig.PER_MODEL_TIMEOUT_MS)
+        assertEquals(1024, GeminiModelConfig.MAX_IMAGE_DIMENSION_PX)
+    }
+
+    @Test
+    fun `single fallback tries light model once then stronger model once with zero same-model retries`() = runTest {
         val calledModels = mutableListOf<String>()
         val stages = mutableListOf<AiExecutionStage>()
 
-        val result = GeminiRetryHelper.executeWithRetryAndFallback(
-            delayFn = { recordedDelays.add(it) },
+        val result = GeminiRetryHelper.executeWithSingleFallback(
             onStageChange = { stage, _ -> stages.add(stage) }
         ) { modelName ->
             calledModels.add(modelName)
-            if (modelName == PRIMARY_GEMINI_MODEL) {
-                throw IllegalStateException("503 This model is currently experiencing high demand.")
+            if (modelName == "gemini-3.5-flash-lite") {
+                throw IllegalStateException("503 Service Unavailable")
             }
             "fallback-success"
         }
 
         assertEquals("fallback-success", result)
-        assertEquals(listOf(2_000L, 4_000L, 8_000L), recordedDelays)
+        assertEquals(listOf("gemini-3.5-flash-lite", "gemini-3.8-flash"), calledModels)
         assertEquals(
-            listOf(
-                PRIMARY_GEMINI_MODEL,
-                PRIMARY_GEMINI_MODEL,
-                PRIMARY_GEMINI_MODEL,
-                PRIMARY_GEMINI_MODEL,
-                FALLBACK_GEMINI_MODEL
-            ),
-            calledModels
+            listOf(AiExecutionStage.TRYING_LIGHT_MODEL, AiExecutionStage.FALLBACK_STRONGER_MODEL),
+            stages
         )
-        assertEquals(AiExecutionStage.FALLBACK_LIGHTER_MODEL, stages.last())
     }
 
     @Test
-    fun `high demand retry succeeds before fallback when primary recovers on second retry`() = runTest {
-        val recordedDelays = mutableListOf<Long>()
+    fun `single fallback triggers on timeout exceeding perModelTimeoutMs`() = runTest {
         val calledModels = mutableListOf<String>()
 
-        val result = GeminiRetryHelper.executeWithRetryAndFallback(
-            delayFn = { recordedDelays.add(it) }
+        val result = GeminiRetryHelper.executeWithSingleFallback(
+            perModelTimeoutMs = 40L
         ) { modelName ->
             calledModels.add(modelName)
-            if (calledModels.size < 3) {
-                throw IllegalStateException("HTTP 503 Service Unavailable")
+            if (modelName == "gemini-3.5-flash-lite") {
+                delay(200L)
             }
-            "recovered-on-primary"
+            "recovered-on-second"
         }
 
-        assertEquals("recovered-on-primary", result)
-        assertEquals(listOf(2_000L, 4_000L), recordedDelays)
-        assertEquals(listOf(PRIMARY_GEMINI_MODEL, PRIMARY_GEMINI_MODEL, PRIMARY_GEMINI_MODEL), calledModels)
+        assertEquals("recovered-on-second", result)
+        assertEquals(listOf("gemini-3.5-flash-lite", "gemini-3.8-flash"), calledModels)
     }
 
     @Test
@@ -170,23 +177,25 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun `multi language strings cover all 4 languages and correct rtl directions`() {
+    fun `multi language strings cover all 3 requested languages and 6 theme palettes`() {
+        assertEquals(3, AppLanguage.entries.size)
+        assertEquals(6, AppColorPalette.entries.size)
+        assertEquals(6, AppColorPalette.entries.map { it.previewHex }.distinct().size)
+
         val egy = AppStrings.forLanguage(AppLanguage.EGYPTIAN_ARABIC)
         val std = AppStrings.forLanguage(AppLanguage.STANDARD_ARABIC)
         val eng = AppStrings.forLanguage(AppLanguage.ENGLISH)
-        val fr = AppStrings.forLanguage(AppLanguage.FRENCH)
 
         assertTrue(AppLanguage.EGYPTIAN_ARABIC.isRtl)
         assertTrue(AppLanguage.STANDARD_ARABIC.isRtl)
         assertFalse(AppLanguage.ENGLISH.isRtl)
-        assertFalse(AppLanguage.FRENCH.isRtl)
 
         assertEquals("نباتاتي", egy.appName)
         assertEquals("نباتاتي", std.appName)
         assertEquals("Nabatati", eng.appName)
-        assertEquals("Nabatati", fr.appName)
         assertEquals("Plants", eng.navMyPlants)
-        assertEquals("Plantes", fr.navMyPlants)
+        assertEquals("Library", eng.navLibrary)
+        assertEquals("Problems", eng.navProblems)
         assertTrue(egy.developerNameLine.contains("Abdelrahman Samy"))
         assertEquals("abdelrahman1055@gmail.com", egy.developerEmail)
     }
@@ -215,5 +224,225 @@ class ExampleUnitTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `backup json serialization validates and preserves plants photos logs and settings`() {
+        val sampleJson = NabatatiBackupManager.serializeBackupJson(
+            createdAtMillis = 1_700_000_000_000L,
+            settings = BackupSettingsSnapshot(
+                language = AppLanguage.STANDARD_ARABIC,
+                themeMode = AppThemeMode.DARK,
+                colorPalette = AppColorPalette.ROYAL_PURPLE,
+                dynamicPlantTheme = true,
+                dailyReminderEnabled = true,
+                weeklyCalendarReminderEnabled = false,
+                climateSettings = ClimateSettings(
+                    seasonMode = SeasonSelectionMode.WINTER,
+                    weatherCondition = WeatherCondition.COLD_RAINY,
+                    autoAdjustSchedule = true
+                )
+            ),
+            plantsWithPhotos = listOf(
+                PlantEntity(
+                    id = 42L,
+                    name = "نعناع بلدي",
+                    wateringIntervalDays = 2,
+                    fertilizingIntervalDays = 21,
+                    lastWateredEpochDay = 20000L,
+                    lastFertilizedEpochDay = 20000L
+                ) to "ZmFrZS1iYXNlNjQtcGhvdG8="
+            ),
+            careLogs = listOf(
+                CareLogEntity(
+                    id = 1L,
+                    plantId = 42L,
+                    actionType = CareActionType.WATER.name,
+                    timestampMillis = 1_700_000_000_000L
+                )
+            ),
+            diagnosesWithPhotos = listOf(
+                DiagnosisHistoryEntity(
+                    id = 1L,
+                    photoPath = null,
+                    diseaseName = "اصفرار الأوراق",
+                    severityLevel = "خفيف",
+                    probableCause = "ري زائد",
+                    treatmentStepsText = "تقليل الري",
+                    preventionTip = "تحقق من التربة",
+                    timestampMillis = 1_700_000_000_000L
+                ) to null
+            ),
+            identificationsWithPhotos = listOf(
+                IdentificationHistoryEntity(
+                    id = 1L,
+                    photoPath = null,
+                    arabicName = "ريحان",
+                    englishName = "Ocimum basilicum",
+                    wateringMethod = "رطوبة معتدلة",
+                    wateringIntervalDays = 2,
+                    sunExposure = "شمس 6 ساعات",
+                    soilType = "طينية خفيفة",
+                    fertilizingInfo = "كل 21 يوم",
+                    fertilizingIntervalDays = 21,
+                    temperatureRange = "20-32",
+                    seasonalAdvice = "يزدهر صيفاً",
+                    tipsText = "قص القمم",
+                    timestampMillis = 1_700_000_000_000L
+                ) to "aWRlbnQtbWluaQ=="
+            )
+        )
+
+        val parsed = NabatatiBackupManager.parseAndValidateBackupJson(sampleJson)
+        assertTrue(parsed.isSuccess)
+        val summary = parsed.getOrThrow()
+        assertEquals(1, summary.plantCount)
+        assertEquals(2, summary.photoCount)
+        assertEquals(1, summary.careLogCount)
+        assertEquals(2, summary.historyCount)
+        assertEquals(AppColorPalette.ROYAL_PURPLE, summary.parsedData.settings?.colorPalette)
+        assertEquals(AppThemeMode.DARK, summary.parsedData.settings?.themeMode)
+        assertEquals(AppLanguage.STANDARD_ARABIC, summary.parsedData.settings?.language)
+        assertTrue(summary.parsedData.settings?.dynamicPlantTheme == true)
+
+        val invalid = NabatatiBackupManager.parseAndValidateBackupJson("""{"app":"OtherApp","version":1}""")
+        assertTrue(invalid.isFailure)
+    }
+
+    @Test
+    fun `monthly backup reminder appears only after 30 days and respects dismissal`() {
+        val dayMs = 24L * 60L * 60L * 1000L
+        val launchTime = 1_000_000_000L
+
+        // Empty garden -> never show
+        assertFalse(
+            NabatatiBackupManager.shouldShowMonthlyBackupReminder(
+                plantCount = 0,
+                firstLaunchMillis = launchTime,
+                lastBackupMillis = 0L,
+                dismissedAtMillis = 0L,
+                nowMillis = launchTime + 40 * dayMs
+            )
+        )
+
+        // 15 days after launch -> do not show yet
+        assertFalse(
+            NabatatiBackupManager.shouldShowMonthlyBackupReminder(
+                plantCount = 2,
+                firstLaunchMillis = launchTime,
+                lastBackupMillis = 0L,
+                dismissedAtMillis = 0L,
+                nowMillis = launchTime + 15 * dayMs
+            )
+        )
+
+        // 32 days after launch with no backup -> show!
+        assertTrue(
+            NabatatiBackupManager.shouldShowMonthlyBackupReminder(
+                plantCount = 2,
+                firstLaunchMillis = launchTime,
+                lastBackupMillis = 0L,
+                dismissedAtMillis = 0L,
+                nowMillis = launchTime + 32 * dayMs
+            )
+        )
+
+        // Dismissed 2 days ago -> suppress
+        assertFalse(
+            NabatatiBackupManager.shouldShowMonthlyBackupReminder(
+                plantCount = 2,
+                firstLaunchMillis = launchTime,
+                lastBackupMillis = 0L,
+                dismissedAtMillis = launchTime + 30 * dayMs,
+                nowMillis = launchTime + 32 * dayMs
+            )
+        )
+    }
+
+    private fun resolveAssetFile(fileName: String): java.io.File {
+        val candidates = listOf(
+            java.io.File("src/main/assets/$fileName"),
+            java.io.File("app/src/main/assets/$fileName")
+        )
+        return candidates.firstOrNull { it.exists() }
+            ?: error("Could not locate asset file $fileName from ${java.io.File(".").absolutePath}")
+    }
+
+    @Test
+    fun `offline 150-plant library JSON assets parse cleanly across all 6 categories and 3 languages`() {
+        val plants = com.example.data.PlantLibraryRepository.ASSET_FILES.flatMap { asset ->
+            val raw = resolveAssetFile(asset).readText(Charsets.UTF_8)
+            com.example.data.PlantLibraryRepository.parsePlantsFromJson(raw)
+        }
+
+        assertEquals(150, plants.size)
+        val byCat = plants.groupingBy { it.category }.eachCount()
+        assertEquals(40, byCat[com.example.data.PlantLibraryCategory.ORNAMENTAL])
+        assertEquals(15, byCat[com.example.data.PlantLibraryCategory.ROSES])
+        assertEquals(30, byCat[com.example.data.PlantLibraryCategory.VEGETABLES])
+        assertEquals(25, byCat[com.example.data.PlantLibraryCategory.HERBS])
+        assertEquals(20, byCat[com.example.data.PlantLibraryCategory.FRUITS])
+        assertEquals(20, byCat[com.example.data.PlantLibraryCategory.SUCCULENTS])
+
+        assertEquals(150, plants.map { it.id }.distinct().size)
+        plants.forEach { plant ->
+            assertTrue("Missing arEg for ${plant.id}", plant.name.arEg.isNotBlank())
+            assertTrue("Missing arStd for ${plant.id}", plant.name.arStd.isNotBlank())
+            assertTrue("Missing en for ${plant.id}", plant.name.en.isNotBlank())
+            assertTrue("Missing sci for ${plant.id}", plant.scientificName.isNotBlank())
+            assertTrue("Invalid wateringDays for ${plant.id}", plant.wateringDays.summer >= 1)
+        }
+
+        val mintMatch = com.example.data.PlantLibraryRepository.findBestMatchSync(
+            all = plants,
+            arabicName = "نعناع بلدي",
+            scientificName = "Mentha spicata"
+        )
+        assertNotNull(mintMatch)
+        val pothosMatch = com.example.data.PlantLibraryRepository.findBestMatchSync(
+            all = plants,
+            arabicName = "بوتس",
+            englishName = "Golden Pothos"
+        )
+        assertNotNull(pothosMatch)
+    }
+
+    @Test
+    fun `offline problems guide JSON assets contain 40+ problems, support arabic keyword search, and 5-question wizard`() {
+        val problems = com.example.data.PlantProblemsRepository.ASSET_FILES.flatMap { asset ->
+            val raw = resolveAssetFile(asset).readText(Charsets.UTF_8)
+            com.example.data.PlantProblemsRepository.parseProblemsFromJson(raw)
+        }
+
+        assertTrue("Expected >= 40 problems, found ${problems.size}", problems.size >= 40)
+        assertEquals(problems.size, problems.map { it.id }.distinct().size)
+        com.example.data.ProblemCategory.entries.forEach { cat ->
+            assertTrue("Missing category $cat", problems.any { it.category == cat })
+        }
+
+        problems.forEach { entry ->
+            assertTrue("Missing title arEg for ${entry.id}", entry.title.arEg.isNotBlank())
+            assertTrue("Missing title arStd for ${entry.id}", entry.title.arStd.isNotBlank())
+            assertTrue("Missing title en for ${entry.id}", entry.title.en.isNotBlank())
+            assertTrue("Missing probableCauses for ${entry.id}", entry.probableCauses.isNotEmpty())
+            assertTrue("Missing verificationChecks for ${entry.id}", entry.verificationChecks.isNotEmpty())
+            assertTrue("Missing treatmentSteps for ${entry.id}", entry.treatmentSteps.isNotEmpty())
+        }
+
+        val normQuery = PlantTipsCatalog.normalizeArabic("بيصفر")
+        val yellowingMatches = problems.filter { p ->
+            (listOf(p.title.arEg, p.summary.arEg) + p.keywords).any {
+                PlantTipsCatalog.normalizeArabic(it).contains(normQuery)
+            }
+        }
+        assertTrue("Expected matches for بيصفر", yellowingMatches.isNotEmpty())
+
+        assertEquals(5, com.example.data.OfflineDiagnosisWizardCatalog.questions.size)
+        val wizardMatches = com.example.data.OfflineDiagnosisWizardCatalog.diagnose(
+            problems = problems,
+            selectedSignals = setOf("part_lower", "sym_yellow", "soil_soggy", "sun_shaded", "env_cold")
+        )
+        assertTrue(wizardMatches.isNotEmpty())
+        assertTrue(wizardMatches.first().matchScore > 0)
     }
 }

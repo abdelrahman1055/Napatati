@@ -3,4 +3,10 @@
     <cache-path
         name="camera_images"
         path="camera/" />
+    <files-path
+        name="backup_exports"
+        path="backup_exports/" />
+    <files-path
+        name="auto_backups"
+        path="auto_backups/" />
 </paths>

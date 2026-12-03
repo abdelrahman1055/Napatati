@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit
 object ReminderScheduler {
     private const val WORK_NAME = "daily_8am_watering_reminder"
     private const val WEEKLY_CALENDAR_WORK_NAME = "weekly_egypt_calendar_reminder"
+    private const val AUTO_BACKUP_WORK_NAME = "weekly_offline_auto_backup"
 
     fun scheduleDaily8AmReminder(context: Context, replaceExisting: Boolean = false) {
         val initialDelayMillis = DateUtils.millisUntilNext8Am()
@@ -62,6 +63,16 @@ object ReminderScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(WEEKLY_CALENDAR_WORK_NAME)
     }
 
+    fun scheduleWeeklyAutoBackup(context: Context) {
+        val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(7, TimeUnit.DAYS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            AUTO_BACKUP_WORK_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            request
+        )
+    }
+
     fun schedulePlantReminder(context: Context, plant: PlantEntity) {
         val workName = plantWorkName(plant.id)
         val hasAnyEnabled = plant.waterReminderEnabled ||
@@ -106,6 +117,8 @@ object ReminderScheduler {
         } else {
             cancelWeeklyCalendarReminder(context)
         }
+
+        scheduleWeeklyAutoBackup(context)
 
         val plants = app.plantRepository.getAllPlantsOnce()
         plants.forEach { plant ->

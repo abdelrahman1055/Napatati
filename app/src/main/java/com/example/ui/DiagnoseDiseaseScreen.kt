@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Healing
+import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MedicalServices
@@ -107,6 +108,7 @@ fun DiagnoseDiseaseScreen(
     onReset: () -> Unit,
     onOpenHistory: () -> Unit,
     onSaveToPlant: (PlantEntity, PlantDiagnosisResult) -> Unit,
+    onOpenOfflineProblems: () -> Unit = {},
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -276,6 +278,18 @@ fun DiagnoseDiseaseScreen(
                             onGalleryClick = onGalleryClick
                         )
                         ApproximateDisclaimerBanner(strings)
+                        OutlinedButton(
+                            onClick = onOpenOfflineProblems,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("diagnose_open_offline_problems_button")
+                        ) {
+                            Icon(Icons.Rounded.HelpOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(strings.openOfflineProblemsBanner)
+                        }
                     }
 
                     is DiagnoseUiState.Loading -> {
@@ -376,6 +390,22 @@ fun DiagnoseDiseaseScreen(
                     is DiagnoseUiState.Success -> {
                         val result = diagnoseState.result
                         DiagnosePhotoPreview(strings = strings, uri = diagnoseState.photoUri)
+
+                        if (result.fromCache) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.tertiaryContainer
+                            ) {
+                                Text(
+                                    text = strings.aiCachedBadge,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    modifier = Modifier
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                        .testTag("diagnose_cached_badge")
+                                )
+                            }
+                        }
 
                         ApproximateDisclaimerBanner(strings)
 
