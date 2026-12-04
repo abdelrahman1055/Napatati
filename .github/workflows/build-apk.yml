@@ -1,7 +1,7 @@
 name: Build Nabatati APK
 on:
   push:
-    branches: [napatati-v3-build]
+    branches: [napatati-v3-build, napatati-v3-proxy-fix]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,3 +32,4 @@ jobs:
         with:
           name: Nabatati-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
