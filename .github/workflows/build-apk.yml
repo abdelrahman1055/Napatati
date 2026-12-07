@@ -34,10 +34,28 @@ jobs:
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
           echo "APK_PATH=$APK"
           echo "APK_SIZE=$(stat -c%s "$APK")"
-          sha256sum "$APK" | tee apk-sha256.txt
+          sha256sum "$APK"
+      - name: Install and launch on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot
+          script: |
+            set -x
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm list packages | grep nabatati
+            adb logcat -c
+            adb shell am start -W -n com.aistudio.nabatati.xkmqpz.v4/com.example.MainActivity
+            sleep 10
+            adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -3
+            adb logcat -d -v brief | grep -E 'FATAL EXCEPTION|E AndroidRuntime' | head -20 || echo NO_FATAL_IN_LOGCAT
+            adb shell pidof com.aistudio.nabatati.xkmqpz.v4 && echo APP_PROCESS_RUNNING
+            adb exec-out screencap -p > /tmp/app-screen.png || true
+            ls -l /tmp/app-screen.png || true
       - uses: actions/upload-artifact@v4
         with:
           name: Nabatati-debug-apk
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            apk-sha256.txt
+          path: app/build/outputs/apk/debug/*.apk
