@@ -75,7 +75,8 @@ data class LibraryPlant(
     val pestsAndTreatment: LocalizedText,
     val quickTip: LocalizedText,
     val lowWater: Boolean,
-    val dominantColorHex: Long
+    val dominantColorHex: Long,
+    val imageAsset: String? = null
 ) {
     val needsDirectSun: Boolean
         get() = sunRequirement == SunRequirement.FULL_SUN

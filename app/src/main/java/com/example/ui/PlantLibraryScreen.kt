@@ -65,12 +65,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.data.LibraryPlant
 import com.example.data.PlantLibraryCategory
 import com.example.data.PlantTipsCatalog
@@ -89,7 +94,8 @@ fun PlantLibraryScreen(
     onAddPlantFromLibrary: (LibraryPlant) -> Unit,
     onOpenProblemsForPlant: (String) -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    imageAssetMap: Map<String, String> = emptyMap()
 ) {
     BackHandler { onBack() }
 
@@ -284,6 +290,7 @@ fun PlantLibraryScreen(
                         items(filteredPlants, key = { it.id }) { plant ->
                             LibraryPlantCard(
                                 plant = plant,
+                                imageFilename = imageAssetMap[plant.id] ?: plant.imageAsset,
                                 language = language,
                                 strings = strings,
                                 currentSeason = currentSeason,
@@ -306,6 +313,7 @@ fun PlantLibraryScreen(
         ) {
             LibraryPlantDetailSheet(
                 plant = plant,
+                imageFilename = imageAssetMap[plant.id] ?: plant.imageAsset,
                 language = language,
                 strings = strings,
                 currentSeason = currentSeason,
@@ -326,6 +334,7 @@ fun PlantLibraryScreen(
 @Composable
 private fun LibraryPlantCard(
     plant: LibraryPlant,
+    imageFilename: String?,
     language: AppLanguage,
     strings: AppStrings,
     currentSeason: Season,
@@ -357,15 +366,17 @@ private fun LibraryPlantCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
+            LibraryPlantAvatar(
+                plant = plant,
+                imageFilename = imageFilename,
+                plantName = plant.name.get(language),
+                accentColor = accentColor,
+                backgroundAlpha = 0.14f,
+                emojiSize = 28.sp,
                 modifier = Modifier
                     .size(56.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(accentColor.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = plant.icon, fontSize = 28.sp)
-            }
+            )
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -435,6 +446,7 @@ private fun LibraryPlantCard(
 @Composable
 private fun LibraryPlantDetailSheet(
     plant: LibraryPlant,
+    imageFilename: String?,
     language: AppLanguage,
     strings: AppStrings,
     currentSeason: Season,
@@ -454,15 +466,17 @@ private fun LibraryPlantDetailSheet(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Box(
+            LibraryPlantAvatar(
+                plant = plant,
+                imageFilename = imageFilename,
+                plantName = plant.name.get(language),
+                accentColor = accentColor,
+                backgroundAlpha = 0.16f,
+                emojiSize = 32.sp,
                 modifier = Modifier
                     .size(64.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(accentColor.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = plant.icon, fontSize = 32.sp)
-            }
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = plant.name.get(language),
@@ -661,4 +675,44 @@ private fun categoryLabel(strings: AppStrings, category: PlantLibraryCategory): 
     PlantLibraryCategory.FRUITS -> strings.libraryCatFruits
     PlantLibraryCategory.SUCCULENTS -> strings.libraryCatSucculents
     PlantLibraryCategory.ROSES -> strings.libraryCatRoses
+}
+
+@Composable
+private fun LibraryPlantAvatar(
+    plant: LibraryPlant,
+    imageFilename: String?,
+    plantName: String,
+    accentColor: Color,
+    backgroundAlpha: Float,
+    emojiSize: TextUnit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val resolvedAssetFile = remember(imageFilename) {
+        imageFilename?.trim()?.takeIf { it.isNotEmpty() }
+    }
+    var loadState by remember(plant.id, resolvedAssetFile) { mutableStateOf(0) } // 0=idle/loading, 1=loaded, -1=failed
+    val canAttemptAssetLoad = resolvedAssetFile != null && loadState != -1
+
+    Box(
+        modifier = modifier.background(accentColor.copy(alpha = backgroundAlpha)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (!canAttemptAssetLoad || loadState != 1) {
+            Text(text = plant.icon, fontSize = emojiSize)
+        }
+        if (canAttemptAssetLoad && resolvedAssetFile != null) {
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data("file:///android_asset/$resolvedAssetFile")
+                    .crossfade(true)
+                    .build(),
+                contentDescription = plantName,
+                contentScale = ContentScale.Crop,
+                onSuccess = { loadState = 1 },
+                onError = { loadState = -1 },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
 }

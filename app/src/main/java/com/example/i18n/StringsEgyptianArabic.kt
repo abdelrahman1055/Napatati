@@ -142,8 +142,8 @@ internal fun egyptianArabicStrings() = AppStrings(
     aiErrorNetwork = "مفيش نت دلوقتي. اتأكد من الشبكة واضغط «حاول تاني».",
     aiErrorUnreadableImage = "معرفناش نقرأ الصورة دي. اختار صورة تانية واضحة.",
     aiErrorBadResponse = "النتيجة مرجعتش كاملة المرة دي. اضغط «حاول تاني».",
-    aiErrorMissingKey = "مفتاح خدمة الذكاء الاصطناعي لسه مش متضاف في الإعدادات السرية للمشروع.",
-    aiErrorGeneric = "معرفناش نحلل الصورة دلوقتي. اضغط «حاول تاني».",
+    aiErrorMissingKey = "ميزة التحليل بالذكاء الاصطناعي اختيارية ومحتاجة مفتاح شخصي في الإعدادات. كل ميزات التطبيق الأوفلاين شغالة عادي.",
+    aiErrorGeneric = "معرفناش نحلل الصورة دلوقتي. اضغط «حاول تاني» أو استخدم دليل المشاكل أوفلاين.",
 
     diagnosisHistoryTitle = "سجل التشخيص",
     identificationHistoryTitle = "سجل التعرف على النباتات",
@@ -345,5 +345,26 @@ internal fun egyptianArabicStrings() = AppStrings(
         backupReplaceConfirmMessage = "تحذير: الاستبدال هيمسح كل النباتات والسجلات والصور الحالية ويستبدلها بالملف ده. متأكد إنك عايز تكمل؟",
         backupRestoredSnackbar = "تم استيراد البيانات بنجاح",
         backupChooseExportTitle = "تصدير ملف JSON"
+    ),
+
+    aiOptionalGroup = AiOptionalStrings(
+        settingsAiSection = "الذكاء الاصطناعي (اختياري)",
+        settingsAiOptionalDesc = "ميزات «تعرّف» و«تشخيص» بالصورة اختيارية تماماً. لو مفتاح الخدمة مش موجود أو خلصت الحصة المجانية، باقي التطبيق (المكتبة، دليل المشاكل، التقويم والسجلات) شغال بدون إنترنت.",
+        settingsAiConfiguredPersonal = "الحالة: تم ضبط مفتاح شخصي محلي على الجهاز",
+        settingsAiConfiguredSecrets = "الحالة: تم ضبط المفتاح من إعدادات البناء",
+        settingsAiNotConfigured = "الحالة: غير مضبوط (يعمل التطبيق بالكامل أوفلاين)",
+        settingsAiKeyHint = "أدخل مفتاح الخدمة الشخصي (اختياري)",
+        settingsAiSaveKey = "حفظ المفتاح محلياً",
+        settingsAiClearKey = "مسح المفتاح المحلي",
+        settingsAiKeySavedSnackbar = "تم حفظ المفتاح الشخصي محلياً",
+        settingsAiKeyClearedSnackbar = "تم مسح المفتاح الشخصي المحلي",
+        settingsAiSecurityNote = "ملاحظة أمنية: هذا الخيار مخصص للاستخدام الشخصي فقط؛ ولا يُضاف المفتاح إلى ملفات النسخ الاحتياطي.",
+        labelConfidenceLevel = "درجة الثقة",
+        labelDifferentialCauses = "الاحتمالات المرجّحة للأسباب",
+        labelSafetyPrecaution = "إجراء أمان واحتياط",
+        labelPossibleAlternatives = "احتمالات أخرى محتملة",
+        aiErrorQuotaExhausted = "خلصت الحصة المجانية المؤقتة لخدمة التحليل أو فيه ضغط طلبات. استنى شوية وجرّب تاني أو افتح دليل المشاكل أوفلاين.",
+        aiErrorInvalidKey = "مفتاح الخدمة غير صالح أو غير مفعّل. راجع المفتاح من الإعدادات أو كمّل استخدام التطبيق أوفلاين.",
+        aiErrorBlurryImage = "الصورة مهزوزة أو الإضاءة ضعيفة جداً للتأكد من الحالة. صوّر عن قرب في نور واضح وجرّب تاني."
     )
 )

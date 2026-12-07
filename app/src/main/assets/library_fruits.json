@@ -1,6 +1,6 @@
 [
   {
-    "id": "p086", "category": "FRUITS", "icon": "🍋", "sci": "Citrus aurantifolia",
+    "id": "p086", "imageAsset": "p086.webp", "category": "FRUITS", "icon": "🍋", "sci": "Citrus aurantifolia",
     "name": {"arEg": "ليمون بنزهير", "arStd": "ليمون بلدي (بنزهير)", "en": "Key Lime (Egyptian Lemon)"},
     "kw": ["ليمون", "لمون", "بنزهير", "lemon", "lime"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 7},
@@ -18,7 +18,7 @@
     "lowWater": false, "color": "FFFBC02D"
   },
   {
-    "id": "p087", "category": "FRUITS", "icon": "🍊", "sci": "Citrus × microcarpa",
+    "id": "p087", "imageAsset": "p087.webp", "category": "FRUITS", "icon": "🍊", "sci": "Citrus × microcarpa",
     "name": {"arEg": "كومكوات وبرتقال قزمي", "arStd": "برتقال قزمي (كومكوات)", "en": "Kumquat & Calamondin"},
     "kw": ["كومكوات", "برتقال زينة", "كمكوات", "kumquat", "calamondin"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 6},
@@ -36,7 +36,7 @@
     "lowWater": false, "color": "FFEF6C00"
   },
   {
-    "id": "p088", "category": "FRUITS", "icon": "🌿", "sci": "Ficus carica",
+    "id": "p088", "imageAsset": "p088.webp", "category": "FRUITS", "icon": "🌿", "sci": "Ficus carica",
     "name": {"arEg": "تين برشومي", "arStd": "تين شائع", "en": "Common Fig"},
     "kw": ["تين", "تين سلطاني", "fig"],
     "water": {"sp": 4, "su": 2, "au": 5, "wi": 10},
@@ -54,7 +54,7 @@
     "lowWater": true, "color": "FF6A1B9A"
   },
   {
-    "id": "p089", "category": "FRUITS", "icon": "🥭", "sci": "Mangifera indica",
+    "id": "p089", "imageAsset": "p089.webp", "category": "FRUITS", "icon": "🥭", "sci": "Mangifera indica",
     "name": {"arEg": "مانجو", "arStd": "مانجو", "en": "Mango"},
     "kw": ["مانجة", "عويسي", "زبدية", "mango"],
     "water": {"sp": 4, "su": 3, "au": 5, "wi": 10},
@@ -72,7 +72,7 @@
     "lowWater": true, "color": "FFFF8F00"
   },
   {
-    "id": "p090", "category": "FRUITS", "icon": "🍐", "sci": "Psidium guajava",
+    "id": "p090", "imageAsset": "p090.webp", "category": "FRUITS", "icon": "🍐", "sci": "Psidium guajava",
     "name": {"arEg": "جوافة", "arStd": "جوافة", "en": "Guava"},
     "kw": ["جوافة بلدي", "جوافة حمراء", "guava"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 8},
@@ -90,7 +90,7 @@
     "lowWater": false, "color": "FF8BC34A"
   },
   {
-    "id": "p091", "category": "FRUITS", "icon": "🔴", "sci": "Punica granatum",
+    "id": "p091", "imageAsset": "p091.webp", "category": "FRUITS", "icon": "🔴", "sci": "Punica granatum",
     "name": {"arEg": "رمان", "arStd": "رمان", "en": "Pomegranate"},
     "kw": ["رمان منفلوطي", "pomegranate"],
     "water": {"sp": 4, "su": 3, "au": 5, "wi": 12},
@@ -108,7 +108,7 @@
     "lowWater": true, "color": "FFB71C1C"
   },
   {
-    "id": "p092", "category": "FRUITS", "icon": "🍇", "sci": "Vitis vinifera",
+    "id": "p092", "imageAsset": "p092.webp", "category": "FRUITS", "icon": "🍇", "sci": "Vitis vinifera",
     "name": {"arEg": "عنب", "arStd": "عنب", "en": "Grapevine"},
     "kw": ["عنب بناتي", "عنب أحمر", "grape"],
     "water": {"sp": 3, "su": 2, "au": 5, "wi": 12},
@@ -126,7 +126,7 @@
     "lowWater": true, "color": "FF6A1B9A"
   },
   {
-    "id": "p093", "category": "FRUITS", "icon": "🫒", "sci": "Olea europaea",
+    "id": "p093", "imageAsset": "p093.webp", "category": "FRUITS", "icon": "🫒", "sci": "Olea europaea",
     "name": {"arEg": "زيتون", "arStd": "زيتون", "en": "Olive Tree"},
     "kw": ["زيتون تفاحي", "كلاماتا", "olive"],
     "water": {"sp": 5, "su": 4, "au": 7, "wi": 14},
@@ -144,7 +144,7 @@
     "lowWater": true, "color": "FF558B2F"
   },
   {
-    "id": "p094", "category": "FRUITS", "icon": "🍌", "sci": "Musa acuminata",
+    "id": "p094", "imageAsset": "p094.webp", "category": "FRUITS", "icon": "🍌", "sci": "Musa acuminata",
     "name": {"arEg": "موز", "arStd": "موز", "en": "Banana Plant"},
     "kw": ["موز بلدي", "موز قزمي", "banana"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 6},
@@ -162,7 +162,7 @@
     "lowWater": false, "color": "FFFBC02D"
   },
   {
-    "id": "p095", "category": "FRUITS", "icon": "🫐", "sci": "Morus nigra",
+    "id": "p095", "imageAsset": "p095.webp", "category": "FRUITS", "icon": "🫐", "sci": "Morus nigra",
     "name": {"arEg": "توت بلدي", "arStd": "توت", "en": "Mulberry"},
     "kw": ["توت أسود", "توت أبيض", "mulberry"],
     "water": {"sp": 3, "su": 2, "au": 5, "wi": 12},
@@ -180,7 +180,7 @@
     "lowWater": false, "color": "FF4A148C"
   },
   {
-    "id": "p096", "category": "FRUITS", "icon": "🍊", "sci": "Citrus reticulata",
+    "id": "p096", "imageAsset": "p096.webp", "category": "FRUITS", "icon": "🍊", "sci": "Citrus reticulata",
     "name": {"arEg": "يوسفي", "arStd": "يوسفي (مندرين)", "en": "Mandarin Orange"},
     "kw": ["يوسفي بلدي", "سفندي", "mandarin", "tangerine"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 7},
@@ -198,7 +198,7 @@
     "lowWater": false, "color": "FFF57C00"
   },
   {
-    "id": "p097", "category": "FRUITS", "icon": "🍊", "sci": "Citrus sinensis",
+    "id": "p097", "imageAsset": "p097.webp", "category": "FRUITS", "icon": "🍊", "sci": "Citrus sinensis",
     "name": {"arEg": "برتقال سكري وبصرة", "arStd": "برتقال", "en": "Sweet Orange"},
     "kw": ["برتقان", "برتقال بصرة", "orange"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 7},
@@ -216,7 +216,7 @@
     "lowWater": false, "color": "FFEF6C00"
   },
   {
-    "id": "p098", "category": "FRUITS", "icon": "🥭", "sci": "Carica papaya",
+    "id": "p098", "imageAsset": "p098.webp", "category": "FRUITS", "icon": "🥭", "sci": "Carica papaya",
     "name": {"arEg": "بابايا", "arStd": "بابايا", "en": "Papaya"},
     "kw": ["باباي", "باباظ", "papaya"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 6},
@@ -234,7 +234,7 @@
     "lowWater": false, "color": "FFFF9800"
   },
   {
-    "id": "p099", "category": "FRUITS", "icon": "🍐", "sci": "Annona squamosa",
+    "id": "p099", "imageAsset": "p099.webp", "category": "FRUITS", "icon": "🍐", "sci": "Annona squamosa",
     "name": {"arEg": "قشطة بلدي", "arStd": "قشطة (شيريمويا)", "en": "Custard Apple (Sugar Apple)"},
     "kw": ["قشطة", "قشطة عبد الرازق", "custard apple", "sugar apple"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 9},
@@ -252,7 +252,7 @@
     "lowWater": false, "color": "FF689F38"
   },
   {
-    "id": "p100", "category": "FRUITS", "icon": "🍅", "sci": "Diospyros kaki",
+    "id": "p100", "imageAsset": "p100.webp", "category": "FRUITS", "icon": "🍅", "sci": "Diospyros kaki",
     "name": {"arEg": "كاكا", "arStd": "كاكا (خرما)", "en": "Persimmon (Kaki)"},
     "kw": ["كاكا", "كاكي", "persimmon", "kaki"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 10},
@@ -270,7 +270,7 @@
     "lowWater": false, "color": "FFFF6D00"
   },
   {
-    "id": "p101", "category": "FRUITS", "icon": "🍑", "sci": "Prunus persica",
+    "id": "p101", "imageAsset": "p101.webp", "category": "FRUITS", "icon": "🍑", "sci": "Prunus persica",
     "name": {"arEg": "خوخ", "arStd": "خوخ (دراق)", "en": "Peach"},
     "kw": ["خوخ سكري", "peach"],
     "water": {"sp": 3, "su": 2, "au": 5, "wi": 10},
@@ -288,7 +288,7 @@
     "lowWater": false, "color": "FFFB8C00"
   },
   {
-    "id": "p102", "category": "FRUITS", "icon": "🍑", "sci": "Prunus armeniaca",
+    "id": "p102", "imageAsset": "p102.webp", "category": "FRUITS", "icon": "🍑", "sci": "Prunus armeniaca",
     "name": {"arEg": "مشمش", "arStd": "مشمش", "en": "Apricot"},
     "kw": ["مشمش حموي", "العمار", "apricot"],
     "water": {"sp": 3, "su": 2, "au": 5, "wi": 10},
@@ -306,7 +306,7 @@
     "lowWater": false, "color": "FFFFA726"
   },
   {
-    "id": "p103", "category": "FRUITS", "icon": "🥭", "sci": "Eriobotrya japonica",
+    "id": "p103", "imageAsset": "p103.webp", "category": "FRUITS", "icon": "🥭", "sci": "Eriobotrya japonica",
     "name": {"arEg": "بشملة", "arStd": "أسكدنيا (بشملة)", "en": "Loquat"},
     "kw": ["اسكدنيا", "بشمله", "loquat"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 6},
@@ -324,7 +324,7 @@
     "lowWater": false, "color": "FFFFB300"
   },
   {
-    "id": "p104", "category": "FRUITS", "icon": "🟣", "sci": "Passiflora edulis",
+    "id": "p104", "imageAsset": "p104.webp", "category": "FRUITS", "icon": "🟣", "sci": "Passiflora edulis",
     "name": {"arEg": "باشن فروت", "arStd": "فاكهة العاطفة (باشن فروت)", "en": "Passion Fruit"},
     "kw": ["باشن فروت", "ماراكويا", "passion fruit"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 5},
@@ -342,7 +342,7 @@
     "lowWater": false, "color": "FF6A1B9A"
   },
   {
-    "id": "p105", "category": "FRUITS", "icon": "🫐", "sci": "Physalis peruviana",
+    "id": "p105", "imageAsset": "p105.webp", "category": "FRUITS", "icon": "🫐", "sci": "Physalis peruviana",
     "name": {"arEg": "حرنكش", "arStd": "حرنكش (الكرز الذهبي)", "en": "Cape Gooseberry (Harankash)"},
     "kw": ["حرنكش", "cape gooseberry", "physalis"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 6},

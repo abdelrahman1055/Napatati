@@ -147,6 +147,27 @@ data class BackupStrings(
     val backupChooseExportTitle: String
 )
 
+data class AiOptionalStrings(
+    val settingsAiSection: String,
+    val settingsAiOptionalDesc: String,
+    val settingsAiConfiguredPersonal: String,
+    val settingsAiConfiguredSecrets: String,
+    val settingsAiNotConfigured: String,
+    val settingsAiKeyHint: String,
+    val settingsAiSaveKey: String,
+    val settingsAiClearKey: String,
+    val settingsAiKeySavedSnackbar: String,
+    val settingsAiKeyClearedSnackbar: String,
+    val settingsAiSecurityNote: String,
+    val labelConfidenceLevel: String,
+    val labelDifferentialCauses: String,
+    val labelSafetyPrecaution: String,
+    val labelPossibleAlternatives: String,
+    val aiErrorQuotaExhausted: String,
+    val aiErrorInvalidKey: String,
+    val aiErrorBlurryImage: String
+)
+
 data class AppStrings(
     val language: AppLanguage,
     val appName: String,
@@ -359,7 +380,8 @@ data class AppStrings(
     val problemsGroup: ProblemsStrings,
     val calendarGroup: CalendarStrings,
     val themeGroup: ThemeAppearanceStrings,
-    val backupGroup: BackupStrings
+    val backupGroup: BackupStrings,
+    val aiOptionalGroup: AiOptionalStrings
 ) {
     // Offline Plant Library delegations
     val libraryTitle: String get() = libraryGroup.libraryTitle
@@ -500,6 +522,26 @@ data class AppStrings(
     val backupReplaceConfirmMessage: String get() = backupGroup.backupReplaceConfirmMessage
     val backupRestoredSnackbar: String get() = backupGroup.backupRestoredSnackbar
     val backupChooseExportTitle: String get() = backupGroup.backupChooseExportTitle
+
+    // Optional AI & enhanced diagnosis delegations
+    val settingsAiSection: String get() = aiOptionalGroup.settingsAiSection
+    val settingsAiOptionalDesc: String get() = aiOptionalGroup.settingsAiOptionalDesc
+    val settingsAiConfiguredPersonal: String get() = aiOptionalGroup.settingsAiConfiguredPersonal
+    val settingsAiConfiguredSecrets: String get() = aiOptionalGroup.settingsAiConfiguredSecrets
+    val settingsAiNotConfigured: String get() = aiOptionalGroup.settingsAiNotConfigured
+    val settingsAiKeyHint: String get() = aiOptionalGroup.settingsAiKeyHint
+    val settingsAiSaveKey: String get() = aiOptionalGroup.settingsAiSaveKey
+    val settingsAiClearKey: String get() = aiOptionalGroup.settingsAiClearKey
+    val settingsAiKeySavedSnackbar: String get() = aiOptionalGroup.settingsAiKeySavedSnackbar
+    val settingsAiKeyClearedSnackbar: String get() = aiOptionalGroup.settingsAiKeyClearedSnackbar
+    val settingsAiSecurityNote: String get() = aiOptionalGroup.settingsAiSecurityNote
+    val labelConfidenceLevel: String get() = aiOptionalGroup.labelConfidenceLevel
+    val labelDifferentialCauses: String get() = aiOptionalGroup.labelDifferentialCauses
+    val labelSafetyPrecaution: String get() = aiOptionalGroup.labelSafetyPrecaution
+    val labelPossibleAlternatives: String get() = aiOptionalGroup.labelPossibleAlternatives
+    val aiErrorQuotaExhausted: String get() = aiOptionalGroup.aiErrorQuotaExhausted
+    val aiErrorInvalidKey: String get() = aiOptionalGroup.aiErrorInvalidKey
+    val aiErrorBlurryImage: String get() = aiOptionalGroup.aiErrorBlurryImage
 
     companion object {
         fun forLanguage(language: AppLanguage): AppStrings = when (language) {

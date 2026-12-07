@@ -304,7 +304,9 @@ class PlantRepository(
     }
 
     suspend fun clearDiagnosisHistory() {
+        val items = diagnosisHistoryDao.getAllOnce()
         diagnosisHistoryDao.deleteAll()
+        items.forEach { photoStorage.deleteHistoryPhoto(it.photoPath) }
     }
 
     // --- Identification History ---
@@ -345,13 +347,19 @@ class PlantRepository(
     }
 
     suspend fun clearIdentificationHistory() {
+        val items = identificationHistoryDao.getAllOnce()
         identificationHistoryDao.deleteAll()
+        items.forEach { photoStorage.deleteHistoryPhoto(it.photoPath) }
     }
 
     suspend fun clearAllHistoriesAndPhotos() {
         diagnosisHistoryDao.deleteAll()
         identificationHistoryDao.deleteAll()
         photoStorage.clearAllHistoryPhotos()
+    }
+
+    suspend fun cleanupStaleTempCache() {
+        photoStorage.cleanupOldCameraTempFiles()
     }
 
     // --- Backup Read / Restore Helpers ---

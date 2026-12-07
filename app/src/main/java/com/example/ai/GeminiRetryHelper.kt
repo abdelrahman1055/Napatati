@@ -3,10 +3,11 @@ package com.example.ai
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.util.Base64
 import android.util.Log
-import com.example.BuildConfig
 import com.example.i18n.AppStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -41,38 +42,98 @@ data class EncodedImageData(
 )
 
 class UnreadableImageException : IllegalArgumentException()
+class BlurryOrUnclearImageException : IllegalArgumentException()
 class EmptyAiResponseException : IllegalStateException()
 class MissingApiKeyException : IllegalStateException()
+class InvalidApiKeyException(message: String = "Invalid API key") : IOException(message)
+class QuotaExhaustedException(message: String = "Quota exhausted") : IOException(message)
 class GeminiHttpException(val statusCode: Int, message: String) : IOException(message)
 
 object GeminiRetryHelper {
 
     private const val TAG = "GeminiDirectClient"
     private val requestMutex = Mutex()
+    private val apiKeyPattern = Regex("AIza[0-9A-Za-z_\\-]{20,}")
+    private val queryKeyPattern = Regex("([?&]key=)[^&\\s]+", RegexOption.IGNORE_CASE)
 
     private val highDemandKeywords = listOf(
         "503",
-        "429",
         "high demand",
         "overloaded",
         "service unavailable",
         "unavailable",
-        "resource exhausted",
-        "resource_exhausted",
-        "too many requests",
         "spikes in demand",
         "try again later",
         "model is overloaded",
-        "rate limit",
         "capacity",
         "busy"
     )
+
+    private val quotaKeywords = listOf(
+        "429",
+        "quota",
+        "resource exhausted",
+        "resource_exhausted",
+        "too many requests",
+        "rate limit",
+        "rate_limit"
+    )
+
+    private val invalidKeyKeywords = listOf(
+        "api key not valid",
+        "api_key_invalid",
+        "invalid api key",
+        "permission denied",
+        "unauthenticated"
+    )
+
+    fun redactSecrets(text: String?, activeKey: String? = null): String {
+        if (text.isNullOrBlank()) return ""
+        var sanitized = text
+        val trimmedKey = activeKey?.trim().orEmpty()
+        if (trimmedKey.length >= 6) {
+            sanitized = sanitized.replace(trimmedKey, "[REDACTED]")
+        }
+        sanitized = apiKeyPattern.replace(sanitized, "[REDACTED_KEY]")
+        sanitized = queryKeyPattern.replace(sanitized, "$1[REDACTED]")
+        return sanitized
+    }
+
+    fun isQuotaExhaustedError(error: Throwable): Boolean {
+        var current: Throwable? = error
+        var depth = 0
+        while (current != null && depth < 8) {
+            if (current is QuotaExhaustedException) return true
+            if (current is GeminiHttpException && current.statusCode == 429) return true
+            val msg = current.message.orEmpty().lowercase()
+            if (quotaKeywords.any { msg.contains(it) }) return true
+            current = current.cause
+            depth++
+        }
+        return false
+    }
+
+    fun isInvalidApiKeyError(error: Throwable): Boolean {
+        var current: Throwable? = error
+        var depth = 0
+        while (current != null && depth < 8) {
+            if (current is InvalidApiKeyException) return true
+            if (current is GeminiHttpException && (current.statusCode == 401 || current.statusCode == 403)) {
+                return true
+            }
+            val msg = current.message.orEmpty().lowercase()
+            if (invalidKeyKeywords.any { msg.contains(it) }) return true
+            current = current.cause
+            depth++
+        }
+        return false
+    }
 
     fun isHighDemandOrOverloadedError(error: Throwable): Boolean {
         var current: Throwable? = error
         var depth = 0
         while (current != null && depth < 8) {
-            if (current is GeminiHttpException && (current.statusCode == 503 || current.statusCode == 429)) {
+            if (current is GeminiHttpException && current.statusCode == 503) {
                 return true
             }
             val msg = current.message.orEmpty().lowercase()
@@ -120,11 +181,15 @@ object GeminiRetryHelper {
                 lastError = e
                 runCatching { Log.w(TAG, "Model $modelName timed out after ${perModelTimeoutMs}ms") }
             } catch (e: Throwable) {
-                if (e is MissingApiKeyException || e is UnreadableImageException) {
+                if (e is MissingApiKeyException ||
+                    e is InvalidApiKeyException ||
+                    e is UnreadableImageException ||
+                    e is BlurryOrUnclearImageException
+                ) {
                     throw e
                 }
                 lastError = e
-                runCatching { Log.w(TAG, "Model $modelName failed: ${e.message}") }
+                runCatching { Log.w(TAG, "Model $modelName failed: ${redactSecrets(e.message)}") }
             }
         }
 
@@ -143,6 +208,22 @@ object GeminiRetryHelper {
         val targetW = (width * scale).roundToInt().coerceAtLeast(1)
         val targetH = (height * scale).roundToInt().coerceAtLeast(1)
         return targetW to targetH
+    }
+
+    fun computeInSampleSize(
+        outWidth: Int,
+        outHeight: Int,
+        maxDimension: Int = GeminiModelConfig.MAX_IMAGE_DIMENSION_PX
+    ): Int {
+        if (outWidth <= 0 || outHeight <= 0 || maxDimension <= 0) return 1
+        var sampleSize = 1
+        while (
+            (outWidth / sampleSize) > maxDimension * 2 ||
+            (outHeight / sampleSize) > maxDimension * 2
+        ) {
+            sampleSize *= 2
+        }
+        return sampleSize.coerceAtLeast(1)
     }
 
     fun sha256Hex(bytes: ByteArray): String {
@@ -188,53 +269,110 @@ object GeminiRetryHelper {
             if (smallestBytes == null || bytes.size < smallestBytes.size) {
                 smallestBytes = bytes
             }
-            if (bytes.size < maxBytes) {
+            if (bytes.size <= maxBytes) {
                 return bytes
             }
         }
         return smallestBytes ?: ByteArray(0)
     }
 
+    private fun readExifOrientation(context: Context, uri: Uri): Int {
+        return runCatching {
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                ExifInterface(stream).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+                )
+            } ?: ExifInterface.ORIENTATION_NORMAL
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+    }
+
+    private fun rotateBitmapIfNeeded(bitmap: Bitmap, orientation: Int): Bitmap {
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                matrix.postRotate(90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.postRotate(270f)
+                matrix.postScale(-1f, 1f)
+            }
+            else -> return bitmap
+        }
+        return runCatching {
+            val transformed = Bitmap.createBitmap(
+                bitmap,
+                0,
+                0,
+                bitmap.width,
+                bitmap.height,
+                matrix,
+                true
+            )
+            if (transformed !== bitmap && !bitmap.isRecycled) {
+                bitmap.recycle()
+            }
+            transformed
+        }.getOrDefault(bitmap)
+    }
+
+    /**
+     * Memory-safe two-pass image decoding:
+     * 1) Reads only image bounds via stream (avoids loading raw multi-megabyte byte array into heap).
+     * 2) Reads EXIF orientation and decodes subsampled RGB_565 bitmap.
+     * 3) Normalizes rotation, scales to <= 1024px, compresses <= 500KB, and computes SHA-256.
+     */
     suspend fun encodeImageWithHash(
         context: Context,
         uri: Uri,
         maxDimension: Int = GeminiModelConfig.MAX_IMAGE_DIMENSION_PX
     ): EncodedImageData = withContext(Dispatchers.IO) {
-        val rawBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw UnreadableImageException()
-
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+        val boundsRead = context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, bounds)
+            true
+        } ?: false
+
+        if (!boundsRead || bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             throw UnreadableImageException()
         }
 
-        var sampleSize = 1
-        while (
-            bounds.outWidth / sampleSize > maxDimension * 2 ||
-            bounds.outHeight / sampleSize > maxDimension * 2
-        ) {
-            sampleSize *= 2
-        }
+        val sampleSize = computeInSampleSize(bounds.outWidth, bounds.outHeight, maxDimension)
+        val orientation = readExifOrientation(context, uri)
 
-        val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        val decoded = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOptions)
-            ?: throw UnreadableImageException()
+        val decodeOptions = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+            inPreferredConfig = Bitmap.Config.RGB_565
+        }
+        val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, decodeOptions)
+        } ?: throw UnreadableImageException()
+
+        val normalizedBitmap = rotateBitmapIfNeeded(decoded, orientation)
 
         try {
             val compressedBytes = compressBitmapUnderMaxBytes(
-                source = decoded,
+                source = normalizedBitmap,
                 maxBytes = GeminiModelConfig.MAX_UPLOAD_IMAGE_BYTES,
                 initialMaxDim = maxDimension,
                 initialQuality = GeminiModelConfig.JPEG_QUALITY
             )
+            if (compressedBytes.isEmpty()) {
+                throw UnreadableImageException()
+            }
             EncodedImageData(
                 base64Jpeg = Base64.encodeToString(compressedBytes, Base64.NO_WRAP),
                 sha256 = sha256Hex(compressedBytes)
             )
         } finally {
-            if (!decoded.isRecycled) {
-                decoded.recycle()
+            if (!normalizedBitmap.isRecycled) {
+                normalizedBitmap.recycle()
             }
         }
     }
@@ -243,15 +381,14 @@ object GeminiRetryHelper {
         modelName: String,
         prompt: String,
         imageBase64Jpeg: String,
-        responseSchema: JSONObject
+        responseSchema: JSONObject,
+        context: Context? = null
     ): String = withContext(Dispatchers.IO) {
-        val apiKey = BuildConfig.GEMINI_API_KEY.trim()
-        if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
-            throw MissingApiKeyException()
-        }
+        val apiKey = LocalAiKeyStore.getEffectiveApiKey(context)
+            ?: throw MissingApiKeyException()
 
         val endpoint = URL(
-            "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
+            "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
         )
 
         val requestPayload = JSONObject().apply {
@@ -292,6 +429,7 @@ object GeminiRetryHelper {
             readTimeout = 25_000
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+            setRequestProperty("x-goog-api-key", apiKey)
         }
 
         try {
@@ -305,10 +443,21 @@ object GeminiRetryHelper {
             } else {
                 val errBody = connection.errorStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     .orEmpty()
-                val extractedMsg = runCatching {
-                    JSONObject(errBody).optJSONObject("error")?.optString("message")
-                }.getOrNull().orEmpty()
-                throw GeminiHttpException(code, "HTTP $code: $extractedMsg")
+                val extractedMsg = redactSecrets(
+                    runCatching {
+                        JSONObject(errBody).optJSONObject("error")?.optString("message")
+                    }.getOrNull(),
+                    activeKey = apiKey
+                )
+                when {
+                    code == 401 || code == 403 || invalidKeyKeywords.any {
+                        extractedMsg.lowercase().contains(it)
+                    } -> throw InvalidApiKeyException("HTTP $code: $extractedMsg")
+                    code == 429 || quotaKeywords.any {
+                        extractedMsg.lowercase().contains(it)
+                    } -> throw QuotaExhaustedException("HTTP $code: $extractedMsg")
+                    else -> throw GeminiHttpException(code, "HTTP $code: $extractedMsg")
+                }
             }
 
             val root = JSONObject(responseText)
@@ -316,7 +465,7 @@ object GeminiRetryHelper {
                 ?: throw EmptyAiResponseException()
             val firstCandidate = candidates.optJSONObject(0)
                 ?: throw EmptyAiResponseException()
-            val parts = firstCandidate.optJSONObject("content")?.optJSONArray("parts")
+            val parts = firstCandidate.optJSONObject("content")?.optArrayOrNull("parts")
                 ?: throw EmptyAiResponseException()
             val text = parts.optJSONObject(0)?.optString("text")?.trim()
             if (text.isNullOrBlank()) {
@@ -328,12 +477,23 @@ object GeminiRetryHelper {
         }
     }
 
+    private fun JSONObject.optArrayOrNull(name: String): JSONArray? = optJSONArray(name)
+
     fun toLocalizedErrorMessage(strings: AppStrings, error: Throwable): String {
         if (hasCause<MissingApiKeyException>(error)) {
             return strings.aiErrorMissingKey
         }
+        if (isInvalidApiKeyError(error)) {
+            return strings.aiErrorInvalidKey
+        }
+        if (hasCause<BlurryOrUnclearImageException>(error)) {
+            return strings.aiErrorBlurryImage
+        }
         if (hasCause<UnreadableImageException>(error)) {
             return strings.aiErrorUnreadableImage
+        }
+        if (isQuotaExhaustedError(error)) {
+            return strings.aiErrorQuotaExhausted
         }
         if (isHighDemandOrOverloadedError(error)) {
             return strings.aiErrorHighDemand
@@ -347,7 +507,10 @@ object GeminiRetryHelper {
         if (hasCause<UnknownHostException>(error) ||
             hasCause<ConnectException>(error) ||
             hasCause<NoRouteToHostException>(error) ||
-            (hasCause<IOException>(error) && !hasCause<GeminiHttpException>(error)) ||
+            (hasCause<IOException>(error) &&
+                !hasCause<GeminiHttpException>(error) &&
+                !hasCause<InvalidApiKeyException>(error) &&
+                !hasCause<QuotaExhaustedException>(error)) ||
             containsMessageToken(
                 error,
                 "unable to resolve host",

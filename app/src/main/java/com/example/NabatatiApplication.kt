@@ -62,6 +62,10 @@ class NabatatiApplication : Application(), Configuration.Provider {
             runCatching {
                 reminderPreferences.ensureFirstLaunchRecorded()
                 plantRepository.ensureTipsSeeded()
+                plantRepository.cleanupStaleTempCache()
+                database.aiAnalysisCacheDao().deleteOlderThan(
+                    System.currentTimeMillis() - com.example.ai.AiCachePolicy.IDENTIFY_TTL_MS
+                )
                 ReminderScheduler.rescheduleAll(this@NabatatiApplication)
             }
         }

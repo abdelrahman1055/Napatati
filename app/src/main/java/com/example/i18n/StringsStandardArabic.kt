@@ -142,8 +142,8 @@ internal fun standardArabicStrings() = AppStrings(
     aiErrorNetwork = "تعذر الاتصال بالإنترنت. يرجى التحقق من الشبكة ثم الضغط على «حاول تاني».",
     aiErrorUnreadableImage = "تعذر قراءة الصورة المختارة. يرجى اختيار صورة أخرى أو التقاط صورة جديدة.",
     aiErrorBadResponse = "تعذر إتمام قراءة النتيجة هذه المرة. يرجى الضغط على «حاول تاني».",
-    aiErrorMissingKey = "مفتاح خدمة الذكاء الاصطناعي غير مضبوط حالياً في الإعدادات السرية للمشروع.",
-    aiErrorGeneric = "تعذر تحليل الصورة حالياً. يرجى الضغط على «حاول تاني».",
+    aiErrorMissingKey = "ميزة التحليل بالذكاء الاصطناعي اختيارية وتحتاج إلى ضبط مفتاح شخصي من الإعدادات، بينما تعمل جميع ميزات التطبيق دون إنترنت بشكل كامل.",
+    aiErrorGeneric = "تعذر تحليل الصورة حالياً. يرجى الضغط على «حاول تاني» أو تصفح دليل المشاكل.",
 
     diagnosisHistoryTitle = "سجل التشخيص",
     identificationHistoryTitle = "سجل التعرف على النباتات",
@@ -345,5 +345,26 @@ internal fun standardArabicStrings() = AppStrings(
         backupReplaceConfirmMessage = "تحذير: سيؤدي الاستبدال إلى حذف جميع النباتات والسجلات والصور الحالية وتعويضها بمحتوى هذا الملف. هل تريد المتابعة؟",
         backupRestoredSnackbar = "تم استيراد البيانات بنجاح",
         backupChooseExportTitle = "تصدير ملف JSON"
+    ),
+
+    aiOptionalGroup = AiOptionalStrings(
+        settingsAiSection = "الذكاء الاصطناعي (اختياري)",
+        settingsAiOptionalDesc = "ميزتا التعرّف والتشخيص بالصورة اختياريتان. عند غياب المفتاح أو انتهاء الحصة المجانية، تستمر كافة الميزات المحلية دون إنترنت بسلاسة.",
+        settingsAiConfiguredPersonal = "الحالة: مضبوط بمفتاح شخصي محلي على الجهاز",
+        settingsAiConfiguredSecrets = "الحالة: مضبوط عبر إعدادات البناء السرية",
+        settingsAiNotConfigured = "الحالة: غير مضبوط (الميزات المحلية تعمل دون إنترنت)",
+        settingsAiKeyHint = "أدخل مفتاح الخدمة الشخصي (اختياري)",
+        settingsAiSaveKey = "حفظ المفتاح محلياً",
+        settingsAiClearKey = "إزالة المفتاح المحلي",
+        settingsAiKeySavedSnackbar = "تم حفظ المفتاح الشخصي محلياً",
+        settingsAiKeyClearedSnackbar = "تم مسح المفتاح الشخصي المحلي",
+        settingsAiSecurityNote = "تنبيه أمني: هذا الإعداد للاستخدام الشخصي فقط، ولا يتم تضمين المفتاح في النسخ الاحتياطية.",
+        labelConfidenceLevel = "درجة الثقة",
+        labelDifferentialCauses = "الأسباب المحتملة ونسب الترجيح",
+        labelSafetyPrecaution = "إرشاد أمان واحتياط",
+        labelPossibleAlternatives = "احتمالات بديلة محتملة",
+        aiErrorQuotaExhausted = "انتهت الحصة المجانية المؤقتة أو تم تجاوز حد الطلبات. يرجى الانتظار قليلاً والمحاولة مجدداً أو استخدام دليل المشاكل.",
+        aiErrorInvalidKey = "مفتاح الخدمة غير صالح أو مرفوض. يرجى مراجعته في الإعدادات أو متابعة استخدام الميزات المحلية.",
+        aiErrorBlurryImage = "الصورة غير واضحة أو الإضاءة ضعيفة بحيث لا تكفي للتأكد. يرجى إعادة التصوير بإضاءة جيدة."
     )
 )

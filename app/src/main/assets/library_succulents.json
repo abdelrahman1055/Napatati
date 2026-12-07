@@ -1,6 +1,6 @@
 [
   {
-    "id": "p131", "category": "SUCCULENTS", "icon": "🌵", "sci": "Aloe vera",
+    "id": "p131", "imageAsset": "p131.webp", "category": "SUCCULENTS", "icon": "🌵", "sci": "Aloe vera",
     "name": {"arEg": "صبار ألوفيرا", "arStd": "ألوفيرا (صبار جل)", "en": "Aloe Vera"},
     "kw": ["صبار جل", "ألوفيرا", "الوفيرا", "aloe", "aloe vera"],
     "water": {"sp": 10, "su": 7, "au": 12, "wi": 18},
@@ -18,7 +18,7 @@
     "lowWater": true, "color": "FF2E7D32"
   },
   {
-    "id": "p132", "category": "SUCCULENTS", "icon": "🌵", "sci": "Opuntia ficus-indica",
+    "id": "p132", "imageAsset": "p132.webp", "category": "SUCCULENTS", "icon": "🌵", "sci": "Opuntia ficus-indica",
     "name": {"arEg": "تين شوكي", "arStd": "تين شوكي (صبار مثمر)", "en": "Prickly Pear Cactus"},
     "kw": ["صبار التين الشوكي", "كفوف صبار", "opuntia", "prickly pear"],
     "water": {"sp": 10, "su": 7, "au": 14, "wi": 25},
@@ -36,7 +36,7 @@
     "lowWater": true, "color": "FF388E3C"
   },
   {
-    "id": "p133", "category": "SUCCULENTS", "icon": "🪙", "sci": "Crassula ovata",
+    "id": "p133", "imageAsset": "p133.webp", "category": "SUCCULENTS", "icon": "🪙", "sci": "Crassula ovata",
     "name": {"arEg": "شجرة اليشم (كراسولا / نبتة المال)", "arStd": "نبتة اليشم (كراسولا)", "en": "Jade Plant (Crassula)"},
     "kw": ["كراسولا", "يشم", "نبتة الحظ", "jade plant", "crassula"],
     "water": {"sp": 8, "su": 6, "au": 10, "wi": 16},
@@ -54,7 +54,7 @@
     "lowWater": true, "color": "FF2E7D32"
   },
   {
-    "id": "p134", "category": "SUCCULENTS", "icon": "🌸", "sci": "Echeveria elegans",
+    "id": "p134", "imageAsset": "p134.webp", "category": "SUCCULENTS", "icon": "🌸", "sci": "Echeveria elegans",
     "name": {"arEg": "إيشيفيريا (وردة الصبار)", "arStd": "إيشيفيريا (وردية عصارية)", "en": "Echeveria (Mexican Snowball)"},
     "kw": ["ايشيفيريا", "وردة حجرية", "echeveria"],
     "water": {"sp": 7, "su": 6, "au": 9, "wi": 14},
@@ -72,7 +72,7 @@
     "lowWater": true, "color": "FF00838F"
   },
   {
-    "id": "p135", "category": "SUCCULENTS", "icon": "🌵", "sci": "Haworthiopsis attenuata",
+    "id": "p135", "imageAsset": "p135.webp", "category": "SUCCULENTS", "icon": "🌵", "sci": "Haworthiopsis attenuata",
     "name": {"arEg": "هاورثيا (زيبرا كاكتوس)", "arStd": "هاورثيا مخططة", "en": "Zebra Haworthia"},
     "kw": ["هاورثيا", "صبار الزيبرا", "haworthia"],
     "water": {"sp": 8, "su": 7, "au": 10, "wi": 15},
@@ -90,7 +90,7 @@
     "lowWater": true, "color": "FF1B5E20"
   },
   {
-    "id": "p136", "category": "SUCCULENTS", "icon": "🌵", "sci": "Agave americana",
+    "id": "p136", "imageAsset": "p136.webp", "category": "SUCCULENTS", "icon": "🌵", "sci": "Agave americana",
     "name": {"arEg": "أجاف (صبار أمريكي)", "arStd": "أغاف (صباريات كبيرة)", "en": "Century Plant (Agave)"},
     "kw": ["اجاف", "أغاف", "صبار أمريكي", "agave"],
     "water": {"sp": 10, "su": 7, "au": 14, "wi": 21},
@@ -108,7 +108,7 @@
     "lowWater": true, "color": "FF00695C"
   },
   {
-    "id": "p137", "category": "SUCCULENTS", "icon": "🌸", "sci": "Euphorbia milii",
+    "id": "p137", "imageAsset": "p137.webp", "category": "SUCCULENTS", "icon": "🌸", "sci": "Euphorbia milii",
     "name": {"arEg": "شوكة المسيح (أيفوربيا)", "arStd": "إيفوربيا شوكية (تاج الشوك)", "en": "Crown of Thorns"},
     "kw": ["ايفوربيا", "شوكة المسيح", "euphorbia", "crown of thorns"],
     "water": {"sp": 5, "su": 4, "au": 7, "wi": 10},
@@ -126,7 +126,7 @@
     "lowWater": true, "color": "FFD32F2F"
   },
   {
-    "id": "p138", "category": "SUCCULENTS", "icon": "🌼", "sci": "Portulaca grandiflora",
+    "id": "p138", "imageAsset": "p138.webp", "category": "SUCCULENTS", "icon": "🌼", "sci": "Portulaca grandiflora",
     "name": {"arEg": "صباح الخير (رجلة الزهور)", "arStd": "صباح الخير (بورتولاكا)", "en": "Moss Rose (Portulaca)"},
     "kw": ["صباح الخير", "رجلة زهور", "portulaca", "moss rose"],
     "water": {"sp": 4, "su": 3, "au": 5, "wi": 9},
@@ -144,7 +144,7 @@
     "lowWater": true, "color": "FFE91E63"
   },
   {
-    "id": "p139", "category": "SUCCULENTS", "icon": "🌿", "sci": "Aptenia cordifolia",
+    "id": "p139", "imageAsset": "p139.webp", "category": "SUCCULENTS", "icon": "🌿", "sci": "Aptenia cordifolia",
     "name": {"arEg": "أبتينيا (دم العاشق / حي علم)", "arStd": "أبتينيا قلبية (مسكة)", "en": "Baby Sun Rose (Aptenia)"},
     "kw": ["ابتينيا", "مسكة", "دم العاشق", "aptenia"],
     "water": {"sp": 4, "su": 3, "au": 6, "wi": 10},
@@ -162,7 +162,7 @@
     "lowWater": true, "color": "FFC2185B"
   },
   {
-    "id": "p140", "category": "SUCCULENTS", "icon": "💎", "sci": "Senecio rowleyanus",
+    "id": "p140", "imageAsset": "p140.webp", "category": "SUCCULENTS", "icon": "💎", "sci": "Senecio rowleyanus",
     "name": {"arEg": "عقد اللؤلؤ", "arStd": "عقد اللؤلؤ (سينيسيو)", "en": "String of Pearls"},
     "kw": ["عقد اللؤلؤ", "سبحة اللؤلؤ", "string of pearls", "senecio"],
     "water": {"sp": 8, "su": 7, "au": 10, "wi": 16},
@@ -180,7 +180,7 @@
     "lowWater": true, "color": "FF43A047"
   },
   {
-    "id": "p141", "category": "SUCCULENTS", "icon": "🌿", "sci": "Kalanchoe blossfeldiana",
+    "id": "p141", "imageAsset": "p141.webp", "category": "SUCCULENTS", "icon": "🌿", "sci": "Kalanchoe blossfeldiana",
     "name": {"arEg": "كالانشو مزهر", "arStd": "كلانشو (كالانكوي)", "en": "Flaming Katy (Kalanchoe)"},
     "kw": ["كالانشو", "كلانشوي", "kalanchoe"],
     "water": {"sp": 7, "su": 6, "au": 8, "wi": 12},
@@ -198,7 +198,7 @@
     "lowWater": true, "color": "FFD32F2F"
   },
   {
-    "id": "p142", "category": "SUCCULENTS", "icon": "🍌", "sci": "Curio herreanus / Senecio radicans",
+    "id": "p142", "imageAsset": "p142.webp", "category": "SUCCULENTS", "icon": "🍌", "sci": "Curio herreanus / Senecio radicans",
     "name": {"arEg": "عقد الموز", "arStd": "عقد الموز المتدلي", "en": "String of Bananas"},
     "kw": ["عقد الموز", "string of bananas"],
     "water": {"sp": 7, "su": 6, "au": 9, "wi": 14},
@@ -216,7 +216,7 @@
     "lowWater": true, "color": "FF558B2F"
   },
   {
-    "id": "p143", "category": "SUCCULENTS", "icon": "🌵", "sci": "Mammillaria / Echinocactus",
+    "id": "p143", "imageAsset": "p143.webp", "category": "SUCCULENTS", "icon": "🌵", "sci": "Mammillaria / Echinocactus",
     "name": {"arEg": "صبار العمة (الوسادة الذهبية)", "arStd": "صبار كرسي الحماة (إكينوكاكتوس)", "en": "Golden Barrel Cactus"},
     "kw": ["عمة القاضي", "كورة شوك", "صبار مدور", "golden barrel", "mammillaria"],
     "water": {"sp": 12, "su": 9, "au": 16, "wi": 30},
@@ -234,7 +234,7 @@
     "lowWater": true, "color": "FFFBC02D"
   },
   {
-    "id": "p144", "category": "SUCCULENTS", "icon": "🌺", "sci": "Adenium obesum",
+    "id": "p144", "imageAsset": "p144.webp", "category": "SUCCULENTS", "icon": "🌺", "sci": "Adenium obesum",
     "name": {"arEg": "أدينيوم (وردة الصحراء)", "arStd": "أدينيوم (وردة الصحراء)", "en": "Desert Rose (Adenium)"},
     "kw": ["ادينيوم", "وردة الصحراء", "adenium", "desert rose"],
     "water": {"sp": 5, "su": 4, "au": 8, "wi": 18},
@@ -252,7 +252,7 @@
     "lowWater": true, "color": "FFC2185B"
   },
   {
-    "id": "p145", "category": "SUCCULENTS", "icon": "🌵", "sci": "Schlumbergera truncata",
+    "id": "p145", "imageAsset": "p145.webp", "category": "SUCCULENTS", "icon": "🌵", "sci": "Schlumbergera truncata",
     "name": {"arEg": "صبار الكريسماس (شلومبرجيرا)", "arStd": "صبار عيد الميلاد (شلومبرجيرا)", "en": "Christmas Cactus"},
     "kw": ["صبار الكريسماس", "شلومبرجيرا", "christmas cactus", "schlumbergera"],
     "water": {"sp": 5, "su": 5, "au": 6, "wi": 7},
@@ -270,7 +270,7 @@
     "lowWater": false, "color": "FFE91E63"
   },
   {
-    "id": "p146", "category": "SUCCULENTS", "icon": "🌿", "sci": "Sedum morganianum",
+    "id": "p146", "imageAsset": "p146.webp", "category": "SUCCULENTS", "icon": "🌿", "sci": "Sedum morganianum",
     "name": {"arEg": "ذيل الحمار (سيدوم متدلي)", "arStd": "سيدوم ذيل الحمار", "en": "Burro's Tail (Donkey Tail)"},
     "kw": ["ذيل الحمار", "سيدوم", "burro tail", "sedum"],
     "water": {"sp": 8, "su": 7, "au": 10, "wi": 16},
@@ -288,7 +288,7 @@
     "lowWater": true, "color": "FF00897B"
   },
   {
-    "id": "p147", "category": "SUCCULENTS", "icon": "🌿", "sci": "Sempervivum tectorum",
+    "id": "p147", "imageAsset": "p147.webp", "category": "SUCCULENTS", "icon": "🌿", "sci": "Sempervivum tectorum",
     "name": {"arEg": "حي عالم (سيمبرفيفوم)", "arStd": "حي العالم", "en": "Hens and Chicks"},
     "kw": ["حي علم", "سيمبرفيفوم", "hens and chicks", "sempervivum"],
     "water": {"sp": 8, "su": 7, "au": 10, "wi": 15},
@@ -306,7 +306,7 @@
     "lowWater": true, "color": "FF388E3C"
   },
   {
-    "id": "p148", "category": "SUCCULENTS", "icon": "🌵", "sci": "Cereus hildmannianus / Stenocereus",
+    "id": "p148", "imageAsset": "p148.webp", "category": "SUCCULENTS", "icon": "🌵", "sci": "Cereus hildmannianus / Stenocereus",
     "name": {"arEg": "صبار عمودي (سيريوس)", "arStd": "صبار عمودي", "en": "Columnar Cactus (Cereus)"},
     "kw": ["صبار عمودي", "سيريوس", "columnar cactus", "cereus"],
     "water": {"sp": 10, "su": 8, "au": 14, "wi": 28},
@@ -324,7 +324,7 @@
     "lowWater": true, "color": "FF2E7D32"
   },
   {
-    "id": "p149", "category": "SUCCULENTS", "icon": "💎", "sci": "Lithops",
+    "id": "p149", "imageAsset": "p149.webp", "category": "SUCCULENTS", "icon": "💎", "sci": "Lithops",
     "name": {"arEg": "صبار الحجارة الحية (ليثوبس)", "arStd": "الحجارة الحية (ليثوبس)", "en": "Living Stones (Lithops)"},
     "kw": ["حجارة حية", "ليثوبس", "lithops", "living stones"],
     "water": {"sp": 14, "su": 21, "au": 14, "wi": 45},
@@ -342,7 +342,7 @@
     "lowWater": true, "color": "FF8D6E63"
   },
   {
-    "id": "p150", "category": "SUCCULENTS", "icon": "🌿", "sci": "Gasteria bicolor",
+    "id": "p150", "imageAsset": "p150.webp", "category": "SUCCULENTS", "icon": "🌿", "sci": "Gasteria bicolor",
     "name": {"arEg": "جاستيريا (لسان الثور العصاري)", "arStd": "غاستيريا", "en": "Ox Tongue (Gasteria)"},
     "kw": ["جاستيريا", "لسان الثور", "gasteria"],
     "water": {"sp": 8, "su": 7, "au": 10, "wi": 16},

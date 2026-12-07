@@ -398,9 +398,22 @@ fun IdentifyPlantScreen(
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
-                                if (result.fromOfflineLibrary || result.fromCache) {
+                                if (result.fromOfflineLibrary || result.fromCache || result.confidenceLevel.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        if (result.confidenceLevel.isNotBlank()) {
+                                            Surface(
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = MaterialTheme.colorScheme.surface
+                                            ) {
+                                                Text(
+                                                    text = "${strings.labelConfidenceLevel}: ${result.confidenceLevel}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
                                         if (result.fromOfflineLibrary) {
                                             Surface(
                                                 shape = RoundedCornerShape(8.dp),
@@ -432,6 +445,14 @@ fun IdentifyPlantScreen(
                                             }
                                         }
                                     }
+                                }
+                                if (result.alternativePossibilities.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "${strings.labelPossibleAlternatives}: ${result.alternativePossibilities.joinToString(" • ")}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                    )
                                 }
                             }
                         }

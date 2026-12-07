@@ -14,7 +14,9 @@ class BootCompletedReceiver : BroadcastReceiver() {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    ReminderScheduler.rescheduleAll(context.applicationContext)
+                    runCatching {
+                        ReminderScheduler.rescheduleAll(context.applicationContext)
+                    }
                 } finally {
                     pendingResult.finish()
                 }
