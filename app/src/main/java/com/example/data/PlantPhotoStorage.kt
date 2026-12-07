@@ -3,6 +3,8 @@ package com.example.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.util.Base64
 import com.example.ai.GeminiModelConfig
@@ -60,32 +62,95 @@ class PlantPhotoStorage(private val context: Context) {
     private suspend fun saveScaledPhoto(uri: Uri, targetDir: File, prefix: String): String? =
         withContext(Dispatchers.IO) {
             runCatching {
-                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: return@withContext null
-
                 val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, boundsOptions)
+                val readBounds = context.contentResolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream, null, boundsOptions)
+                    true
+                } ?: false
+                if (!readBounds || boundsOptions.outWidth <= 0 || boundsOptions.outHeight <= 0) {
+                    return@withContext null
+                }
 
                 val maxDimension = GeminiModelConfig.MAX_IMAGE_DIMENSION_PX
-                var sampleSize = 1
-                while (
-                    boundsOptions.outWidth / sampleSize > maxDimension ||
-                    boundsOptions.outHeight / sampleSize > maxDimension
-                ) {
-                    sampleSize *= 2
+                val sampleSize = GeminiRetryHelper.computeInSampleSize(
+                    outWidth = boundsOptions.outWidth,
+                    outHeight = boundsOptions.outHeight,
+                    maxDimension = maxDimension
+                )
+                val orientation = runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        ExifInterface(stream).getAttributeInt(
+                            ExifInterface.TAG_ORIENTATION,
+                            ExifInterface.ORIENTATION_NORMAL
+                        )
+                    } ?: ExifInterface.ORIENTATION_NORMAL
+                }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+
+                val decodeOptions = BitmapFactory.Options().apply {
+                    inSampleSize = sampleSize
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+                val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream, null, decodeOptions)
+                } ?: return@withContext null
+
+                val rotated = applyExifRotation(decoded, orientation)
+                val (targetW, targetH) = GeminiRetryHelper.calculateScaledDimensions(
+                    rotated.width,
+                    rotated.height,
+                    maxDimension
+                )
+                val finalBitmap = if (rotated.width != targetW || rotated.height != targetH) {
+                    Bitmap.createScaledBitmap(rotated, targetW, targetH, true).also {
+                        if (it !== rotated && !rotated.isRecycled) rotated.recycle()
+                    }
+                } else {
+                    rotated
                 }
 
-                val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOptions)
-                    ?: return@withContext null
-
-                val targetFile = File(targetDir, "${prefix}_${UUID.randomUUID()}.jpg")
-                FileOutputStream(targetFile).use { out ->
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                try {
+                    val targetFile = File(targetDir, "${prefix}_${UUID.randomUUID()}.jpg")
+                    FileOutputStream(targetFile).use { out ->
+                        finalBitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                    }
+                    targetFile.absolutePath
+                } finally {
+                    if (!finalBitmap.isRecycled) {
+                        finalBitmap.recycle()
+                    }
                 }
-                bitmap.recycle()
-                targetFile.absolutePath
             }.getOrNull()
+        }
+
+    private fun applyExifRotation(bitmap: Bitmap, orientation: Int): Bitmap {
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            else -> return bitmap
+        }
+        return runCatching {
+            val out = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            if (out !== bitmap && !bitmap.isRecycled) bitmap.recycle()
+            out
+        }.getOrDefault(bitmap)
+    }
+
+    suspend fun cleanupOldCameraTempFiles(maxAgeMillis: Long = 24L * 60L * 60L * 1000L) =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val cameraDir = File(context.cacheDir, "camera")
+                if (!cameraDir.exists() || !cameraDir.isDirectory) return@runCatching
+                val cutoff = System.currentTimeMillis() - maxAgeMillis
+                cameraDir.listFiles()?.forEach { file ->
+                    if (file.isFile && file.lastModified() < cutoff) {
+                        file.delete()
+                    }
+                }
+            }
         }
 
     /**
