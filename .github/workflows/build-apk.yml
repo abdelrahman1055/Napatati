@@ -2,6 +2,7 @@ name: Build Nabatati APK
 on:
   push:
     branches: [nabatati-v5-build]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
