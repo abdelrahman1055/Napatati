@@ -113,5 +113,92 @@ class PlantProblemsRepository(private val context: Context) {
                 normKw.length >= 3 && normPlant.contains(normKw)
             }
         }
+
+        fun findBestMatchForDiagnosis(
+            problems: List<PlantProblemEntry>,
+            issueTitle: String,
+            probableCause: String = "",
+            treatmentSteps: List<String> = emptyList()
+        ): PlantProblemEntry? {
+            if (problems.isEmpty()) return null
+            val queryText = PlantTipsCatalog.normalizeArabic(
+                buildString {
+                    append(issueTitle)
+                    append(' ')
+                    append(probableCause)
+                    append(' ')
+                    append(treatmentSteps.joinToString(" "))
+                }
+            )
+            if (queryText.isBlank()) return problems.first()
+
+            val conceptClusters: List<Pair<List<String>, List<String>>> = listOf(
+                listOf("عفن جذور", "عفن الجذور", "تعفن الجذور", "root rot") to listOf("pr15", "pr48"),
+                listOf("ري زائد", "إفراط الري", "غرق", "مية زيادة", "overwater") to listOf("pr48", "pr15", "pr01"),
+                listOf("ري ناقص", "عطش", "جفاف التربة", "underwater", "bone dry") to listOf("pr49", "pr04", "pr16"),
+                listOf("اصفرار", "بيصفر", "صفار", "كلوروز", "yellow", "chlorosis") to listOf("pr01", "pr02", "pr13"),
+                listOf("ذبول", "دبلان", "تهدل", "wilt", "droop") to listOf("pr04", "pr49", "pr15"),
+                listOf("حرق شمس", "حروق الشمس", "شمس حامية", "sunburn", "sunscald") to listOf("pr07", "pr39"),
+                listOf("أطراف بنية", "بقع بنية", "تبقع", "leaf spot", "brown", "spot") to listOf("pr08", "pr03"),
+                listOf("من", "المن", "aphid") to listOf("pr23"),
+                listOf("عنكبوت أحمر", "أكاروس", "spider mite") to listOf("pr26"),
+                listOf("بق دقيقي", "قطن أبيض", "mealybug") to listOf("pr24"),
+                listOf("بياض دقيقي", "بودرة بيضا", "powdery mildew") to listOf("pr09"),
+                listOf("صدأ", "فطر", "فطريات", "عفن", "fungus", "fungal", "rust", "mildew") to listOf("pr08", "pr09", "pr10", "pr32", "pr33"),
+                listOf("ساق", "عفن الساق", "تقرح الساق", "stem rot", "stem") to listOf("pr45", "pr46", "pr47"),
+                listOf("تربس", "thrips") to listOf("pr30"),
+                listOf("ذبابة بيضاء", "whitefly") to listOf("pr27"),
+                listOf("حشرة قشرية", "scale") to listOf("pr25"),
+                listOf("دودة", "عروق", "تآكل", "caterpillar") to listOf("pr28")
+            )
+
+            // 1. Direct normalized cluster bonus check
+            val titleNorm = PlantTipsCatalog.normalizeArabic(issueTitle)
+            var best: PlantProblemEntry? = null
+            var bestScore = Int.MIN_VALUE
+
+            problems.forEach { entry ->
+                var score = 0
+                val entryTitleNorm = PlantTipsCatalog.normalizeArabic("${entry.title.arEg} ${entry.title.arStd} ${entry.title.en}")
+                val entryBodyNorm = PlantTipsCatalog.normalizeArabic("${entry.summary.arEg} ${entry.summary.arStd} ${entry.summary.en}")
+
+                entry.keywords.forEach { kw ->
+                    val normKw = PlantTipsCatalog.normalizeArabic(kw)
+                    if (normKw.length >= 2) {
+                        if (titleNorm.contains(normKw)) score += 12
+                        else if (queryText.contains(normKw)) score += 6
+                    }
+                }
+
+                // Token overlap between diagnosis title and problem title
+                titleNorm.split(' ')
+                    .filter { it.length >= 3 }
+                    .forEach { token ->
+                        if (entryTitleNorm.contains(token)) score += 8
+                        else if (entryBodyNorm.contains(token)) score += 3
+                    }
+
+                // Concept cluster boost
+                conceptClusters.forEach { (triggers, preferredIds) ->
+                    val matchedTriggerInTitle = triggers.any {
+                        val t = PlantTipsCatalog.normalizeArabic(it)
+                        t.isNotEmpty() && (titleNorm.contains(t) || queryText.contains(t))
+                    }
+                    if (matchedTriggerInTitle) {
+                        val rank = preferredIds.indexOf(entry.id)
+                        if (rank >= 0) {
+                            score += (30 - rank * 6)
+                        }
+                    }
+                }
+
+                if (score > bestScore) {
+                    bestScore = score
+                    best = entry
+                }
+            }
+
+            return if (bestScore > 0) best else problems.first()
+        }
     }
 }

@@ -73,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.PlantProblemsRepository
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppStrings
 import com.example.notifications.NotificationHelper
@@ -149,7 +150,10 @@ private enum class AppTab(
 }
 
 private sealed interface AppRoute {
-    data class Tabs(val activeTab: AppTab = AppTab.MY_PLANTS) : AppRoute
+    data class Tabs(
+        val activeTab: AppTab = AppTab.MY_PLANTS,
+        val initialProblemId: String? = null
+    ) : AppRoute
     data class Detail(val plantId: Long) : AppRoute
     data class AddEdit(
         val editingPlantId: Long?,
@@ -159,7 +163,8 @@ private sealed interface AppRoute {
     data class ProblemsForPlant(
         val plantName: String,
         val returnToPlantId: Long? = null,
-        val returnToTab: AppTab = AppTab.LIBRARY
+        val returnToTab: AppTab = AppTab.LIBRARY,
+        val initialProblemId: String? = null
     ) : AppRoute
     data class DiagnosisHistory(val returnToTab: AppTab = AppTab.DIAGNOSE) : AppRoute
     data class IdentificationHistory(val returnToTab: AppTab = AppTab.IDENTIFY) : AppRoute
@@ -379,8 +384,12 @@ private fun NabatatiAppContent(
                                     ProblemsGuideScreen(
                                         problems = uiState.problems,
                                         initialPlantFilter = null,
+                                        initialProblemId = route.initialProblemId,
                                         showBackButton = false,
                                         onClearPlantFilter = {},
+                                        onConsumeInitialProblem = {
+                                            onNavigate(route.copy(initialProblemId = null))
+                                        },
                                         onOpenAiDiagnose = { switchTab(AppTab.DIAGNOSE) },
                                         onBack = { switchTab(AppTab.MY_PLANTS) }
                                     )
@@ -434,6 +443,20 @@ private fun NabatatiAppContent(
                                             }
                                         },
                                         onOpenOfflineProblems = { switchTab(AppTab.PROBLEMS) },
+                                        onOpenMatchingGuide = { result ->
+                                            val matched = PlantProblemsRepository.findBestMatchForDiagnosis(
+                                                problems = uiState.problems,
+                                                issueTitle = result.issueTitle,
+                                                probableCause = result.probableCause,
+                                                treatmentSteps = result.treatmentSteps
+                                            )
+                                            onNavigate(
+                                                AppRoute.Tabs(
+                                                    activeTab = AppTab.PROBLEMS,
+                                                    initialProblemId = matched?.id
+                                                )
+                                            )
+                                        },
                                         onBack = { switchTab(AppTab.MY_PLANTS) }
                                     )
                                 }
@@ -476,11 +499,11 @@ private fun NabatatiAppContent(
                                         onOpenThemeSettings = { onNavigate(AppRoute.ThemeSettings) },
                                         onExportBackupToUri = { uri -> viewModel.exportBackupToUri(uri) },
                                         onCreateShareBackup = { onReady -> viewModel.createShareableBackup(onReady) },
-                                        onInspectBackupUri = { uri, onPreview ->
-                                            viewModel.inspectBackupUri(uri, onPreview)
+                                        onInspectBackupUri = { uri, onPreview, onError ->
+                                            viewModel.inspectBackupUri(uri, onPreview, onError)
                                         },
-                                        onInspectAutoBackupFile = { file, onPreview ->
-                                            viewModel.inspectAutoBackupFile(file, onPreview)
+                                        onInspectAutoBackupFile = { file, onPreview, onError ->
+                                            viewModel.inspectAutoBackupFile(file, onPreview, onError)
                                         },
                                         onConfirmRestoreBackup = { preview, mode ->
                                             viewModel.confirmRestoreBackup(preview, mode)
@@ -564,8 +587,12 @@ private fun NabatatiAppContent(
             ProblemsGuideScreen(
                 problems = uiState.problems,
                 initialPlantFilter = route.plantName,
+                initialProblemId = route.initialProblemId,
                 showBackButton = true,
                 onClearPlantFilter = {},
+                onConsumeInitialProblem = {
+                    onNavigate(route.copy(initialProblemId = null))
+                },
                 onOpenAiDiagnose = {
                     if (route.returnToPlantId != null) {
                         viewModel.resetDiagnoseState()
@@ -621,6 +648,21 @@ private fun NabatatiAppContent(
                         AppRoute.ProblemsForPlant(
                             plantName = targetPlant?.name.orEmpty(),
                             returnToPlantId = route.plantId
+                        )
+                    )
+                },
+                onOpenMatchingGuide = { result ->
+                    val matched = PlantProblemsRepository.findBestMatchForDiagnosis(
+                        problems = uiState.problems,
+                        issueTitle = result.issueTitle,
+                        probableCause = result.probableCause,
+                        treatmentSteps = result.treatmentSteps
+                    )
+                    onNavigate(
+                        AppRoute.ProblemsForPlant(
+                            plantName = "",
+                            returnToPlantId = route.plantId,
+                            initialProblemId = matched?.id
                         )
                     )
                 },

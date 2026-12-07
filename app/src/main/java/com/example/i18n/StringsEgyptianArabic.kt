@@ -14,7 +14,7 @@ internal fun egyptianArabicStrings() = AppStrings(
 
     navMyPlants = "نباتاتي",
     navLibrary = "المكتبة",
-    navProblems = "مشاكل وحلول",
+    navProblems = "دليل المشاكل",
     navIdentify = "تعرّف",
     navDiagnose = "تشخيص",
     navCalendar = "التقويم",
@@ -216,9 +216,9 @@ internal fun egyptianArabicStrings() = AppStrings(
     ),
 
     problemsGroup = ProblemsStrings(
-        problemsTitle = "مشاكل وحلول",
-        problemsSubtitle = "دليل أوفلاين لأكتر من 40 مشكلة وحلولها",
-        problemsSearchHint = "ابحث بكلمة زي: بيصفر، عفن، أطراف بنية…",
+        problemsTitle = "دليل المشاكل",
+        problemsSubtitle = "دليل أوفلاين لأكتر من 45 مشكلة وحلولها",
+        problemsSearchHint = "ابحث بكلمة زي: اصفرار، عفن، بق، ذبول…",
         problemsOfflineNotice = "معلومات إرشادية عامة تشتغل بدون نت تماماً. ولو عايز تأكيد أدق بالصورة، ميزة التشخيص بالذكاء الاصطناعي لسه شغالة في أي وقت.",
         problemsGoToAiDiagnose = "التشخيص بالصورة (AI)",
         problemsWizardButton = "مساعد التشخيص",
@@ -229,21 +229,24 @@ internal fun egyptianArabicStrings() = AppStrings(
         problemsWizardReset = "ابدأ من جديد",
         problemsWizardResultsTitle = "أرجح الأسباب بناءً على إجاباتك",
         problemsCatAll = "الكل",
-        problemsCatLeaves = "الأوراق",
-        problemsCatRootsSoil = "الجذور والتربة",
-        problemsCatPests = "الآفات",
-        problemsCatGrowth = "النمو",
-        problemsCatEnvironment = "الظروف",
-        problemsCausesRanked = "الأسباب المحتملة (من الأرجح)",
+        problemsCatLeaves = "ورق",
+        problemsCatRootsSoil = "جذور",
+        problemsCatStems = "ساق",
+        problemsCatPests = "حشرات",
+        problemsCatGrowth = "نمو",
+        problemsCatEnvironment = "ظروف",
+        problemsSymptomsLabel = "الأعراض",
+        problemsCausesRanked = "الأسباب المحتملة (مرتبة بالأرجح)",
         problemsVerifyChecklist = "إزاي أتأكد من السبب؟ (جاوب نعم / لأ)",
         problemsYes = "نعم",
         problemsNo = "لأ",
         problemsMatchedYesCount = { yes, total -> "إجاباتك بنعم: $yes من $total" },
-        problemsTreatmentSteps = "العلاج خطوة بخطوة",
-        problemsPrevention = "الوقاية",
+        problemsTreatmentSteps = "خطوات العلاج بالترتيب",
+        problemsPrevention = "نصيحة للوقاية",
         problemsWhenSpecialist = "إمتى تحتاج متخصص زراعي؟",
         problemsFilteredForPlant = { name -> "مشاكل شائعة تناسب نبتة: $name" },
-        problemsShowAllLink = "اعرض كل المشاكل"
+        problemsShowAllLink = "اعرض كل المشاكل",
+        diagnoseViewGuideButton = "شوف الدليل"
     ),
 
     calendarGroup = CalendarStrings(
@@ -310,27 +313,37 @@ internal fun egyptianArabicStrings() = AppStrings(
     ),
 
     backupGroup = BackupStrings(
-        backupSectionTitle = "النسخ الاحتياطي والاستعادة",
-        backupSectionDesc = "احفظ كل نباتاتك وصورها وسجل السقي والتاريخ والإعدادات في ملف JSON واحد أوفلاين لحمايتها لو مسحت التطبيق أو غيّرت الموبايل.",
-        backupSaveButton = "حفظ نسخة",
-        backupShareButton = "مشاركة (واتساب / درايف / إيميل)",
-        backupRestoreButton = "استعادة نسخة",
-        backupSaveToDeviceOption = "حفظ على الموبايل",
+        backupSectionTitle = "النسخة الاحتياطية",
+        backupSectionDesc = "احفظ كل نباتاتك وجداول السقي والتاريخ والإعدادات في ملف JSON واحد أوفلاين (شامل صور النباتات أو توضيح لو بدون صورة).",
+        backupSaveButton = "تصدير البيانات",
+        backupShareButton = "مشاركة ملف النسخة (واتساب / درايف / ملفات)",
+        backupRestoreButton = "استيراد البيانات",
+        backupSaveToDeviceOption = "حفظ كملف على الجهاز",
         backupLastDateLabel = { date -> "آخر نسخة محفوظة: $date" },
-        backupNeverLabel = "لسه متعملش نسخة احتياطية يدوية",
+        backupNeverLabel = "لسه متعملش تصدير يدوي",
         backupAutoInfoLabel = { count -> "النسخة التلقائية الأسبوعية شغالة (محفوظ $count من آخر 3 نسخ)" },
         backupAutoRestoreButton = "استعادة من النسخة التلقائية",
         backupAutoRestoreTitle = "اختار نسخة تلقائية محفوظة",
-        backupReminderBanner = "عدّى أكتر من شهر من غير نسخة احتياطية! احفظ نسخة عشان تضمن نباتاتك وصورك.",
-        backupReminderAction = "احفظ دلوقتي",
-        backupCreatedSnackbar = "تم حفظ النسخة الاحتياطية بنجاح",
-        backupFailedSnackbar = "تعذر إتمام النسخة الاحتياطية، جرّب تاني",
-        backupInvalidFileMessage = "الملف ده مش ملف نسخة احتياطية سليم لتطبيق نباتاتي.",
-        backupConfirmRestoreTitle = "تفاصيل النسخة الاحتياطية",
-        backupPreviewSummary = { plants, photos, logs, hist -> "$plants نبات • $photos صورة • $logs سجل عناية • $hist سجل فحص" },
-        backupMergeOption = "دمج مع النباتات الموجودة",
-        backupReplaceOption = "استبدال الكل بالنسخة دي",
-        backupRestoredSnackbar = "تم استعادة النسخة الاحتياطية بنجاح",
-        backupChooseExportTitle = "عايز تحفظ النسخة فين؟"
+        backupReminderBanner = "عدّى أكتر من شهر من غير نسخة احتياطية! صدّر بياناتك عشان تحفظ نباتاتك وصورك.",
+        backupReminderAction = "صدّر دلوقتي",
+        backupCreatedSnackbar = "تم تصدير البيانات وحفظ الملف بنجاح",
+        backupFailedSnackbar = "تعذر تصدير أو استيراد الملف، جرّب تاني",
+        backupInvalidFileTitle = "ملف غير صالح",
+        backupInvalidFileMessage = "الملف ده مش نسخة احتياطية سليمة لتطبيق نباتاتي أو تالف. اختار ملف JSON متصدّر من التطبيق.",
+        backupConfirmRestoreTitle = "مراجعة بيانات الاستيراد",
+        backupPreviewSummary = { plants, photos, logs, hist -> "$plants نبات • $photos صورة مرفقة • $logs سجل عناية • $hist سجل فحص" },
+        backupPhotosIncludedNote = { withPhoto, withoutPhoto ->
+            if (withoutPhoto == 0) {
+                "صور النباتات: مدمجة بالكامل داخل الملف ($withPhoto نبات بصورة)."
+            } else {
+                "صور النباتات: $withPhoto نبات بصورة مدمجة في الملف، و $withoutPhoto نبات بدون صورة محفوظة."
+            }
+        },
+        backupMergeOption = "دمج مع البيانات الموجودة",
+        backupReplaceOption = "استبدال كل البيانات الحالية",
+        backupReplaceConfirmTitle = "تأكيد استبدال كل البيانات",
+        backupReplaceConfirmMessage = "تحذير: الاستبدال هيمسح كل النباتات والسجلات والصور الحالية ويستبدلها بالملف ده. متأكد إنك عايز تكمل؟",
+        backupRestoredSnackbar = "تم استيراد البيانات بنجاح",
+        backupChooseExportTitle = "تصدير ملف JSON"
     )
 )

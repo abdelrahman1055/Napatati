@@ -96,8 +96,10 @@ import com.example.ui.theme.OnDueTodayContainer
 fun ProblemsGuideScreen(
     problems: List<PlantProblemEntry>,
     initialPlantFilter: String? = null,
+    initialProblemId: String? = null,
     showBackButton: Boolean,
     onClearPlantFilter: () -> Unit,
+    onConsumeInitialProblem: () -> Unit = {},
     onOpenAiDiagnose: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -119,6 +121,17 @@ fun ProblemsGuideScreen(
 
     LaunchedEffect(initialPlantFilter) {
         activePlantFilter = initialPlantFilter
+    }
+
+    LaunchedEffect(initialProblemId, problems) {
+        if (!initialProblemId.isNullOrBlank() && problems.isNotEmpty()) {
+            val matched = problems.firstOrNull { it.id == initialProblemId }
+            if (matched != null) {
+                selectedProblem = matched
+                selectedCategory = matched.category
+            }
+            onConsumeInitialProblem()
+        }
     }
 
     val filteredProblems = remember(
@@ -556,9 +569,43 @@ private fun ProblemDetailSheet(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
+                    text = problemCategoryLabel(strings, problem.category),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        // Symptoms card (الأعراض)
+        Card(
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("problem_detail_symptoms_card")
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = strings.problemsSymptomsLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Text(
                     text = problem.summary.get(language),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -951,6 +998,7 @@ private fun OfflineDiagnosisWizardSheet(
 private fun problemCategoryLabel(strings: AppStrings, category: ProblemCategory): String = when (category) {
     ProblemCategory.LEAVES -> strings.problemsCatLeaves
     ProblemCategory.ROOTS_SOIL -> strings.problemsCatRootsSoil
+    ProblemCategory.STEMS -> strings.problemsCatStems
     ProblemCategory.PESTS -> strings.problemsCatPests
     ProblemCategory.GROWTH -> strings.problemsCatGrowth
     ProblemCategory.ENVIRONMENT -> strings.problemsCatEnvironment

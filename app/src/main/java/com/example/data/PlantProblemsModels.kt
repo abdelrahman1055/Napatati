@@ -3,6 +3,7 @@ package com.example.data
 enum class ProblemCategory {
     LEAVES,
     ROOTS_SOIL,
+    STEMS,
     PESTS,
     GROWTH,
     ENVIRONMENT

@@ -631,26 +631,34 @@ class NabatatiViewModel(
         }
     }
 
-    fun inspectBackupUri(uri: Uri, onPreview: (BackupPreviewSummary) -> Unit) {
+    fun inspectBackupUri(
+        uri: Uri,
+        onPreview: (BackupPreviewSummary) -> Unit,
+        onError: (String) -> Unit = {}
+    ) {
         viewModelScope.launch {
             val strings = currentStrings()
             backupManager.readAndValidateUri(uri)
                 .onSuccess { preview -> onPreview(preview) }
                 .onFailure { err ->
                     Log.e(TAG, "Invalid backup file", err)
-                    snackbarFlow.value = strings.backupInvalidFileMessage
+                    onError(strings.backupInvalidFileMessage)
                 }
         }
     }
 
-    fun inspectAutoBackupFile(file: File, onPreview: (BackupPreviewSummary) -> Unit) {
+    fun inspectAutoBackupFile(
+        file: File,
+        onPreview: (BackupPreviewSummary) -> Unit,
+        onError: (String) -> Unit = {}
+    ) {
         viewModelScope.launch {
             val strings = currentStrings()
             backupManager.readAndValidateFile(file)
                 .onSuccess { preview -> onPreview(preview) }
                 .onFailure { err ->
                     Log.e(TAG, "Invalid auto backup file", err)
-                    snackbarFlow.value = strings.backupInvalidFileMessage
+                    onError(strings.backupInvalidFileMessage)
                 }
         }
     }

@@ -216,8 +216,8 @@ internal fun englishStrings() = AppStrings(
     ),
 
     problemsGroup = ProblemsStrings(
-        problemsTitle = "Problems & Solutions",
-        problemsSubtitle = "Offline guide for 40+ common plant issues",
+        problemsTitle = "Problems Guide",
+        problemsSubtitle = "Offline guide for 45+ common plant issues",
         problemsSearchHint = "Search symptoms (e.g. yellowing, rot, brown tips)…",
         problemsOfflineNotice = "General educational guidance that works completely offline. For a closer photo check, AI photo diagnosis remains available anytime.",
         problemsGoToAiDiagnose = "AI Photo Diagnosis",
@@ -230,20 +230,23 @@ internal fun englishStrings() = AppStrings(
         problemsWizardResultsTitle = "Most Likely Causes Based on Your Answers",
         problemsCatAll = "All",
         problemsCatLeaves = "Leaves",
-        problemsCatRootsSoil = "Roots & Soil",
+        problemsCatRootsSoil = "Roots",
+        problemsCatStems = "Stems",
         problemsCatPests = "Pests",
         problemsCatGrowth = "Growth",
         problemsCatEnvironment = "Environment",
+        problemsSymptomsLabel = "Symptoms",
         problemsCausesRanked = "Probable Causes (Most Likely First)",
         problemsVerifyChecklist = "How to Confirm? (Yes / No Check)",
         problemsYes = "Yes",
         problemsNo = "No",
         problemsMatchedYesCount = { yes, total -> "Yes matches: $yes of $total" },
         problemsTreatmentSteps = "Step-by-Step Treatment",
-        problemsPrevention = "Prevention",
+        problemsPrevention = "Prevention Tip",
         problemsWhenSpecialist = "When to Consult a Specialist?",
         problemsFilteredForPlant = { name -> "Common problems for: $name" },
-        problemsShowAllLink = "Show All Problems"
+        problemsShowAllLink = "Show All Problems",
+        diagnoseViewGuideButton = "View Guide"
     ),
 
     calendarGroup = CalendarStrings(
@@ -311,26 +314,36 @@ internal fun englishStrings() = AppStrings(
 
     backupGroup = BackupStrings(
         backupSectionTitle = "Backup & Restore",
-        backupSectionDesc = "Export all your plants, photos, watering schedules, history, and settings into one offline JSON file so nothing is ever lost on reinstall.",
-        backupSaveButton = "Save Backup",
-        backupShareButton = "Share (WhatsApp / Drive / Email)",
-        backupRestoreButton = "Restore Backup",
-        backupSaveToDeviceOption = "Save to Device",
+        backupSectionDesc = "Export all your plants, watering schedules, history, and settings into one offline JSON file (with plant photos embedded or explicitly noted).",
+        backupSaveButton = "Export Data",
+        backupShareButton = "Share Backup (WhatsApp / Drive / Files)",
+        backupRestoreButton = "Import Data",
+        backupSaveToDeviceOption = "Save File to Device",
         backupLastDateLabel = { date -> "Last backup: $date" },
-        backupNeverLabel = "No manual backup saved yet",
+        backupNeverLabel = "No manual backup exported yet",
         backupAutoInfoLabel = { count -> "Weekly auto-backup active (keeping $count of latest 3)" },
         backupAutoRestoreButton = "Restore from Auto-Backup",
         backupAutoRestoreTitle = "Choose Saved Auto-Backup",
-        backupReminderBanner = "Over a month since your last backup! Save a copy to protect your plants and photos.",
-        backupReminderAction = "Back Up Now",
-        backupCreatedSnackbar = "Backup file saved successfully",
-        backupFailedSnackbar = "Could not create backup, please try again",
-        backupInvalidFileMessage = "This file is not a valid Nabatati backup JSON.",
-        backupConfirmRestoreTitle = "Backup Summary",
+        backupReminderBanner = "Over a month since your last backup! Export a copy to protect your plants and photos.",
+        backupReminderAction = "Export Now",
+        backupCreatedSnackbar = "Backup file exported successfully",
+        backupFailedSnackbar = "Could not export or import backup, please try again",
+        backupInvalidFileTitle = "Invalid Backup File",
+        backupInvalidFileMessage = "This file is corrupt or not a valid Nabatati backup JSON file.",
+        backupConfirmRestoreTitle = "Confirm Data Import",
         backupPreviewSummary = { plants, photos, logs, hist -> "$plants plants • $photos photos • $logs care logs • $hist history items" },
+        backupPhotosIncludedNote = { withPhoto, withoutPhoto ->
+            if (withoutPhoto == 0) {
+                "Plant photos: all embedded ($withPhoto with photos)."
+            } else {
+                "Plant photos: $withPhoto embedded, $withoutPhoto without saved photo."
+            }
+        },
         backupMergeOption = "Merge with Existing",
-        backupReplaceOption = "Replace All",
+        backupReplaceOption = "Replace All Data",
+        backupReplaceConfirmTitle = "Confirm Full Replacement",
+        backupReplaceConfirmMessage = "Warning: replacing will erase all current plants, logs, and photos and replace them with this backup. Continue?",
         backupRestoredSnackbar = "Backup restored successfully",
-        backupChooseExportTitle = "Where would you like to save?"
+        backupChooseExportTitle = "Export JSON File"
     )
 )

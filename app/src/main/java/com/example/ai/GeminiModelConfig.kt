@@ -15,5 +15,7 @@ object GeminiModelConfig {
 
     const val PER_MODEL_TIMEOUT_MS: Long = 25_000L
     const val MAX_IMAGE_DIMENSION_PX: Int = 1024
-    const val JPEG_QUALITY: Int = 82
+    const val JPEG_QUALITY: Int = 80
+    const val MAX_UPLOAD_IMAGE_BYTES: Int = 500 * 1024
+    const val THUMBNAIL_MAX_DIMENSION_PX: Int = 256
 }

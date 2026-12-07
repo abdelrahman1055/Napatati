@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
+import com.example.ai.GeminiModelConfig
+import com.example.ai.GeminiRetryHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -23,9 +25,37 @@ class PlantPhotoStorage(private val context: Context) {
             if (!exists()) mkdirs()
         }
 
+    private val thumbsDir: File
+        get() = File(context.filesDir, "photo_thumbs").apply {
+            if (!exists()) mkdirs()
+        }
+
     suspend fun savePhotoFromUri(uri: Uri): String? = saveScaledPhoto(uri, photosDir, "plant")
 
-    suspend fun saveHistoryPhotoFromUri(uri: Uri): String? = saveScaledPhoto(uri, historyPhotosDir, "hist")
+    /**
+     * Preserves the exact original image bytes for History without resizing or re-compressing.
+     */
+    suspend fun saveHistoryPhotoFromUri(uri: Uri): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val mimeType = context.contentResolver.getType(uri).orEmpty().lowercase()
+            val extension = when {
+                mimeType.contains("png") -> "png"
+                mimeType.contains("webp") -> "webp"
+                else -> "jpg"
+            }
+            val targetFile = File(historyPhotosDir, "hist_${UUID.randomUUID()}.$extension")
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(targetFile).use { output ->
+                    input.copyTo(output)
+                }
+            } ?: return@withContext null
+            if (!targetFile.exists() || targetFile.length() <= 0L) {
+                targetFile.delete()
+                return@withContext null
+            }
+            targetFile.absolutePath
+        }.getOrNull()
+    }
 
     private suspend fun saveScaledPhoto(uri: Uri, targetDir: File, prefix: String): String? =
         withContext(Dispatchers.IO) {
@@ -36,7 +66,7 @@ class PlantPhotoStorage(private val context: Context) {
                 val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, boundsOptions)
 
-                val maxDimension = 1024
+                val maxDimension = GeminiModelConfig.MAX_IMAGE_DIMENSION_PX
                 var sampleSize = 1
                 while (
                     boundsOptions.outWidth / sampleSize > maxDimension ||
@@ -56,6 +86,70 @@ class PlantPhotoStorage(private val context: Context) {
                 bitmap.recycle()
                 targetFile.absolutePath
             }.getOrNull()
+        }
+
+    /**
+     * Generates (or returns cached) lightweight <=256px JPEG thumbnail for list cards,
+     * leaving the original file untouched.
+     */
+    suspend fun getOrCreateThumbnailPath(originalPath: String?): String? =
+        withContext(Dispatchers.IO) {
+            if (originalPath.isNullOrBlank()) return@withContext null
+            runCatching {
+                val original = File(originalPath)
+                if (!original.exists() || !original.isFile) return@withContext null
+
+                val thumbName = "thumb_${original.nameWithoutExtension}_${original.length()}.jpg"
+                val thumbFile = File(thumbsDir, thumbName)
+                if (thumbFile.exists() && thumbFile.length() > 0L) {
+                    return@withContext thumbFile.absolutePath
+                }
+
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(original.absolutePath, bounds)
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                    return@withContext originalPath
+                }
+
+                val thumbMax = GeminiModelConfig.THUMBNAIL_MAX_DIMENSION_PX
+                var sampleSize = 1
+                while (
+                    bounds.outWidth / sampleSize > thumbMax * 2 ||
+                    bounds.outHeight / sampleSize > thumbMax * 2
+                ) {
+                    sampleSize *= 2
+                }
+
+                val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                val decoded = BitmapFactory.decodeFile(original.absolutePath, decodeOpts)
+                    ?: return@withContext originalPath
+
+                val (targetW, targetH) = GeminiRetryHelper.calculateScaledDimensions(
+                    decoded.width,
+                    decoded.height,
+                    thumbMax
+                )
+                val scaled = if (decoded.width != targetW || decoded.height != targetH) {
+                    Bitmap.createScaledBitmap(decoded, targetW, targetH, true).also {
+                        if (it !== decoded && !decoded.isRecycled) decoded.recycle()
+                    }
+                } else {
+                    decoded
+                }
+
+                try {
+                    FileOutputStream(thumbFile).use { out ->
+                        scaled.compress(
+                            Bitmap.CompressFormat.JPEG,
+                            GeminiModelConfig.JPEG_QUALITY,
+                            out
+                        )
+                    }
+                } finally {
+                    if (!scaled.isRecycled) scaled.recycle()
+                }
+                thumbFile.absolutePath
+            }.getOrDefault(originalPath)
         }
 
     suspend fun readPhotoAsBase64(path: String?): String? = withContext(Dispatchers.IO) {
@@ -91,6 +185,7 @@ class PlantPhotoStorage(private val context: Context) {
         if (path.isNullOrBlank()) return@withContext
         runCatching {
             val file = File(path)
+            deleteMatchingThumbnails(file)
             if (file.exists() && file.parentFile?.absolutePath == photosDir.absolutePath) {
                 file.delete()
             }
@@ -101,6 +196,7 @@ class PlantPhotoStorage(private val context: Context) {
         if (path.isNullOrBlank()) return@withContext
         runCatching {
             val file = File(path)
+            deleteMatchingThumbnails(file)
             if (file.exists() && file.parentFile?.absolutePath == historyPhotosDir.absolutePath) {
                 file.delete()
             }
@@ -110,12 +206,19 @@ class PlantPhotoStorage(private val context: Context) {
     suspend fun clearAllPlantPhotos() = withContext(Dispatchers.IO) {
         runCatching {
             photosDir.listFiles()?.forEach { it.delete() }
+            thumbsDir.listFiles()?.filter { it.name.startsWith("thumb_plant_") }?.forEach { it.delete() }
         }
     }
 
     suspend fun clearAllHistoryPhotos() = withContext(Dispatchers.IO) {
         runCatching {
             historyPhotosDir.listFiles()?.forEach { it.delete() }
+            thumbsDir.listFiles()?.filter { it.name.startsWith("thumb_hist_") }?.forEach { it.delete() }
         }
+    }
+
+    private fun deleteMatchingThumbnails(originalFile: File) {
+        val prefix = "thumb_${originalFile.nameWithoutExtension}_"
+        thumbsDir.listFiles()?.filter { it.name.startsWith(prefix) }?.forEach { it.delete() }
     }
 }

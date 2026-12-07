@@ -150,6 +150,51 @@ object GeminiRetryHelper {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
+    fun compressionLadder(
+        initialMaxDim: Int = GeminiModelConfig.MAX_IMAGE_DIMENSION_PX,
+        initialQuality: Int = GeminiModelConfig.JPEG_QUALITY
+    ): List<Pair<Int, Int>> = listOf(
+        initialMaxDim to initialQuality,
+        initialMaxDim to 70,
+        initialMaxDim to 60,
+        initialMaxDim to 50,
+        initialMaxDim to 40,
+        768 to 65,
+        768 to 50,
+        512 to 60,
+        512 to 45
+    )
+
+    fun compressBitmapUnderMaxBytes(
+        source: Bitmap,
+        maxBytes: Int = GeminiModelConfig.MAX_UPLOAD_IMAGE_BYTES,
+        initialMaxDim: Int = GeminiModelConfig.MAX_IMAGE_DIMENSION_PX,
+        initialQuality: Int = GeminiModelConfig.JPEG_QUALITY
+    ): ByteArray {
+        var smallestBytes: ByteArray? = null
+        for ((targetMaxDim, quality) in compressionLadder(initialMaxDim, initialQuality)) {
+            val (targetW, targetH) = calculateScaledDimensions(source.width, source.height, targetMaxDim)
+            val candidate = if (source.width != targetW || source.height != targetH) {
+                Bitmap.createScaledBitmap(source, targetW, targetH, true)
+            } else {
+                source
+            }
+            val output = ByteArrayOutputStream()
+            candidate.compress(Bitmap.CompressFormat.JPEG, quality, output)
+            if (candidate !== source && !candidate.isRecycled) {
+                candidate.recycle()
+            }
+            val bytes = output.toByteArray()
+            if (smallestBytes == null || bytes.size < smallestBytes.size) {
+                smallestBytes = bytes
+            }
+            if (bytes.size < maxBytes) {
+                return bytes
+            }
+        }
+        return smallestBytes ?: ByteArray(0)
+    }
+
     suspend fun encodeImageWithHash(
         context: Context,
         uri: Uri,
@@ -176,28 +221,20 @@ object GeminiRetryHelper {
         val decoded = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOptions)
             ?: throw UnreadableImageException()
 
-        val (targetW, targetH) = calculateScaledDimensions(decoded.width, decoded.height, maxDimension)
-        val scaledBitmap = if (decoded.width != targetW || decoded.height != targetH) {
-            Bitmap.createScaledBitmap(decoded, targetW, targetH, true).also {
-                if (it !== decoded && !decoded.isRecycled) {
-                    decoded.recycle()
-                }
-            }
-        } else {
-            decoded
-        }
-
         try {
-            val outputStream = ByteArrayOutputStream()
-            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, GeminiModelConfig.JPEG_QUALITY, outputStream)
-            val compressedBytes = outputStream.toByteArray()
+            val compressedBytes = compressBitmapUnderMaxBytes(
+                source = decoded,
+                maxBytes = GeminiModelConfig.MAX_UPLOAD_IMAGE_BYTES,
+                initialMaxDim = maxDimension,
+                initialQuality = GeminiModelConfig.JPEG_QUALITY
+            )
             EncodedImageData(
                 base64Jpeg = Base64.encodeToString(compressedBytes, Base64.NO_WRAP),
                 sha256 = sha256Hex(compressedBytes)
             )
         } finally {
-            if (!scaledBitmap.isRecycled) {
-                scaledBitmap.recycle()
+            if (!decoded.isRecycled) {
+                decoded.recycle()
             }
         }
     }

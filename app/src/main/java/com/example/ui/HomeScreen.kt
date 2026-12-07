@@ -81,6 +81,7 @@ import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppStrings
 import com.example.ui.components.ClimateSettingsBar
 import com.example.ui.components.OptionalFertilizingTipDialog
+import com.example.ui.components.PlantCardSkeleton
 import com.example.ui.components.PlantPhotoThumbnail
 import com.example.ui.components.WateringStatusBadge
 
@@ -274,14 +275,20 @@ fun HomeScreen(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         IdentifyPlantBanner(strings = strings, onClick = onIdentifyPlantClick)
                     }
-                    items(uiState.plants, key = { it.entity.id }) { plant ->
-                        PlantCard(
-                            strings = strings,
-                            plant = plant,
-                            onCardClick = { onPlantClick(plant.entity.id) },
-                            onWateredClick = { onWateredClick(plant) },
-                            onFertilizingTipClick = { fertilizingTipPlant = plant }
-                        )
+                    if (uiState.isLoading) {
+                        items(4, key = { "grid_skeleton_$it" }) {
+                            PlantCardSkeleton()
+                        }
+                    } else {
+                        items(uiState.plants, key = { it.entity.id }) { plant ->
+                            PlantCard(
+                                strings = strings,
+                                plant = plant,
+                                onCardClick = { onPlantClick(plant.entity.id) },
+                                onWateredClick = { onWateredClick(plant) },
+                                onFertilizingTipClick = { fertilizingTipPlant = plant }
+                            )
+                        }
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         DeveloperFooterText(strings.developedByFooter)
@@ -329,14 +336,20 @@ fun HomeScreen(
                     item(key = "identify_banner") {
                         IdentifyPlantBanner(strings = strings, onClick = onIdentifyPlantClick)
                     }
-                    items(uiState.plants, key = { it.entity.id }) { plant ->
-                        PlantCard(
-                            strings = strings,
-                            plant = plant,
-                            onCardClick = { onPlantClick(plant.entity.id) },
-                            onWateredClick = { onWateredClick(plant) },
-                            onFertilizingTipClick = { fertilizingTipPlant = plant }
-                        )
+                    if (uiState.isLoading) {
+                        items(4, key = { "list_skeleton_$it" }) {
+                            PlantCardSkeleton()
+                        }
+                    } else {
+                        items(uiState.plants, key = { it.entity.id }) { plant ->
+                            PlantCard(
+                                strings = strings,
+                                plant = plant,
+                                onCardClick = { onPlantClick(plant.entity.id) },
+                                onWateredClick = { onWateredClick(plant) },
+                                onFertilizingTipClick = { fertilizingTipPlant = plant }
+                            )
+                        }
                     }
                     item(key = "developer_footer") {
                         DeveloperFooterText(strings.developedByFooter)
@@ -590,7 +603,8 @@ private fun PlantCard(
                     photoPath = plant.entity.photoPath,
                     contentDescription = plant.entity.name,
                     size = 76.dp,
-                    cornerRadius = 18.dp
+                    cornerRadius = 18.dp,
+                    useThumbnail = true
                 )
 
                 Column(

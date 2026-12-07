@@ -253,7 +253,8 @@ fun PlantDetailScreen(
                                     photoPath = plant.entity.photoPath,
                                     contentDescription = plant.entity.name,
                                     size = 96.dp,
-                                    cornerRadius = 20.dp
+                                    cornerRadius = 20.dp,
+                                    useThumbnail = false
                                 )
 
                                 Column(

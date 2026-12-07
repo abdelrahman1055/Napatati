@@ -1,6 +1,12 @@
 package com.example.ui.components
 
 import android.net.Uri
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -54,11 +60,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -72,8 +81,10 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.R
+import com.example.ai.GeminiModelConfig
 import com.example.data.ClimateSettings
 import com.example.data.PlantEntity
+import com.example.data.PlantPhotoStorage
 import com.example.data.PlantTipEntity
 import com.example.data.Season
 import com.example.data.SeasonSelectionMode
@@ -87,16 +98,104 @@ import java.util.Locale
 import kotlin.math.abs
 
 @Composable
+fun rememberSkeletonBrush(): Brush {
+    val base = MaterialTheme.colorScheme.surfaceVariant
+    val highlight = MaterialTheme.colorScheme.surface
+    val transition = rememberInfiniteTransition(label = "skeleton_shimmer")
+    val translate by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 900f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1050, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "skeleton_translate"
+    )
+    return Brush.linearGradient(
+        colors = listOf(base.copy(alpha = 0.7f), highlight.copy(alpha = 0.95f), base.copy(alpha = 0.7f)),
+        start = Offset(translate - 350f, translate - 350f),
+        end = Offset(translate, translate)
+    )
+}
+
+@Composable
+fun SkeletonBox(
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = 12.dp
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(cornerRadius))
+            .background(rememberSkeletonBrush())
+    )
+}
+
+@Composable
+fun PlantCardSkeleton(modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("plant_card_skeleton"),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SkeletonBox(modifier = Modifier.size(76.dp), cornerRadius = 18.dp)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SkeletonBox(modifier = Modifier.fillMaxWidth(0.55f).height(20.dp), cornerRadius = 8.dp)
+                    SkeletonBox(modifier = Modifier.fillMaxWidth(0.42f).height(26.dp), cornerRadius = 10.dp)
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                SkeletonBox(modifier = Modifier.weight(1f).height(46.dp), cornerRadius = 14.dp)
+                SkeletonBox(modifier = Modifier.width(108.dp).height(46.dp), cornerRadius = 14.dp)
+            }
+        }
+    }
+}
+
+@Composable
 fun PlantPhotoThumbnail(
     photoPath: String?,
     photoUri: Uri? = null,
     contentDescription: String,
     size: Dp,
     cornerRadius: Dp = 16.dp,
+    useThumbnail: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val shape = RoundedCornerShape(cornerRadius)
+    val resolvedFilePath by produceState<String?>(
+        initialValue = if (!useThumbnail) photoPath else null,
+        key1 = photoPath,
+        key2 = useThumbnail
+    ) {
+        value = when {
+            photoPath.isNullOrBlank() -> null
+            !useThumbnail -> photoPath
+            else -> PlantPhotoStorage(context).getOrCreateThumbnailPath(photoPath) ?: photoPath
+        }
+    }
+    var isImageLoading by remember(photoUri, resolvedFilePath) {
+        mutableStateOf(photoUri != null || (!photoPath.isNullOrBlank() && File(photoPath).exists()))
+    }
+
     Box(
         modifier = modifier
             .size(size)
@@ -109,23 +208,38 @@ fun PlantPhotoThumbnail(
                 AsyncImage(
                     model = ImageRequest.Builder(context)
                         .data(photoUri)
+                        .apply {
+                            if (useThumbnail) size(GeminiModelConfig.THUMBNAIL_MAX_DIMENSION_PX)
+                        }
                         .crossfade(true)
                         .build(),
                     contentDescription = contentDescription,
                     contentScale = ContentScale.Crop,
+                    onLoading = { isImageLoading = true },
+                    onSuccess = { isImageLoading = false },
+                    onError = { isImageLoading = false },
                     modifier = Modifier.fillMaxSize()
                 )
             }
             !photoPath.isNullOrBlank() && File(photoPath).exists() -> {
-                AsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(File(photoPath))
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = contentDescription,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+                val targetPath = resolvedFilePath
+                if (targetPath != null && File(targetPath).exists()) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(context)
+                            .data(File(targetPath))
+                            .apply {
+                                if (useThumbnail) size(GeminiModelConfig.THUMBNAIL_MAX_DIMENSION_PX)
+                            }
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = contentDescription,
+                        contentScale = ContentScale.Crop,
+                        onLoading = { isImageLoading = true },
+                        onSuccess = { isImageLoading = false },
+                        onError = { isImageLoading = false },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
             else -> {
                 Image(
@@ -135,6 +249,10 @@ fun PlantPhotoThumbnail(
                     modifier = Modifier.fillMaxSize()
                 )
             }
+        }
+
+        if (isImageLoading && (photoUri != null || (!photoPath.isNullOrBlank() && File(photoPath).exists()))) {
+            SkeletonBox(modifier = Modifier.fillMaxSize(), cornerRadius = cornerRadius)
         }
     }
 }

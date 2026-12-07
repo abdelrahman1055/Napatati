@@ -445,4 +445,129 @@ class ExampleUnitTest {
         assertTrue(wizardMatches.isNotEmpty())
         assertTrue(wizardMatches.first().matchScore > 0)
     }
+
+    @Test
+    fun `image compression config enforces 1024px 80 quality and under 500KB ladder`() {
+        assertEquals(1024, GeminiModelConfig.MAX_IMAGE_DIMENSION_PX)
+        assertEquals(80, GeminiModelConfig.JPEG_QUALITY)
+        assertEquals(500 * 1024, GeminiModelConfig.MAX_UPLOAD_IMAGE_BYTES)
+        assertEquals(256, GeminiModelConfig.THUMBNAIL_MAX_DIMENSION_PX)
+
+        val ladder = GeminiRetryHelper.compressionLadder()
+        assertEquals(1024 to 80, ladder.first())
+        assertTrue(ladder.all { (dim, q) -> dim <= 1024 && q in 1..80 })
+        assertTrue(ladder.last().first < 1024)
+    }
+
+    @Test
+    fun `offline problems guide covers stems aphids mites mealybugs fungi sunburn overwatering underwatering and matches diagnosis`() {
+        val problems = com.example.data.PlantProblemsRepository.ASSET_FILES.flatMap { asset ->
+            val raw = resolveAssetFile(asset).readText(Charsets.UTF_8)
+            com.example.data.PlantProblemsRepository.parseProblemsFromJson(raw)
+        }
+
+        assertEquals(49, problems.size)
+        assertTrue(problems.any { it.category == com.example.data.ProblemCategory.STEMS })
+
+        val expectedIds = listOf("pr01", "pr04", "pr07", "pr08", "pr09", "pr15", "pr23", "pr24", "pr26", "pr45", "pr48", "pr49")
+        expectedIds.forEach { expectedId ->
+            assertTrue("Missing problem $expectedId", problems.any { it.id == expectedId })
+        }
+
+        val rootRotMatch = com.example.data.PlantProblemsRepository.findBestMatchForDiagnosis(
+            problems = problems,
+            issueTitle = "عفن الجذور",
+            probableCause = "ري زائد وسوء تصريف في الأصيص",
+            treatmentSteps = listOf("فحص الجذور السوداء الطرية", "قص الجذور المتعفنة")
+        )
+        assertEquals("pr15", rootRotMatch?.id)
+
+        val spiderMitesMatch = com.example.data.PlantProblemsRepository.findBestMatchForDiagnosis(
+            problems = problems,
+            issueTitle = "إصابة بالعنكبوت الأحمر",
+            probableCause = "جفاف الهواء وظهور خيوط عنكبوت دقيقة أسفل الورق",
+            treatmentSteps = listOf("غسل الأوراق ورش مبيد أكاروسي")
+        )
+        assertEquals("pr26", spiderMitesMatch?.id)
+
+        val mealybugsMatch = com.example.data.PlantProblemsRepository.findBestMatchForDiagnosis(
+            problems = problems,
+            issueTitle = "بق دقيقي",
+            probableCause = "تجمعات قطنية بيضاء عند تفرع الساق",
+            treatmentSteps = listOf("مسح القطن بالكحول")
+        )
+        assertEquals("pr24", mealybugsMatch?.id)
+
+        val overwaterMatch = com.example.data.PlantProblemsRepository.findBestMatchForDiagnosis(
+            problems = problems,
+            issueTitle = "ري زائد",
+            probableCause = "التربة غرقانة ومبلولة باستمرار",
+            treatmentSteps = listOf("أوقف الري")
+        )
+        assertEquals("pr48", overwaterMatch?.id)
+    }
+
+    @Test
+    fun `backup json marks photoIncluded explicitly and rejects corrupt or missing plants array`() {
+        val sampleJson = NabatatiBackupManager.serializeBackupJson(
+            createdAtMillis = 1_700_000_000_000L,
+            settings = BackupSettingsSnapshot(
+                language = AppLanguage.EGYPTIAN_ARABIC,
+                themeMode = AppThemeMode.LIGHT,
+                colorPalette = AppColorPalette.NATURE_GREEN,
+                dynamicPlantTheme = false,
+                dailyReminderEnabled = true,
+                weeklyCalendarReminderEnabled = true,
+                climateSettings = ClimateSettings()
+            ),
+            plantsWithPhotos = listOf(
+                PlantEntity(
+                    id = 1L,
+                    name = "نعناع",
+                    wateringIntervalDays = 2,
+                    fertilizingIntervalDays = 21,
+                    lastWateredEpochDay = 20000L,
+                    lastFertilizedEpochDay = 20000L
+                ) to "abc123",
+                PlantEntity(
+                    id = 2L,
+                    name = "بوتس",
+                    wateringIntervalDays = 5,
+                    fertilizingIntervalDays = 14,
+                    lastWateredEpochDay = 20000L,
+                    lastFertilizedEpochDay = 20000L
+                ) to null
+            ),
+            careLogs = emptyList(),
+            diagnosesWithPhotos = emptyList(),
+            identificationsWithPhotos = emptyList()
+        )
+
+        assertTrue(sampleJson.contains("\"photoIncluded\": true"))
+        assertTrue(sampleJson.contains("\"photoIncluded\": false"))
+        assertTrue(sampleJson.contains("embedded_base64"))
+        assertTrue(sampleJson.contains("no_photo_attached"))
+
+        val parsed = NabatatiBackupManager.parseAndValidateBackupJson(sampleJson).getOrThrow()
+        assertEquals(2, parsed.plantCount)
+        assertEquals(1, parsed.plantsWithPhotoCount)
+        assertEquals(1, parsed.plantsWithoutPhotoCount)
+
+        val missingPlants = NabatatiBackupManager.parseAndValidateBackupJson("""{"app":"Nabatati","version":1}""")
+        assertTrue(missingPlants.isFailure)
+
+        val corruptJson = NabatatiBackupManager.parseAndValidateBackupJson("{not-valid-json")
+        assertTrue(corruptJson.isFailure)
+    }
+
+    @Test
+    fun `updated arabic labels match prompt specifications`() {
+        val egy = AppStrings.forLanguage(AppLanguage.EGYPTIAN_ARABIC)
+        assertEquals("دليل المشاكل", egy.problemsTitle)
+        assertEquals("شوف الدليل", egy.diagnoseViewGuideButton)
+        assertEquals("تصدير البيانات", egy.backupSaveButton)
+        assertEquals("استيراد البيانات", egy.backupRestoreButton)
+        assertEquals("ساق", egy.problemsCatStems)
+        assertEquals("الأعراض", egy.problemsSymptomsLabel)
+    }
 }

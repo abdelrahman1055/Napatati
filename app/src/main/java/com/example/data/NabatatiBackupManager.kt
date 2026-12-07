@@ -46,7 +46,9 @@ data class BackupPreviewSummary(
     val careLogCount: Int,
     val historyCount: Int,
     val createdAtMillis: Long,
-    val parsedData: ParsedBackupData
+    val parsedData: ParsedBackupData,
+    val plantsWithPhotoCount: Int = 0,
+    val plantsWithoutPhotoCount: Int = 0
 )
 
 data class AutoBackupFileInfo(
@@ -246,6 +248,7 @@ class NabatatiBackupManager(
                 put("app", APP_SIGNATURE)
                 put("version", BACKUP_FORMAT_VERSION)
                 put("createdAtMillis", createdAtMillis)
+                put("photosIncludedPolicy", "base64_when_present_or_explicitly_marked")
 
                 put(
                     "settings",
@@ -282,7 +285,10 @@ class NabatatiBackupManager(
                                     put("pruneReminderEnabled", plant.pruneReminderEnabled)
                                     put("reminderHour", plant.reminderHour)
                                     put("reminderMinute", plant.reminderMinute)
-                                    if (!photoBase64.isNullOrBlank()) {
+                                    val hasPhoto = !photoBase64.isNullOrBlank()
+                                    put("photoIncluded", hasPhoto)
+                                    put("photoStatus", if (hasPhoto) "embedded_base64" else "no_photo_attached")
+                                    if (hasPhoto) {
                                         put("photoBase64", photoBase64)
                                     }
                                 }
@@ -363,8 +369,14 @@ class NabatatiBackupManager(
             val root = JSONObject(rawJson)
             val app = root.optString("app", "")
             val version = root.optInt("version", 0)
-            require(app == APP_SIGNATURE && version in 1..BACKUP_FORMAT_VERSION) {
-                "Invalid Nabatati backup signature or unsupported version"
+            val plantsArr = root.optJSONArray("plants")
+            require(
+                app == APP_SIGNATURE &&
+                    version in 1..BACKUP_FORMAT_VERSION &&
+                    root.has("plants") &&
+                    plantsArr != null
+            ) {
+                "Invalid Nabatati backup signature, structure, or unsupported version"
             }
 
             val createdAt = root.optLong("createdAtMillis", System.currentTimeMillis())
@@ -397,15 +409,21 @@ class NabatatiBackupManager(
             }
 
             var photoCount = 0
+            var plantsWithPhoto = 0
+            var plantsWithoutPhoto = 0
 
-            val plantsArr = root.optJSONArray("plants") ?: JSONArray()
             val plants = buildList {
                 for (i in 0 until plantsArr.length()) {
                     val obj = plantsArr.optJSONObject(i) ?: continue
                     val name = obj.optString("name", "").trim()
                     if (name.isEmpty()) continue
                     val photoB64 = obj.optString("photoBase64", "").ifBlank { null }
-                    if (photoB64 != null) photoCount++
+                    if (photoB64 != null) {
+                        photoCount++
+                        plantsWithPhoto++
+                    } else {
+                        plantsWithoutPhoto++
+                    }
                     add(
                         PlantEntity(
                             id = obj.optLong("id", (i + 1).toLong()),
@@ -509,7 +527,9 @@ class NabatatiBackupManager(
                 careLogCount = logs.size,
                 historyCount = diagnoses.size + identifications.size,
                 createdAtMillis = createdAt,
-                parsedData = parsed
+                parsedData = parsed,
+                plantsWithPhotoCount = plantsWithPhoto,
+                plantsWithoutPhotoCount = plantsWithoutPhoto
             )
         }
     }

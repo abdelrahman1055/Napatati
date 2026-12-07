@@ -266,7 +266,8 @@ fun DiagnosisHistoryScreen(
                                         photoPath = item.photoPath,
                                         contentDescription = item.diseaseName,
                                         size = 72.dp,
-                                        cornerRadius = 14.dp
+                                        cornerRadius = 14.dp,
+                                        useThumbnail = true
                                     )
                                     Column(
                                         modifier = Modifier.weight(1f),
@@ -346,6 +347,7 @@ fun DiagnosisHistoryScreen(
                             contentDescription = item.diseaseName,
                             size = 160.dp,
                             cornerRadius = 16.dp,
+                            useThumbnail = false,
                             modifier = Modifier.align(Alignment.CenterHorizontally)
                         )
                     }

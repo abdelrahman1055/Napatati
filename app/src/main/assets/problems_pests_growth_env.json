@@ -460,5 +460,71 @@
     "prev": {"arEg": "شاور سريع أو مسحة شهرية للورق هتخلي نبتتك بتبرق وصحية.", "arStd": "المسح الشهري يحافظ على لمعان الورقة وكفاءة امتصاص الضوء.", "en": "Wipe indoor foliage once a month."},
     "spec": {"arEg": "خطوة صيانة روتينية رائعة للصحة والنمو.", "arStd": "إجراء عناية روتيني يرفع كفاءة النمو.", "en": "Simple monthly habit that boosts indoor vigor dramatically."},
     "signals": ["part_upper", "sym_growth", "env_none"]
+  },
+  {
+    "id": "pr45", "category": "STEMS", "icon": "🪵",
+    "title": {"arEg": "طراوة واسوداد الساق عند القاعدة (عفن الساق)", "arStd": "تعفن واسوداد قاعدة الساق", "en": "Stem Rot (Soft Blackened Base)"},
+    "summary": {"arEg": "الساق من عند وش التربة لونه أسود أو بني غامق وطري ومش شايل النبتة.", "arStd": "تلون قاعدة الساق بالأسود أو البني مع ليونة وانهيار النبات.", "en": "Base of the stem near soil turns dark, mushy, and collapses."},
+    "kw": ["عفن الساق", "ساق مسودة", "ساق طرية", "stem rot", "ساق"],
+    "plants": ["ALL", "صبار", "بوتس", "فيكس", "ريحان", "طماطم"],
+    "causes": [
+      {"arEg": "١. مية زيادة مجمعة حوالين عنق الساق أو دفن الساق عميق أوي في التربة", "arStd": "١. تراكم الرطوبة حول عنق الساق أو زراعته بعمق زائد", "en": "1. Constant wet soil pooling against stem collar or buried too deeply"},
+      {"arEg": "٢. فطريات التربة وسقوط البادرات (Damping-off)", "arStd": "٢. فطريات أعفان التربة وضعف التهوية", "en": "2. Soil-borne fungal rot in poorly aerated mix"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الساق بيسود أو يطرى من تحت عند سطح التربة؟", "arStd": "هل قاعدة الساق طرية أو داكنة اللون عند التربة؟", "en": "Does the stem feel mushy or look dark right at soil line?"},
+      {"id": "c2", "arEg": "هل المية بتيجي مباشرة على الساق ويفضل المكان مبلول؟", "arStd": "هل يلامس الماء قاعدة الساق باستمرار؟", "en": "Is water pooled around the stem crown?"}
+    ],
+    "steps": [
+      {"arEg": "بمقص نضيف ومعقم بالكحول قص الأجزاء السليمة الخضر من فوق الجزء المسود (فوقه بـ 2 سم على الأقل).", "arStd": "اقطع القمم والعقل السليمة تماماً أعلى الجزء المصاب بمسافة آمنة.", "en": "Cut strictly healthy green upper stems well above the dark rot."},
+      {"arEg": "للصباريات: سيب العقل تنشف في الضل 3 أيام؛ وللبوتس والريحان حطهم في مية نضيفة يعملوا جذور جديدة.", "arStd": "أعد تجذير العقل السليمة في ماء نظيف أو تربة معقمة جديدة.", "en": "Re-root healthy cuttings in clean water or sterile fresh potting mix."},
+      {"arEg": "ارمي التربة المصابة واغسل الأصيص بمية وخل أو كلور مخفف قبل استخدامه.", "arStd": "تخلص من التربة المصابة وعقم الأصيص جيداً.", "en": "Discard infected soil and sanitize the pot thoroughly."}
+    ],
+    "prev": {"arEg": "اسقي عند حافة الأصيص مش فوق قلب الساق، ومتدفنش النبتة أعمق من مستواها الأصلي.", "arStd": "اروِ عند أطراف الأصيص وتجنب غمر عنق الساق بالماء.", "en": "Water around the pot rim instead of soaking the stem collar."},
+    "spec": {"arEg": "لو شجرة كبيرة واللحاء بيتقشر ويعمل عفن مستمر استشر مهندس زراعي بمبيد فطري مناسب.", "arStd": "للأشجار الكبيرة المصابة في الجذع استشر مهندساً زراعياً.", "en": "Mature woody trees with basal cankers need professional inspection."},
+    "signals": ["part_flowers", "part_soil", "sym_wilt", "soil_wet"]
+  },
+  {
+    "id": "pr46", "category": "STEMS", "icon": "🌱",
+    "title": {"arEg": "ضعف وميل الساق واستطالتها (مش قادرة تقف)", "arStd": "ضعف السيقان وميلانها السريع", "en": "Weak Floppy & Leaning Stems"},
+    "summary": {"arEg": "السيقان طويلة ورفيعة وبتتني لوحدها ومفيش تفرعات جانبية قوية.", "arStd": "سيقان رفيعة ضعيفة تنحني تحت وزن الأوراق دون صلابة.", "en": "Thin weak stems flopping sideways under leaf weight without branching."},
+    "kw": ["ساق ضعيفة", "ساق رفيعة", "ساق بتميل", "دعامة", "weak stems"],
+    "plants": ["ALL", "طماطم", "فلفل", "ريحان", "نعناع", "بوتس", "مونستيرا"],
+    "causes": [
+      {"arEg": "١. قلة الضوء والمنافسة فالنبتة بتطول بسرعة بس ساقها طرية", "arStd": "١. ضعف الإضاءة مما يجعل الساق تستطيل دون سماكة", "en": "1. Low indoor light stretching soft un-hardened stems"},
+      {"arEg": "٢. تسميد نيتروجيني زيادة مع غياب حركة هوا خفيفة تقوّي الساق", "arStd": "٢. زيادة النيتروجين وانعدام التهوية المقوية للسيقان", "en": "2. High nitrogen and zero gentle breeze indoors"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل المسافة بين الورق وبعضه طويلة والساق بتقع من غير سندة؟", "arStd": "هل السيقان متباعدة الأوراق وتحتاج سنداً للوقوف؟", "en": "Are internodes long and stems unable to hold themselves upright?"}
+    ],
+    "steps": [
+      {"arEg": "قرب النبتة لضوء أقوى وركّب عصاية خشب أو طحلب (Moss pole) تربط الساق بيها برفق.", "arStd": "وفر إضاءة ساطعة وثبت دعامة لطيفة تسند الساق.", "en": "Move into brighter light and tie gently to a bamboo stake or moss pole."},
+      {"arEg": "اقرص القمة الطرية (Pinching) فوق عقدتين عشان النبتة تطلع فروع جانبية وتعرض ساقها.", "arStd": "اقطف القمة النامية لتحفيز التفريع الجانبي وتقوية الساق.", "en": "Pinch back soft growing tips to encourage bushier thicker stems."}
+    ],
+    "prev": {"arEg": "تدوير الأصيص كل أسبوع وإضاءة كافية من الأول تطلع سيقان متينة.", "arStd": "الإضاءة المتوازنة وتدوير الأصيص أسبوعياً يقويان الساق.", "en": "Strong light + weekly rotation + gentle airflow build sturdy stems."},
+    "spec": {"arEg": "عيب نمو بسيط بيتصلح بالضوء والدعامة والقرص الخفيف.", "arStd": "يتحسن تلقائياً مع تقوية الإضاءة والتقليم الخفيف.", "en": "Non-disease issue; resolves cleanly with light & staking."},
+    "signals": ["part_flowers", "sym_growth", "sun_low"]
+  },
+  {
+    "id": "pr47", "category": "STEMS", "icon": "🌿",
+    "title": {"arEg": "تقرحات أو جفاف وتشقق الساق والأغصان (موت رجعي)", "arStd": "جفاف وتشقق السيقان والموت الرجعي", "en": "Stem Cankers, Cracking & Dieback"},
+    "summary": {"arEg": "فرع أو ساق بينشف ويكش ويسود من فوق لتحت أو عليه حفر وتشقق بني.", "arStd": "جفاف الأغصان من الأطراف نحو الأسفل مع تقرحات بنية على اللحاء.", "en": "Twigs shrivel brown from tip downward or show sunken dark stem lesions."},
+    "kw": ["جفاف الساق", "تشقق الساق", "تقرح", "موت رجعي", "dieback", "canker"],
+    "plants": ["ورد بلدي", "ليمون", "جيرانيوم", "ريحان", "جهنمية", "فيكس"],
+    "causes": [
+      {"arEg": "١. تقليم بمقص مش متعقم ساب فطر يدخل جوه الساق المقصوصة (مشهور في الورد البلدي!)", "arStd": "١. عدوى فطرية تدخل عبر جروح التقليم بأدوات غير معقمة", "en": "1. Fungal dieback entering fresh pruning cuts made with unsterilized shears"},
+      {"arEg": "٢. حروق شمس على الساق المكشوفة أو صقيع الشتا", "arStd": "٢. لفحة شمس أو برودة شديدة تسبب تشقق القلف", "en": "2. Sunscald or winter frost cracking tender bark"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الفرع ناشف وبني من فوق وكل أسبوع السواد بينزل لتحت؟", "arStd": "هل يمتد الجفاف والسواد تدريجياً من طرف الغصن للأسفل؟", "en": "Is browning creeping downward along a cut branch?"}
+    ],
+    "steps": [
+      {"arEg": "عقم المقص بكحول أو نار خفيفة، واقطع الغصن تحت الجزء البني بـ 3-5 سم لحد ما تشوف قلب خشب أبيض/أخضر نضيف.", "arStd": "اقطع الغصن المصاب أسفل التقرح بـ 4 سم بمقص معقم حتى النسيج السليم.", "en": "Sterilize shears with alcohol and cut 4 cm below the brown lesion into clean green tissue."},
+      {"arEg": "اقفل مكان القص بعجينة قرفة أو مبيد نحاسي أو شمع نحل عشان الفطر ميدخلش تاني.", "arStd": "غطِّ موضع القطع بمسحة مبيد نحاسي أو قرفة لحمايته.", "en": "Dab the fresh clean cut with cinnamon or copper paste to seal it."},
+      {"arEg": "اغسل التربة أو عقم المقص بعد كل فرع تقصه.", "arStd": "عقم أداة التقليم بين كل قص وآخر.", "en": "Wipe shears with alcohol between cuts."}
+    ],
+    "prev": {"arEg": "اقص دايماً بزاوية مايلة 45° فوق برعم مباشر بمقص معقم.", "arStd": "عقم المقص دائماً وقلم بزاوية مائلة فوق البرعم مباشرة.", "en": "Always prune with clean sharp shears at a 45° angle just above a bud."},
+    "spec": {"arEg": "لو وصل لجذع الشجرة الرئيسي قد تحتاج قشط القرحة ومعالجتها بمبيد نحاسي.", "arStd": "إذا أصاب الجذع الرئيسي، نظف الجرح وعالجه بمبيد فطري نحاسي.", "en": "Main-trunk cankers warrant targeted copper/fungicide treatment."},
+    "signals": ["part_flowers", "sym_brown", "env_heat", "env_cold"]
   }
 ]

@@ -109,6 +109,7 @@ fun DiagnoseDiseaseScreen(
     onOpenHistory: () -> Unit,
     onSaveToPlant: (PlantEntity, PlantDiagnosisResult) -> Unit,
     onOpenOfflineProblems: () -> Unit = {},
+    onOpenMatchingGuide: (PlantDiagnosisResult) -> Unit = {},
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -586,6 +587,26 @@ fun DiagnoseDiseaseScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = strings.saveInPlantLog,
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                        }
+
+                        FilledTonalButton(
+                            onClick = { onOpenMatchingGuide(result) },
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .testTag("diagnose_view_guide_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.HelpOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = strings.diagnoseViewGuideButton,
                                 style = MaterialTheme.typography.titleSmall
                             )
                         }

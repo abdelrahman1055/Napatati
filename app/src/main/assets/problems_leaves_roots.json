@@ -491,5 +491,51 @@
     "prev": {"arEg": "الطين الصافي ينفع في الأرض المفتوحة بس جوه الأصيص بيخنق الجذور.", "arStd": "الأصص تحتاج خلطات أخف وأعلى مسامية من الحديقة المفتوحة.", "en": "Containers always need looser mix than open ground soil."},
     "spec": {"arEg": "الصبار واللافندر بيموتوا سريعاً في الطين الصافي؛ انقلهم فوراً.", "arStd": "انقل الصباريات والأعشاب العطرية فوراً إذا كانت في طين ثقيل.", "en": "Succulents and Mediterranean herbs must be moved out of pure clay promptly."},
     "signals": ["part_soil", "soil_wet", "soil_dry"]
+  },
+  {
+    "id": "pr48", "category": "ROOTS_SOIL", "icon": "💦",
+    "title": {"arEg": "ري زائد عن اللزوم (مية كتير وتغريق الأصيص)", "arStd": "الري الزائد وإغراق التربة", "en": "Overwatering (Waterlogged Potting Soil)"},
+    "summary": {"arEg": "التربة طينية مبلولة طول الوقت والورق بيصفر ويطرى والأصيص تقيل أوي.", "arStd": "بقاء التربة مشبعة بالماء باستمرار مع اصفرار وترهل الأوراق.", "en": "Soil stays constantly wet and heavy; leaves turn soft yellow and droop."},
+    "kw": ["ري زائد", "مية كتير", "تغريق", "إفراط الري", "overwatering"],
+    "plants": ["ALL", "بوتس", "صبار", "زاميا", "سنسيفيريا", "فيكس"],
+    "causes": [
+      {"arEg": "١. السقي بمواعيد ثابتة يومياً من غير اختبار جفاف التربة", "arStd": "١. الري المتكرر وفق جدول ثابت دون فحص التربة", "en": "1. Watering on a rigid schedule without checking soil moisture"},
+      {"arEg": "٢. ترك مية راكدة في الطبق تحت الأصيص أو عدم وجود فتحات صرف", "arStd": "٢. تراكم الماء في طبق التصريف أسفل الأصيص", "en": "2. Pot sitting in saucer water or clogged drainage holes"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل التربة مبلولة ولزجة لو غرزت صابعك 3 سم جواها؟", "arStd": "هل التربة رطبة ومشبعة بالماء على عمق 3 سم؟", "en": "Does soil feel wet 3 cm beneath the surface?"},
+      {"id": "c2", "arEg": "هل الورق الأصفر طري ومش مقرمش؟", "arStd": "هل الأوراق المصابة لينة ومترهلة وليست يابسة؟", "en": "Are yellowing leaves soft and limp rather than dry/crispy?"}
+    ],
+    "steps": [
+      {"arEg": "وقف السقي فوراً وافضي أي مية موجودة في طبق الأصيص.", "arStd": "أوقف الري تماماً وتخلص من المياه الراكدة في الصحن السفلي.", "en": "Stop watering immediately and empty any water sitting in the saucer."},
+      {"arEg": "نكّش سطح التربة برفق بشوكة وحط النبتة في مكان متهوّي بضوء ساطع عشان تنشف أسرع.", "arStd": "فكك سطح التربة برفق وضع النبات في مكان ساطع جيد التهوية.", "en": "Loosen topsoil gently and move to bright breezy light to help moisture evaporate."},
+      {"arEg": "لو فيها ريحة عفن أو استمر التهدل انقلها لتربة جديدة مخلوطة برليت.", "arStd": "إن ظهرت رائحة تعفن، أخرج الجذور وانقلها لتربة مسامية جديدة.", "en": "If soil smells sour/musty, inspect roots and repot in airy perlite mix."}
+    ],
+    "prev": {"arEg": "قاعدة دهبية في بيوت مصر: اختبر التربة بصابعك أو بخلة خشب؛ مسقيش غير لما تنشف 2-4 سم حسب نوع النبتة.", "arStd": "اختبر جفاف أعلى 2-4 سم من التربة قبل كل رية.", "en": "Always test topsoil dryness with your finger before watering again."},
+    "spec": {"arEg": "لو الساق طريت واسودت من تحت يبقى دخلت في عفن جذور ولازم قص الجذور فوراً.", "arStd": "إذا طري عنق الساق واسود، اعزل التربة ونظف الجذور فوراً.", "en": "Mushy black stem bases require immediate root-rot pruning."},
+    "signals": ["part_soil", "part_lower", "sym_yellow", "sym_wilt", "soil_wet"]
+  },
+  {
+    "id": "pr49", "category": "ROOTS_SOIL", "icon": "🏜️",
+    "title": {"arEg": "ري ناقص (عطش النبتة وجفاف التربة)", "arStd": "نقص الري وعطش النبات", "en": "Underwatering (Thirsty Plant & Parched Soil)"},
+    "summary": {"arEg": "التربة ناشفة وخفيفة والأوراق دبلانة وحوافها مقرمشة بتتكسر.", "arStd": "جفاف التربة وانكماشها مع ذبول الأوراق وجفاف أطرافها.", "en": "Bone-dry lightweight pot, wilted stems, and dry crispy brown edges."},
+    "kw": ["ري ناقص", "عطش", "جفاف", "مش بتتسقي", "underwatering"],
+    "plants": ["ALL", "ريحان", "نعناع", "فلفل", "طماطم", "جيرانيوم"],
+    "causes": [
+      {"arEg": "١. نسيان السقي أو تأخره خاصة في حر صيف مصر وبلكونات الشمس", "arStd": "١. تباعد فترات الري مقارنة بدرجة الحرارة والضوء", "en": "1. Too-infrequent watering, especially during hot sunny Egyptian days"},
+      {"arEg": "٢. كمية المية في السقية قليلة يدوب بتبل الوش ومبتوصلش للجذر تحت", "arStd": "٢. الري السطحي بكميات غير كافية لوصول الماء للجذور", "en": "2. Shallow sips of water that never reach lower roots"}
+    ],
+    "checks": [
+      {"id": "c1", "arEg": "هل الأصيص خفيف جداً والتربة منفصلة عن حوافه؟", "arStd": "هل وزن الأصيص خفيف جداً والتربة منكمشة عن الحواف؟", "en": "Is the pot super light with dry soil pulling away from the rim?"},
+      {"id": "c2", "arEg": "هل الأوراق السفلية بتقرمش وتنشف تماماً؟", "arStd": "هل الأوراق جافة وهشة عند اللمس؟", "en": "Do lower leaves feel dry and papery?"}
+    ],
+    "steps": [
+      {"arEg": "اسقي ببطء على دفعات أو انقع الأصيص 15-20 دقيقة في طبق عميق فيه مية لحد ما التربة تتقل وتشبع.", "arStd": "اروِ ببطء أو انقع الأصيص 20 دقيقة حتى ترتوي التربة بالكامل.", "en": "Water slowly or bottom-soak pot in a basin for 20 minutes until soaked."},
+      {"arEg": "صفّي المية الزيادة من الطبق بعد النقع وحط النبتة في ضل هادي يوم.", "arStd": "صفِّ الماء الزائد وضع النبات في مكان معتدل الإضاءة يوماً واحداً.", "en": "Drain excess completely and keep out of harsh midday sun for 24 hours."},
+      {"arEg": "شيل الأوراق اللي نشفت تماماً واضبط ميعاد السقي في التطبيق حسب الصيف والشتا.", "arStd": "أزل الأوراق اليابسة تماماً وعدّل جدول الري في التطبيق.", "en": "Trim dead crispy leaves and tighten the watering interval in Nabatati."}
+    ],
+    "prev": {"arEg": "اسقي بعمق لحد ما المية تنزل من فتحات الصرف تحت، ومترشش رشة خفيفة على الوش بس.", "arStd": "اروِ بعمق حتى خروج الماء من فتحات التصريف ثم انتظر جفاف السطح.", "en": "Water deeply until water exits drainage holes rather than tiny surface sips."},
+    "spec": {"arEg": "معظم النباتات بتفوق خلال ساعات من السقي العميق إلا لو الساق كله يبس.", "arStd": "يتعافى النبات خلال ساعات قليلة بعد الري العميق.", "en": "Most thirsty plants perk back up within hours of a deep soak."},
+    "signals": ["part_soil", "part_whole", "sym_wilt", "sym_brown", "soil_dry"]
   }
 ]

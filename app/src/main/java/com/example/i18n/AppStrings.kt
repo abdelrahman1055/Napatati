@@ -37,9 +37,11 @@ data class ProblemsStrings(
     val problemsCatAll: String,
     val problemsCatLeaves: String,
     val problemsCatRootsSoil: String,
+    val problemsCatStems: String,
     val problemsCatPests: String,
     val problemsCatGrowth: String,
     val problemsCatEnvironment: String,
+    val problemsSymptomsLabel: String,
     val problemsCausesRanked: String,
     val problemsVerifyChecklist: String,
     val problemsYes: String,
@@ -49,7 +51,8 @@ data class ProblemsStrings(
     val problemsPrevention: String,
     val problemsWhenSpecialist: String,
     val problemsFilteredForPlant: (String) -> String,
-    val problemsShowAllLink: String
+    val problemsShowAllLink: String,
+    val diagnoseViewGuideButton: String
 )
 
 data class CalendarStrings(
@@ -131,11 +134,15 @@ data class BackupStrings(
     val backupReminderAction: String,
     val backupCreatedSnackbar: String,
     val backupFailedSnackbar: String,
+    val backupInvalidFileTitle: String,
     val backupInvalidFileMessage: String,
     val backupConfirmRestoreTitle: String,
     val backupPreviewSummary: (Int, Int, Int, Int) -> String,
+    val backupPhotosIncludedNote: (Int, Int) -> String,
     val backupMergeOption: String,
     val backupReplaceOption: String,
+    val backupReplaceConfirmTitle: String,
+    val backupReplaceConfirmMessage: String,
     val backupRestoredSnackbar: String,
     val backupChooseExportTitle: String
 )
@@ -388,9 +395,11 @@ data class AppStrings(
     val problemsCatAll: String get() = problemsGroup.problemsCatAll
     val problemsCatLeaves: String get() = problemsGroup.problemsCatLeaves
     val problemsCatRootsSoil: String get() = problemsGroup.problemsCatRootsSoil
+    val problemsCatStems: String get() = problemsGroup.problemsCatStems
     val problemsCatPests: String get() = problemsGroup.problemsCatPests
     val problemsCatGrowth: String get() = problemsGroup.problemsCatGrowth
     val problemsCatEnvironment: String get() = problemsGroup.problemsCatEnvironment
+    val problemsSymptomsLabel: String get() = problemsGroup.problemsSymptomsLabel
     val problemsCausesRanked: String get() = problemsGroup.problemsCausesRanked
     val problemsVerifyChecklist: String get() = problemsGroup.problemsVerifyChecklist
     val problemsYes: String get() = problemsGroup.problemsYes
@@ -401,6 +410,7 @@ data class AppStrings(
     val problemsWhenSpecialist: String get() = problemsGroup.problemsWhenSpecialist
     val problemsFilteredForPlant: (String) -> String get() = problemsGroup.problemsFilteredForPlant
     val problemsShowAllLink: String get() = problemsGroup.problemsShowAllLink
+    val diagnoseViewGuideButton: String get() = problemsGroup.diagnoseViewGuideButton
 
     // Egypt Calendar delegations
     val egyptCalendarTitle: String get() = calendarGroup.egyptCalendarTitle
@@ -479,11 +489,15 @@ data class AppStrings(
     val backupReminderAction: String get() = backupGroup.backupReminderAction
     val backupCreatedSnackbar: String get() = backupGroup.backupCreatedSnackbar
     val backupFailedSnackbar: String get() = backupGroup.backupFailedSnackbar
+    val backupInvalidFileTitle: String get() = backupGroup.backupInvalidFileTitle
     val backupInvalidFileMessage: String get() = backupGroup.backupInvalidFileMessage
     val backupConfirmRestoreTitle: String get() = backupGroup.backupConfirmRestoreTitle
     val backupPreviewSummary: (Int, Int, Int, Int) -> String get() = backupGroup.backupPreviewSummary
+    val backupPhotosIncludedNote: (Int, Int) -> String get() = backupGroup.backupPhotosIncludedNote
     val backupMergeOption: String get() = backupGroup.backupMergeOption
     val backupReplaceOption: String get() = backupGroup.backupReplaceOption
+    val backupReplaceConfirmTitle: String get() = backupGroup.backupReplaceConfirmTitle
+    val backupReplaceConfirmMessage: String get() = backupGroup.backupReplaceConfirmMessage
     val backupRestoredSnackbar: String get() = backupGroup.backupRestoredSnackbar
     val backupChooseExportTitle: String get() = backupGroup.backupChooseExportTitle
 

@@ -109,8 +109,8 @@ fun SettingsScreen(
     onOpenThemeSettings: () -> Unit,
     onExportBackupToUri: (Uri) -> Unit,
     onCreateShareBackup: ((File) -> Unit) -> Unit,
-    onInspectBackupUri: (Uri, (BackupPreviewSummary) -> Unit) -> Unit,
-    onInspectAutoBackupFile: (File, (BackupPreviewSummary) -> Unit) -> Unit,
+    onInspectBackupUri: (Uri, (BackupPreviewSummary) -> Unit, (String) -> Unit) -> Unit,
+    onInspectAutoBackupFile: (File, (BackupPreviewSummary) -> Unit, (String) -> Unit) -> Unit,
     onConfirmRestoreBackup: (BackupPreviewSummary, BackupRestoreMode) -> Unit,
     onOpenDiagnosisHistory: () -> Unit,
     onOpenIdentificationHistory: () -> Unit,
@@ -125,12 +125,33 @@ fun SettingsScreen(
     val context = LocalContext.current
 
     var pendingClearTarget by remember { mutableStateOf(ClearTarget.NONE) }
-    var showExportDialog by remember { mutableStateOf(false) }
     var showAutoBackupsDialog by remember { mutableStateOf(false) }
     var pendingRestorePreview by remember { mutableStateOf<BackupPreviewSummary?>(null) }
+    var pendingReplaceConfirmation by remember { mutableStateOf<BackupPreviewSummary?>(null) }
+    var invalidBackupErrorMessage by remember { mutableStateOf<String?>(null) }
 
     val dateFormatter = remember(language) {
         SimpleDateFormat("d MMM yyyy • hh:mm a", language.toLocale())
+    }
+
+    val launchShareBackup = {
+        onCreateShareBackup { file ->
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                file
+            )
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/json"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            runCatching {
+                context.startActivity(
+                    Intent.createChooser(shareIntent, strings.backupShareButton)
+                )
+            }
+        }
     }
 
     val createBackupLauncher = rememberLauncherForActivityResult(
@@ -146,9 +167,11 @@ fun SettingsScreen(
         contract = ActivityResultContracts.OpenDocument(),
         onResult = { uri ->
             if (uri != null) {
-                onInspectBackupUri(uri) { preview ->
-                    pendingRestorePreview = preview
-                }
+                onInspectBackupUri(
+                    uri,
+                    { preview -> pendingRestorePreview = preview },
+                    { errorMsg -> invalidBackupErrorMessage = errorMsg }
+                )
             }
         }
     )
@@ -392,14 +415,14 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Button(
-                                onClick = { showExportDialog = true },
+                                onClick = launchShareBackup,
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(48.dp)
                                     .testTag("settings_backup_save_button")
                             ) {
-                                Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(strings.backupSaveButton)
                             }
@@ -418,6 +441,22 @@ fun SettingsScreen(
                                 Spacer(Modifier.width(6.dp))
                                 Text(strings.backupRestoreButton)
                             }
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                                createBackupLauncher.launch("nabatati_backup_$stamp.json")
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("backup_save_device_option")
+                        ) {
+                            Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(strings.backupSaveToDeviceOption)
                         }
 
                         if (uiState.autoBackups.isNotEmpty()) {
@@ -587,69 +626,6 @@ fun SettingsScreen(
         }
     }
 
-    if (showExportDialog) {
-        AlertDialog(
-            onDismissRequest = { showExportDialog = false },
-            title = { Text(strings.backupChooseExportTitle) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = {
-                            showExportDialog = false
-                            val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
-                            createBackupLauncher.launch("nabatati_backup_$stamp.json")
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .testTag("backup_save_device_option")
-                    ) {
-                        Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(strings.backupSaveToDeviceOption)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            showExportDialog = false
-                            onCreateShareBackup { file ->
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.fileprovider",
-                                    file
-                                )
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/json"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                runCatching {
-                                    context.startActivity(
-                                        Intent.createChooser(shareIntent, strings.backupShareButton)
-                                    )
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .testTag("backup_share_option")
-                    ) {
-                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(strings.backupShareButton)
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showExportDialog = false }) {
-                    Text(strings.cancel)
-                }
-            }
-        )
-    }
-
     if (showAutoBackupsDialog) {
         AlertDialog(
             onDismissRequest = { showAutoBackupsDialog = false },
@@ -665,9 +641,11 @@ fun SettingsScreen(
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable {
                                     showAutoBackupsDialog = false
-                                    onInspectAutoBackupFile(info.file) { preview ->
-                                        pendingRestorePreview = preview
-                                    }
+                                    onInspectAutoBackupFile(
+                                        info.file,
+                                        { preview -> pendingRestorePreview = preview },
+                                        { errorMsg -> invalidBackupErrorMessage = errorMsg }
+                                    )
                                 }
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -694,6 +672,27 @@ fun SettingsScreen(
         )
     }
 
+    invalidBackupErrorMessage?.let { errorMsg ->
+        AlertDialog(
+            onDismissRequest = { invalidBackupErrorMessage = null },
+            title = { Text(strings.backupInvalidFileTitle) },
+            text = {
+                Text(
+                    text = errorMsg,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { invalidBackupErrorMessage = null },
+                    modifier = Modifier.testTag("backup_invalid_file_ok_button")
+                ) {
+                    Text(strings.closeButton)
+                }
+            }
+        )
+    }
+
     pendingRestorePreview?.let { preview ->
         AlertDialog(
             onDismissRequest = { pendingRestorePreview = null },
@@ -708,6 +707,14 @@ fun SettingsScreen(
                             preview.historyCount
                         ),
                         style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = strings.backupPhotosIncludedNote(
+                            preview.plantsWithPhotoCount,
+                            preview.plantsWithoutPhotoCount
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(
                         onClick = {
@@ -727,7 +734,7 @@ fun SettingsScreen(
                         onClick = {
                             val chosen = preview
                             pendingRestorePreview = null
-                            onConfirmRestoreBackup(chosen, BackupRestoreMode.REPLACE_ALL)
+                            pendingReplaceConfirmation = chosen
                         },
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = MaterialTheme.colorScheme.error
@@ -744,6 +751,39 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { pendingRestorePreview = null }) {
+                    Text(strings.cancel)
+                }
+            }
+        )
+    }
+
+    pendingReplaceConfirmation?.let { preview ->
+        AlertDialog(
+            onDismissRequest = { pendingReplaceConfirmation = null },
+            title = { Text(strings.backupReplaceConfirmTitle) },
+            text = {
+                Text(
+                    text = strings.backupReplaceConfirmMessage,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val chosen = preview
+                        pendingReplaceConfirmation = null
+                        onConfirmRestoreBackup(chosen, BackupRestoreMode.REPLACE_ALL)
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    ),
+                    modifier = Modifier.testTag("backup_replace_final_confirm_button")
+                ) {
+                    Text(strings.backupReplaceOption)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingReplaceConfirmation = null }) {
                     Text(strings.cancel)
                 }
             }

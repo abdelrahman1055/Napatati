@@ -257,7 +257,8 @@ fun IdentificationHistoryScreen(
                                         photoPath = item.photoPath,
                                         contentDescription = item.arabicName,
                                         size = 72.dp,
-                                        cornerRadius = 14.dp
+                                        cornerRadius = 14.dp,
+                                        useThumbnail = true
                                     )
                                     Column(
                                         modifier = Modifier.weight(1f),
@@ -340,6 +341,7 @@ fun IdentificationHistoryScreen(
                             contentDescription = item.arabicName,
                             size = 150.dp,
                             cornerRadius = 16.dp,
+                            useThumbnail = false,
                             modifier = Modifier.align(Alignment.CenterHorizontally)
                         )
                     }
