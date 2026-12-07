@@ -142,8 +142,8 @@ internal fun englishStrings() = AppStrings(
     aiErrorNetwork = "No internet connection detected. Check your network and tap Try Again.",
     aiErrorUnreadableImage = "Could not read the selected image. Please choose or take another photo.",
     aiErrorBadResponse = "Could not read the analysis result this time. Please tap Try Again.",
-    aiErrorMissingKey = "Gemini API key is not configured in project secrets yet. Add GEMINI_API_KEY in Secrets and try again.",
-    aiErrorGeneric = "Could not analyze the photo right now. Please tap Try Again.",
+    aiErrorMissingKey = "AI photo analysis is optional and needs a personal Gemini key in Settings or Secrets. All offline features continue to work normally.",
+    aiErrorGeneric = "Could not analyze the photo right now. Please tap Try Again or browse the offline Problems guide.",
 
     diagnosisHistoryTitle = "Diagnosis History",
     identificationHistoryTitle = "Identification History",
@@ -345,5 +345,26 @@ internal fun englishStrings() = AppStrings(
         backupReplaceConfirmMessage = "Warning: replacing will erase all current plants, logs, and photos and replace them with this backup. Continue?",
         backupRestoredSnackbar = "Backup restored successfully",
         backupChooseExportTitle = "Export JSON File"
+    ),
+
+    aiOptionalGroup = AiOptionalStrings(
+        settingsAiSection = "AI Photo Tools (Optional)",
+        settingsAiOptionalDesc = "AI plant identification and disease diagnosis are completely optional. If no API key is set, offline, or free quota is reached, all offline features keep working smoothly.",
+        settingsAiConfiguredPersonal = "Status: Configured via local personal key",
+        settingsAiConfiguredSecrets = "Status: Configured via build Secrets",
+        settingsAiNotConfigured = "Status: Not configured (offline mode active)",
+        settingsAiKeyHint = "Enter personal Gemini API key (optional)",
+        settingsAiSaveKey = "Save Local Key",
+        settingsAiClearKey = "Clear Local Key",
+        settingsAiKeySavedSnackbar = "Personal API key saved locally",
+        settingsAiKeyClearedSnackbar = "Local personal API key removed",
+        settingsAiSecurityNote = "Security note: For personal/development use only. Keys are never exported in backups.",
+        labelConfidenceLevel = "Confidence",
+        labelDifferentialCauses = "Ranked Differential Possibilities",
+        labelSafetyPrecaution = "Safety & Caution Note",
+        labelPossibleAlternatives = "Other Possible Matches",
+        aiErrorQuotaExhausted = "Gemini Free Tier quota or rate limit was reached. Please wait and try again later, or use the offline Problems guide.",
+        aiErrorInvalidKey = "The configured Gemini API key appears invalid or unauthorized. Please check Settings or use offline features.",
+        aiErrorBlurryImage = "The photo looks too blurry or dim for a reliable check. Please take a closer photo in brighter light."
     )
 )
