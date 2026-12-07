@@ -1,6 +1,6 @@
 [
   {
-    "id": "p106", "category": "HERBS", "icon": "🌿", "sci": "Mentha spicata",
+    "id": "p106", "imageAsset": "p106.webp", "category": "HERBS", "icon": "🌿", "sci": "Mentha spicata",
     "name": {"arEg": "نعناع بلدي", "arStd": "نعناع", "en": "Mint (Spearmint)"},
     "kw": ["نعناع", "نعنع", "mint", "spearmint", "mentha"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 4},
@@ -18,7 +18,7 @@
     "lowWater": false, "color": "FF2E7D32"
   },
   {
-    "id": "p107", "category": "HERBS", "icon": "🌿", "sci": "Ocimum basilicum",
+    "id": "p107", "imageAsset": "p107.webp", "category": "HERBS", "icon": "🌿", "sci": "Ocimum basilicum",
     "name": {"arEg": "ريحان", "arStd": "ريحان", "en": "Sweet Basil"},
     "kw": ["ريحان بلدي", "حبق", "basil", "ocimum"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 5},
@@ -36,7 +36,7 @@
     "lowWater": false, "color": "FF388E3C"
   },
   {
-    "id": "p108", "category": "HERBS", "icon": "🌿", "sci": "Petroselinum crispum",
+    "id": "p108", "imageAsset": "p108.webp", "category": "HERBS", "icon": "🌿", "sci": "Petroselinum crispum",
     "name": {"arEg": "بقدونس", "arStd": "بقدونس", "en": "Parsley"},
     "kw": ["بقدونس بلدي", "parsley"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 4},
@@ -54,7 +54,7 @@
     "lowWater": false, "color": "FF43A047"
   },
   {
-    "id": "p109", "category": "HERBS", "icon": "🌿", "sci": "Coriandrum sativum",
+    "id": "p109", "imageAsset": "p109.webp", "category": "HERBS", "icon": "🌿", "sci": "Coriandrum sativum",
     "name": {"arEg": "كزبرة خضراء", "arStd": "كزبرة", "en": "Cilantro (Coriander)"},
     "kw": ["كسبرة", "كزبرة", "cilantro", "coriander"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 4},
@@ -72,7 +72,7 @@
     "lowWater": false, "color": "FF558B2F"
   },
   {
-    "id": "p110", "category": "HERBS", "icon": "🌿", "sci": "Anethum graveolens",
+    "id": "p110", "imageAsset": "p110.webp", "category": "HERBS", "icon": "🌿", "sci": "Anethum graveolens",
     "name": {"arEg": "شبت", "arStd": "شبت", "en": "Dill"},
     "kw": ["شبت بلدي", "dill"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 4},
@@ -90,7 +90,7 @@
     "lowWater": false, "color": "FF33691E"
   },
   {
-    "id": "p111", "category": "HERBS", "icon": "🌿", "sci": "Salvia rosmarinus",
+    "id": "p111", "imageAsset": "p111.webp", "category": "HERBS", "icon": "🌿", "sci": "Salvia rosmarinus",
     "name": {"arEg": "روزماري (إكليل الجبل)", "arStd": "إكليل الجبل (روزماري)", "en": "Rosemary"},
     "kw": ["روزماري", "حصى البان", "اكليل الجبل", "rosemary"],
     "water": {"sp": 5, "su": 4, "au": 6, "wi": 9},
@@ -108,7 +108,7 @@
     "lowWater": true, "color": "FF2E7D32"
   },
   {
-    "id": "p112", "category": "HERBS", "icon": "🌿", "sci": "Thymus vulgaris",
+    "id": "p112", "imageAsset": "p112.webp", "category": "HERBS", "icon": "🌿", "sci": "Thymus vulgaris",
     "name": {"arEg": "زعتر", "arStd": "زعتر", "en": "Thyme"},
     "kw": ["زعتر بري", "thyme"],
     "water": {"sp": 4, "su": 3, "au": 5, "wi": 8},
@@ -126,7 +126,7 @@
     "lowWater": true, "color": "FF558B2F"
   },
   {
-    "id": "p113", "category": "HERBS", "icon": "🌿", "sci": "Origanum vulgare",
+    "id": "p113", "imageAsset": "p113.webp", "category": "HERBS", "icon": "🌿", "sci": "Origanum vulgare",
     "name": {"arEg": "أوريجانو (بردقوش بري)", "arStd": "أوريغانو (مردقوش بري)", "en": "Oregano"},
     "kw": ["اوريجانو", "oregano"],
     "water": {"sp": 4, "su": 3, "au": 5, "wi": 8},
@@ -144,7 +144,7 @@
     "lowWater": true, "color": "FF388E3C"
   },
   {
-    "id": "p114", "category": "HERBS", "icon": "🌿", "sci": "Origanum majorana",
+    "id": "p114", "imageAsset": "p114.webp", "category": "HERBS", "icon": "🌿", "sci": "Origanum majorana",
     "name": {"arEg": "بردقوش", "arStd": "مردقوش (بردقوش)", "en": "Sweet Marjoram"},
     "kw": ["بردقوش", "مردقوش", "marjoram"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 7},
@@ -162,7 +162,7 @@
     "lowWater": true, "color": "FF689F38"
   },
   {
-    "id": "p115", "category": "HERBS", "icon": "🌿", "sci": "Salvia officinalis",
+    "id": "p115", "imageAsset": "p115.webp", "category": "HERBS", "icon": "🌿", "sci": "Salvia officinalis",
     "name": {"arEg": "مرمرية", "arStd": "مريمية", "en": "Garden Sage"},
     "kw": ["مرمية", "مريمية", "سالمية", "sage"],
     "water": {"sp": 4, "su": 3, "au": 6, "wi": 9},
@@ -180,7 +180,7 @@
     "lowWater": true, "color": "FF78909C"
   },
   {
-    "id": "p116", "category": "HERBS", "icon": "💜", "sci": "Lavandula angustifolia",
+    "id": "p116", "imageAsset": "p116.webp", "category": "HERBS", "icon": "💜", "sci": "Lavandula angustifolia",
     "name": {"arEg": "لافندر (خزامى)", "arStd": "خزامى (لافندر)", "en": "Lavender"},
     "kw": ["لافندر", "خزامي", "lavender"],
     "water": {"sp": 5, "su": 4, "au": 7, "wi": 10},
@@ -198,7 +198,7 @@
     "lowWater": true, "color": "FF7E57C2"
   },
   {
-    "id": "p117", "category": "HERBS", "icon": "🌼", "sci": "Matricaria chamomilla",
+    "id": "p117", "imageAsset": "p117.webp", "category": "HERBS", "icon": "🌼", "sci": "Matricaria chamomilla",
     "name": {"arEg": "بابونج (شيح)", "arStd": "بابونج", "en": "Chamomile"},
     "kw": ["كوماميل", "بابونج", "chamomile"],
     "water": {"sp": 3, "su": 2, "au": 3, "wi": 5},
@@ -216,7 +216,7 @@
     "lowWater": false, "color": "FFFBC02D"
   },
   {
-    "id": "p118", "category": "HERBS", "icon": "🌾", "sci": "Cymbopogon citratus",
+    "id": "p118", "imageAsset": "p118.webp", "category": "HERBS", "icon": "🌾", "sci": "Cymbopogon citratus",
     "name": {"arEg": "حشيشة الليمون (ليمون جراس)", "arStd": "حشيشة الليمون", "en": "Lemongrass"},
     "kw": ["عشب الليمون", "ليمون جراس", "lemongrass"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 6},
@@ -234,7 +234,7 @@
     "lowWater": false, "color": "FF689F38"
   },
   {
-    "id": "p119", "category": "HERBS", "icon": "🌿", "sci": "Melissa officinalis",
+    "id": "p119", "imageAsset": "p119.webp", "category": "HERBS", "icon": "🌿", "sci": "Melissa officinalis",
     "name": {"arEg": "مليسة (ترنجان)", "arStd": "مليسة (ترنجان)", "en": "Lemon Balm"},
     "kw": ["مليسا", "ترنجان", "lemon balm"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 5},
@@ -252,7 +252,7 @@
     "lowWater": false, "color": "FF558B2F"
   },
   {
-    "id": "p120", "category": "HERBS", "icon": "🍋", "sci": "Aloysia citrodora",
+    "id": "p120", "imageAsset": "p120.webp", "category": "HERBS", "icon": "🍋", "sci": "Aloysia citrodora",
     "name": {"arEg": "لويزة (رعي الحمام الليموني)", "arStd": "لويزة (مليسة ليمونية)", "en": "Lemon Verbena"},
     "kw": ["لويزا", "رعي الحمام", "lemon verbena"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 8},
@@ -270,7 +270,7 @@
     "lowWater": false, "color": "FF7CB342"
   },
   {
-    "id": "p121", "category": "HERBS", "icon": "🌿", "sci": "Pelargonium graveolens",
+    "id": "p121", "imageAsset": "p121.webp", "category": "HERBS", "icon": "🌿", "sci": "Pelargonium graveolens",
     "name": {"arEg": "عتر (عطر بلدي)", "arStd": "عطرة (عتر)", "en": "Rose-Scented Geranium (Atr)"},
     "kw": ["عتر", "عطرة", "جارونيا معطرة", "scented geranium"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 7},
@@ -288,7 +288,7 @@
     "lowWater": true, "color": "FF388E3C"
   },
   {
-    "id": "p122", "category": "HERBS", "icon": "🌿", "sci": "Allium schoenoprasum",
+    "id": "p122", "imageAsset": "p122.webp", "category": "HERBS", "icon": "🌿", "sci": "Allium schoenoprasum",
     "name": {"arEg": "ثوم معمر (شيفز)", "arStd": "ثوم معمر (شيفز)", "en": "Chives"},
     "kw": ["ثوم معمر", "كرات رفيع", "chives"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 4},
@@ -306,7 +306,7 @@
     "lowWater": false, "color": "FF558B2F"
   },
   {
-    "id": "p123", "category": "HERBS", "icon": "🍃", "sci": "Stevia rebaudiana",
+    "id": "p123", "imageAsset": "p123.webp", "category": "HERBS", "icon": "🍃", "sci": "Stevia rebaudiana",
     "name": {"arEg": "ستيفيا (نبتة السكر)", "arStd": "ستيفيا", "en": "Stevia"},
     "kw": ["ستيفيا", "عشب السكر", "stevia"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 5},
@@ -324,7 +324,7 @@
     "lowWater": false, "color": "FF43A047"
   },
   {
-    "id": "p124", "category": "HERBS", "icon": "🌿", "sci": "Foeniculum vulgare",
+    "id": "p124", "imageAsset": "p124.webp", "category": "HERBS", "icon": "🌿", "sci": "Foeniculum vulgare",
     "name": {"arEg": "شمر", "arStd": "شمر", "en": "Fennel"},
     "kw": ["شومر", "شمر", "fennel"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 5},
@@ -342,7 +342,7 @@
     "lowWater": false, "color": "FF689F38"
   },
   {
-    "id": "p125", "category": "HERBS", "icon": "🌿", "sci": "Pimpinella anisum",
+    "id": "p125", "imageAsset": "p125.webp", "category": "HERBS", "icon": "🌿", "sci": "Pimpinella anisum",
     "name": {"arEg": "ينسون", "arStd": "يانسون", "en": "Anise"},
     "kw": ["يانسون", "ينسون", "anise"],
     "water": {"sp": 3, "su": 2, "au": 3, "wi": 5},
@@ -360,7 +360,7 @@
     "lowWater": false, "color": "FF8BC34A"
   },
   {
-    "id": "p126", "category": "HERBS", "icon": "🌱", "sci": "Trigonella foenum-graecum",
+    "id": "p126", "imageAsset": "p126.webp", "category": "HERBS", "icon": "🌱", "sci": "Trigonella foenum-graecum",
     "name": {"arEg": "حلبة خضراء", "arStd": "حلبة", "en": "Fenugreek"},
     "kw": ["حلبة", "حلبة حصى", "fenugreek"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 4},
@@ -378,7 +378,7 @@
     "lowWater": false, "color": "FF689F38"
   },
   {
-    "id": "p127", "category": "HERBS", "icon": "🍃", "sci": "Laurus nobilis",
+    "id": "p127", "imageAsset": "p127.webp", "category": "HERBS", "icon": "🍃", "sci": "Laurus nobilis",
     "name": {"arEg": "ورق لورا (غار)", "arStd": "غار (ورق اللورا)", "en": "Bay Laurel"},
     "kw": ["ورق لورا", "غار", "bay leaf", "laurus"],
     "water": {"sp": 4, "su": 3, "au": 5, "wi": 9},
@@ -396,7 +396,7 @@
     "lowWater": true, "color": "FF1B5E20"
   },
   {
-    "id": "p128", "category": "HERBS", "icon": "🌿", "sci": "Mentha pulegium / Ocimum",
+    "id": "p128", "imageAsset": "p128.webp", "category": "HERBS", "icon": "🌿", "sci": "Mentha pulegium / Ocimum",
     "name": {"arEg": "نعناع فلفلي", "arStd": "نعناع فلفلي", "en": "Peppermint"},
     "kw": ["نعناع فلفلي", "peppermint"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 4},
@@ -414,7 +414,7 @@
     "lowWater": false, "color": "FF00695C"
   },
   {
-    "id": "p129", "category": "HERBS", "icon": "🌿", "sci": "Rosmarinus / Coleus amboinicus",
+    "id": "p129", "imageAsset": "p129.webp", "category": "HERBS", "icon": "🌿", "sci": "Rosmarinus / Coleus amboinicus",
     "name": {"arEg": "زعتر عريض الأوراق (أوريجانو كوبي)", "arStd": "زعتر هندي (شار عريض)", "en": "Cuban Oregano (Mexican Mint)"},
     "kw": ["زعتر عريض", "عطرية", "cuban oregano", "plectranthus"],
     "water": {"sp": 5, "su": 4, "au": 6, "wi": 9},
@@ -432,7 +432,7 @@
     "lowWater": true, "color": "FF43A047"
   },
   {
-    "id": "p130", "category": "HERBS", "icon": "🧄", "sci": "Allium tuberosum",
+    "id": "p130", "imageAsset": "p130.webp", "category": "HERBS", "icon": "🧄", "sci": "Allium tuberosum",
     "name": {"arEg": "كرات مصري", "arStd": "كراث مصري", "en": "Egyptian Leek (Kurrat)"},
     "kw": ["كرات", "كراث", "كرات الطعمية", "kurrat", "garlic chives"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 4},
