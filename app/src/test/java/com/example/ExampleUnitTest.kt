@@ -208,6 +208,9 @@ class ExampleUnitTest {
             IllegalStateException("503 This model is currently experiencing high demand."),
             java.net.UnknownHostException("Unable to resolve host generativelanguage.googleapis.com"),
             RuntimeException("HTTP 429 Too Many Requests"),
+            com.example.ai.QuotaExhaustedException("HTTP 429 quota exceeded"),
+            com.example.ai.InvalidApiKeyException("HTTP 403 API_KEY_INVALID"),
+            com.example.ai.BlurryOrUnclearImageException(),
             com.example.ai.UnreadableImageException(),
             com.example.ai.EmptyAiResponseException(),
             com.example.ai.MissingApiKeyException(),
@@ -604,5 +607,241 @@ class ExampleUnitTest {
         assertEquals("p086.webp", map["p086"])
         assertNull(map["p099"])
         assertNull(map["p01"])
+    }
+
+    @Test
+    fun `ai cache policy isolates keys by type hash season weather language context and schema`() {
+        val baseKey = com.example.ai.AiCachePolicy.buildCacheKey(
+            analysisType = "diagnose",
+            imageSha256 = "abc123",
+            season = Season.SUMMER,
+            weather = WeatherCondition.HOT_DRY,
+            language = AppLanguage.EGYPTIAN_ARABIC,
+            plantContext = "نعناع بلدي"
+        )
+        val sameNormalizedKey = com.example.ai.AiCachePolicy.buildCacheKey(
+            analysisType = "DIAGNOSE",
+            imageSha256 = "ABC123",
+            season = Season.SUMMER,
+            weather = WeatherCondition.HOT_DRY,
+            language = AppLanguage.EGYPTIAN_ARABIC,
+            plantContext = "  نعناع بلدى  "
+        )
+        assertEquals(baseKey, sameNormalizedKey)
+
+        val winterKey = com.example.ai.AiCachePolicy.buildCacheKey(
+            analysisType = "diagnose",
+            imageSha256 = "abc123",
+            season = Season.WINTER,
+            weather = WeatherCondition.HOT_DRY,
+            language = AppLanguage.EGYPTIAN_ARABIC,
+            plantContext = "نعناع بلدي"
+        )
+        val weatherKey = com.example.ai.AiCachePolicy.buildCacheKey(
+            analysisType = "diagnose",
+            imageSha256 = "abc123",
+            season = Season.SUMMER,
+            weather = WeatherCondition.HUMID,
+            language = AppLanguage.EGYPTIAN_ARABIC,
+            plantContext = "نعناع بلدي"
+        )
+        val langKey = com.example.ai.AiCachePolicy.buildCacheKey(
+            analysisType = "diagnose",
+            imageSha256 = "abc123",
+            season = Season.SUMMER,
+            weather = WeatherCondition.HOT_DRY,
+            language = AppLanguage.STANDARD_ARABIC,
+            plantContext = "نعناع بلدي"
+        )
+        val typeKey = com.example.ai.AiCachePolicy.buildCacheKey(
+            analysisType = "identify",
+            imageSha256 = "abc123",
+            season = Season.SUMMER,
+            weather = WeatherCondition.HOT_DRY,
+            language = AppLanguage.EGYPTIAN_ARABIC,
+            plantContext = "نعناع بلدي"
+        )
+        val otherPlantKey = com.example.ai.AiCachePolicy.buildCacheKey(
+            analysisType = "diagnose",
+            imageSha256 = "abc123",
+            season = Season.SUMMER,
+            weather = WeatherCondition.HOT_DRY,
+            language = AppLanguage.EGYPTIAN_ARABIC,
+            plantContext = "ريحان"
+        )
+        val otherImageKey = com.example.ai.AiCachePolicy.buildCacheKey(
+            analysisType = "diagnose",
+            imageSha256 = "def456",
+            season = Season.SUMMER,
+            weather = WeatherCondition.HOT_DRY,
+            language = AppLanguage.EGYPTIAN_ARABIC,
+            plantContext = "نعناع بلدي"
+        )
+
+        val distinctKeys = setOf(
+            baseKey,
+            winterKey,
+            weatherKey,
+            langKey,
+            typeKey,
+            otherPlantKey,
+            otherImageKey
+        )
+        assertEquals(7, distinctKeys.size)
+    }
+
+    @Test
+    fun `ai cache policy enforces ttl expiration clock skew and completeness checks`() {
+        val now = 10_000_000_000L
+        val ttl = com.example.ai.AiCachePolicy.DIAGNOSIS_TTL_MS
+
+        assertFalse(com.example.ai.AiCachePolicy.isEntryExpired(createdAtMillis = now - 1_000L, nowMillis = now, ttlMs = ttl))
+        assertTrue(com.example.ai.AiCachePolicy.isEntryExpired(createdAtMillis = now - ttl - 1L, nowMillis = now, ttlMs = ttl))
+        assertTrue(com.example.ai.AiCachePolicy.isEntryExpired(createdAtMillis = 0L, nowMillis = now, ttlMs = ttl))
+        assertTrue(com.example.ai.AiCachePolicy.isEntryExpired(createdAtMillis = now + 120_000L, nowMillis = now, ttlMs = ttl))
+
+        val validDiagnosis = com.example.ai.PlantDiagnosisResult(
+            isPlantVisible = true,
+            issueTitle = "اصفرار الأوراق السفلية",
+            severityLevel = "متوسط",
+            probableCause = "زيادة الري",
+            treatmentSteps = listOf("افحص التربة قبل الري"),
+            preventionTip = "استخدم أصيص بتصريف جيد"
+        )
+        assertTrue(com.example.ai.AiCachePolicy.isValidDiagnosisForCache(validDiagnosis))
+        assertFalse(com.example.ai.AiCachePolicy.isValidDiagnosisForCache(validDiagnosis.copy(isPlantVisible = false)))
+        assertFalse(com.example.ai.AiCachePolicy.isValidDiagnosisForCache(validDiagnosis.copy(isImageBlurryOrUnclear = true)))
+        assertFalse(com.example.ai.AiCachePolicy.isValidDiagnosisForCache(validDiagnosis.copy(treatmentSteps = emptyList())))
+
+        val validIdentify = com.example.ai.PlantIdentificationResult(
+            isPlant = true,
+            arabicName = "بوتس",
+            englishName = "Epipremnum aureum",
+            wateringMethod = "ري معتدل",
+            wateringIntervalDays = 5,
+            sunExposure = "إضاءة ساطعة غير مباشرة",
+            soilType = "بيتموس وبيرلايت",
+            fertilizingInfo = "كل شهر",
+            fertilizingIntervalDays = 30,
+            temperatureRange = "18-28",
+            seasonalAdvice = "قلل الري شتاءً",
+            tipsAndCommonProblems = listOf("قص الأوراق الصفراء")
+        )
+        assertTrue(com.example.ai.AiCachePolicy.isValidIdentificationForCache(validIdentify))
+        assertFalse(com.example.ai.AiCachePolicy.isValidIdentificationForCache(validIdentify.copy(isPlant = false)))
+        assertFalse(com.example.ai.AiCachePolicy.isValidIdentificationForCache(validIdentify.copy(arabicName = "")))
+        assertFalse(com.example.ai.AiCachePolicy.isValidIdentificationForCache(validIdentify.copy(wateringIntervalDays = 0)))
+    }
+
+    @Test
+    fun `local ai key store prioritizes personal key ignores placeholder and helper redacts secrets`() {
+        assertNull(com.example.ai.LocalAiKeyStore.resolveEffectiveApiKey("", null))
+        assertNull(com.example.ai.LocalAiKeyStore.resolveEffectiveApiKey("MY_GEMINI_API_KEY", "  "))
+        assertEquals(
+            "build-secret-key",
+            com.example.ai.LocalAiKeyStore.resolveEffectiveApiKey("build-secret-key", null)
+        )
+        assertEquals(
+            "personal-local-key",
+            com.example.ai.LocalAiKeyStore.resolveEffectiveApiKey("build-secret-key", " personal-local-key ")
+        )
+
+        val leakedUrl = "GET https://example.com/v1beta/models/flash:generateContent?key=AIzaSyDummyKeyToken1234567890ABCD"
+        val redacted = GeminiRetryHelper.redactSecrets(leakedUrl, activeKey = "AIzaSyDummyKeyToken1234567890ABCD")
+        assertFalse(redacted.contains("AIzaSyDummyKeyToken1234567890ABCD"))
+        assertTrue(redacted.contains("[REDACTED]"))
+    }
+
+    @Test
+    fun `bitmap inSampleSize computation scales down oversized camera photos safely`() {
+        assertEquals(1, GeminiRetryHelper.computeInSampleSize(1000, 800, 1024))
+        assertEquals(2, GeminiRetryHelper.computeInSampleSize(4000, 3000, 1024))
+        assertEquals(4, GeminiRetryHelper.computeInSampleSize(8000, 6000, 1024))
+        assertEquals(8, GeminiRetryHelper.computeInSampleSize(8200, 6000, 1024))
+    }
+
+    @Test
+    fun `diagnosis and identification json parsers handle ranked causes safety tips blurry flag and legacy payloads`() {
+        val modernDiagJson = """
+            {
+              "isPlantVisible": true,
+              "isImageBlurryOrUnclear": false,
+              "issueTitle": "اصفرار وتبقع الأوراق",
+              "severityLevel": "متوسط",
+              "confidenceLevel": "متوسطة",
+              "probableCause": "زيادة الرطوبة حول الجذور",
+              "possibleCauses": [
+                {"cause": "نقص نيتروجين", "likelihoodPercent": 25, "reason": "شحوب الورق القديم"},
+                {"cause": "ري زائد", "likelihoodPercent": 70, "reason": "اصفرار طري مع تربة مبللة"}
+              ],
+              "treatmentSteps": ["افحص جفاف التربة", "حسّن التصريف"],
+              "preventionTip": "اسقِ عند جفاف سطح التربة",
+              "safetyPrecaution": "اعزل النبتة وجرّب أي رش على ورقة واحدة أولاً"
+            }
+        """.trimIndent()
+
+        val parsedDiag = com.example.ai.PlantDiseaseService.parseDiagnosis(modernDiagJson, fromCache = false)
+        assertTrue(parsedDiag.isPlantVisible)
+        assertFalse(parsedDiag.isImageBlurryOrUnclear)
+        assertEquals("متوسطة", parsedDiag.confidenceLevel)
+        assertEquals(2, parsedDiag.possibleCauses.size)
+        assertEquals("ري زائد", parsedDiag.possibleCauses[0].cause)
+        assertEquals(70, parsedDiag.possibleCauses[0].likelihoodPercent)
+        assertEquals("نقص نيتروجين", parsedDiag.possibleCauses[1].cause)
+        assertEquals("اعزل النبتة وجرّب أي رش على ورقة واحدة أولاً", parsedDiag.safetyPrecaution)
+
+        val legacyDiagJson = """
+            {
+              "isPlantVisible": true,
+              "issueTitle": "جفاف أطراف الورق",
+              "severityLevel": "بسيط",
+              "probableCause": "هواء جاف",
+              "treatmentSteps": ["زيادة الرطوبة المحيطة"],
+              "preventionTip": "إبعاد النبتة عن التكييف"
+            }
+        """.trimIndent()
+        val parsedLegacy = com.example.ai.PlantDiseaseService.parseDiagnosis(legacyDiagJson, fromCache = true)
+        assertTrue(parsedLegacy.fromCache)
+        assertTrue(parsedLegacy.possibleCauses.isEmpty())
+        assertFalse(parsedLegacy.isImageBlurryOrUnclear)
+
+        val identifyJson = """
+            {
+              "isPlant": true,
+              "isImageBlurryOrUnclear": false,
+              "confidenceLevel": "عالية",
+              "alternativePossibilities": ["فيلوديندرون قلبي"],
+              "arabicName": "بوتس ذهبي",
+              "englishName": "Epipremnum aureum",
+              "wateringMethod": "بعد جفاف نصف التربة",
+              "wateringIntervalDays": 5,
+              "sunExposure": "ضوء متوسط غير مباشر",
+              "soilType": "خفيفة جيدة التصريف",
+              "fertilizingInfo": "شهرياً في الربيع",
+              "fertilizingIntervalDays": 30,
+              "temperatureRange": "18-29",
+              "seasonalAdvice": "يقل الري في الشتاء",
+              "tipsAndCommonProblems": ["تجنب الشمس الحارقة"]
+            }
+        """.trimIndent()
+        val parsedId = com.example.ai.PlantIdentifierService.parseResult(identifyJson, fromCache = false)
+        assertEquals("عالية", parsedId.confidenceLevel)
+        assertEquals(listOf("فيلوديندرون قلبي"), parsedId.alternativePossibilities)
+        assertFalse(parsedId.isImageBlurryOrUnclear)
+    }
+
+    @Test
+    fun `optional ai settings and diagnostic strings exist in all supported languages`() {
+        AppLanguage.entries.forEach { lang ->
+            val s = AppStrings.forLanguage(lang)
+            assertTrue("Missing settingsAiSection for $lang", s.settingsAiSection.isNotBlank())
+            assertTrue("Missing labelConfidenceLevel for $lang", s.labelConfidenceLevel.isNotBlank())
+            assertTrue("Missing labelDifferentialCauses for $lang", s.labelDifferentialCauses.isNotBlank())
+            assertTrue("Missing labelSafetyPrecaution for $lang", s.labelSafetyPrecaution.isNotBlank())
+            assertTrue("Missing labelPossibleAlternatives for $lang", s.labelPossibleAlternatives.isNotBlank())
+            assertTrue("Missing aiErrorQuotaExhausted for $lang", s.aiErrorQuotaExhausted.isNotBlank())
+            assertTrue("Missing aiErrorInvalidKey for $lang", s.aiErrorInvalidKey.isNotBlank())
+            assertTrue("Missing aiErrorBlurryImage for $lang", s.aiErrorBlurryImage.isNotBlank())
+        }
     }
 }
