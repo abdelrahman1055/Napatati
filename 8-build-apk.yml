@@ -1,0 +1,43 @@
+name: Build Nabatati APK
+on:
+  push:
+    branches: [nabatati-v4-build]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Create debug keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Write placeholder .env (no secrets, the Gemini key lives on the proxy)
+        run: |
+          printf 'GEMINI_API_KEY=proxy-managed\n' > .env
+          cp .env app/.env
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Report APK facts
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK_PATH=$APK"
+          echo "APK_SIZE=$(stat -c%s "$APK")"
+          sha256sum "$APK" | tee apk-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nabatati-debug-apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            apk-sha256.txt
