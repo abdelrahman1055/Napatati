@@ -1,6 +1,5 @@
-name: Build Nabatati v5 APK
+name: Build Nabatati v5 APK (dormant copy)
 on:
-  push:
   workflow_dispatch:
 permissions:
   contents: read
