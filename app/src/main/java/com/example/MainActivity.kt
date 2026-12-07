@@ -363,6 +363,7 @@ private fun NabatatiAppContent(
                                 AppTab.LIBRARY -> {
                                     PlantLibraryScreen(
                                         plants = uiState.libraryPlants,
+                                        imageAssetMap = uiState.libraryImageAssets,
                                         currentSeason = uiState.climateSettings.activeSeason,
                                         onAddPlantFromLibrary = { libPlant ->
                                             viewModel.addPlantFromLibrary(libPlant)
