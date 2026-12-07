@@ -518,6 +518,8 @@ private fun NabatatiAppContent(
                                         onClearDiagnosisHistory = { viewModel.clearAllDiagnosisHistory() },
                                         onClearIdentificationHistory = { viewModel.clearAllIdentificationHistory() },
                                         onClearAllCareLogs = { viewModel.clearAllCareLogs() },
+                                        onSavePersonalAiKey = { key -> viewModel.savePersonalAiKey(key) },
+                                        onClearPersonalAiKey = { viewModel.clearPersonalAiKey() },
                                         onShowMessage = { msg -> viewModel.showSnackbarMessage(msg) }
                                     )
                                 }
@@ -632,8 +634,8 @@ private fun NabatatiAppContent(
                 targetPlant = targetPlant,
                 historyCount = uiState.diagnosisHistory.size,
                 showBackButton = true,
-                onImageSelected = { uri -> viewModel.diagnosePlant(uri) },
-                onRetry = { uri -> viewModel.diagnosePlant(uri) },
+                onImageSelected = { uri -> viewModel.diagnosePlant(uri, targetPlant?.name.orEmpty()) },
+                onRetry = { uri -> viewModel.diagnosePlant(uri, targetPlant?.name.orEmpty()) },
                 onReset = { viewModel.resetDiagnoseState() },
                 onOpenHistory = {
                     onNavigate(AppRoute.DiagnosisHistory(AppTab.DIAGNOSE))
