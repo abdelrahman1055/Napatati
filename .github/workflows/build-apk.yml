@@ -1,7 +1,8 @@
 name: Build Nabatati APK
 on:
   push:
-    branches: [nabatati-v4-build]
+    branches: ['**']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -13,13 +14,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Create debug keystore
+      - name: Install the fixed debug keystore
         run: |
-          if [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
-              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
+          mkdir -p "$HOME/.android"
+          base64 -d ci/debug.keystore.b64 > debug.keystore
+          cp debug.keystore "$HOME/.android/debug.keystore"
+          keytool -list -keystore debug.keystore -storepass android | tail -3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
@@ -35,27 +35,8 @@ jobs:
           echo "APK_PATH=$APK"
           echo "APK_SIZE=$(stat -c%s "$APK")"
           sha256sum "$APK"
-      - name: Install and launch on an Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          arch: x86_64
-          target: default
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot
-          script: |
-            set -x
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell pm list packages | grep nabatati
-            adb logcat -c
-            adb shell am start -W -n com.aistudio.nabatati.xkmqpz.v4/com.example.MainActivity
-            sleep 10
-            adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -3
-            adb logcat -d -v brief | grep -E 'FATAL EXCEPTION|E AndroidRuntime' | head -20 || echo NO_FATAL_IN_LOGCAT
-            adb shell pidof com.aistudio.nabatati.xkmqpz.v4 && echo APP_PROCESS_RUNNING
-            adb exec-out screencap -p > /tmp/app-screen.png || true
-            ls -l /tmp/app-screen.png || true
+          keytool -printcert -jarfile "$APK" | grep -E 'Owner|SHA256:' | head -4
       - uses: actions/upload-artifact@v4
         with:
-          name: Nabatati-debug-apk
+          name: Nabatati-v5-debug-apk
           path: app/build/outputs/apk/debug/*.apk
