@@ -27,7 +27,10 @@ data class PlantIdentificationResult(
     val tipsAndCommonProblems: List<String>,
     val fromCache: Boolean = false,
     val fromOfflineLibrary: Boolean = false,
-    val matchedLibraryPlantId: String? = null
+    val matchedLibraryPlantId: String? = null,
+    val confidenceLevel: String = "",
+    val alternativePossibilities: List<String> = emptyList(),
+    val isImageBlurryOrUnclear: Boolean = false
 )
 
 class PlantIdentifierService(
@@ -42,6 +45,15 @@ class PlantIdentifierService(
             "properties",
             JSONObject().apply {
                 put("isPlant", JSONObject().put("type", "BOOLEAN"))
+                put("isImageBlurryOrUnclear", JSONObject().put("type", "BOOLEAN"))
+                put("confidenceLevel", JSONObject().put("type", "STRING"))
+                put(
+                    "alternativePossibilities",
+                    JSONObject().apply {
+                        put("type", "ARRAY")
+                        put("items", JSONObject().put("type", "STRING"))
+                    }
+                )
                 put("arabicName", JSONObject().put("type", "STRING"))
                 put("englishName", JSONObject().put("type", "STRING"))
                 put("wateringMethod", JSONObject().put("type", "STRING"))
@@ -66,6 +78,9 @@ class PlantIdentifierService(
             JSONArray(
                 listOf(
                     "isPlant",
+                    "isImageBlurryOrUnclear",
+                    "confidenceLevel",
+                    "alternativePossibilities",
                     "arabicName",
                     "englishName",
                     "wateringMethod",
@@ -89,28 +104,44 @@ class PlantIdentifierService(
         onStageChange: (AiExecutionStage, Int) -> Unit = { _, _ -> }
     ): PlantIdentificationResult {
         val encoded = GeminiRetryHelper.encodeImageWithHash(context, imageUri)
-        val cacheKey = "identify_${encoded.sha256}_${language.code}"
+        val activeSeason = climate.activeSeason
+        val activeWeather = climate.weatherCondition
+        val cacheKey = AiCachePolicy.buildCacheKey(
+            analysisType = "identify",
+            imageSha256 = encoded.sha256,
+            season = activeSeason,
+            weather = activeWeather,
+            language = language
+        )
 
-        // 1. Check SHA-256 local Room cache first (0 API calls)
-        val cached = cacheDao?.getByKey(cacheKey)
+        // 1. Check context-bound SHA-256 local Room cache with TTL
+        val now = System.currentTimeMillis()
+        val cached = runCatching { cacheDao?.getByKey(cacheKey) }.getOrNull()
         if (cached != null) {
-            val parsedCached = runCatching { parseResult(cached.jsonPayload, fromCache = true) }.getOrNull()
-            if (parsedCached != null) {
-                return enrichFromOfflineLibrary(parsedCached, climate, language)
+            if (AiCachePolicy.isEntryExpired(cached.createdAtMillis, now, AiCachePolicy.IDENTIFY_TTL_MS)) {
+                runCatching { cacheDao?.deleteByKey(cacheKey) }
+            } else {
+                val parsedCached = runCatching { parseResult(cached.jsonPayload, fromCache = true) }.getOrNull()
+                if (parsedCached != null && AiCachePolicy.isValidIdentificationForCache(parsedCached)) {
+                    return enrichFromOfflineLibrary(parsedCached, climate, language)
+                } else {
+                    runCatching { cacheDao?.deleteByKey(cacheKey) }
+                }
             }
         }
 
         // 2. Call Gemini once on lightest model -> single fallback on stronger model
-        val activeSeason = climate.activeSeason
-        val activeWeather = climate.weatherCondition
         val schema = buildPlantSchema()
 
         val prompt = """
-            أنت خبير نباتات وبستنة. حلل صورة النبتة بدقة واختصار.
+            أنت خبير نباتات وبستنة. حلل صورة النبتة بدقة وموضوعية.
             يجب أن تكون جميع الحقول النصية مكتوبة ${language.geminiInstruction}.
             وفي حقل englishName اكتب الاسم الإنجليزي والعلمي للنبتة.
             الفصل الحالي: (${activeSeason.arabicName}) وحالة الجو (${activeWeather.arabicName}).
-            إذا لم تكن الصورة لنبتة واضحة فاجعل isPlant = false.
+            - إذا لم تكن الصورة لنبتة واضحة فاجعل isPlant = false.
+            - إذا كانت الصورة مهزوزة أو غير واضحة فاجعل isImageBlurryOrUnclear = true.
+            - في confidenceLevel اكتب درجة الثقة (عالية / متوسطة / منخفضة).
+            - في alternativePossibilities اذكر 0 إلى 2 أسماء بديلة قريبة إذا كانت الأوراق متشابهة أو الثقة غير عالية.
         """.trimIndent()
 
         val jsonText = GeminiRetryHelper.executeWithSingleFallback(
@@ -120,21 +151,27 @@ class PlantIdentifierService(
                 modelName = modelName,
                 prompt = prompt,
                 imageBase64Jpeg = encoded.base64Jpeg,
-                responseSchema = schema
+                responseSchema = schema,
+                context = context
             )
         }
 
         val parsed = parseResult(jsonText, fromCache = false)
-        if (parsed.isPlant) {
-            cacheDao?.upsert(
-                AiAnalysisCacheEntity(
-                    cacheKey = cacheKey,
-                    analysisType = "identify",
-                    imageHash = encoded.sha256,
-                    languageCode = language.code,
-                    jsonPayload = jsonText
+        if (AiCachePolicy.isValidIdentificationForCache(parsed) && !parsed.isImageBlurryOrUnclear) {
+            runCatching {
+                cacheDao?.deleteOlderThan(now - AiCachePolicy.IDENTIFY_TTL_MS)
+                cacheDao?.upsert(
+                    AiAnalysisCacheEntity(
+                        cacheKey = cacheKey,
+                        analysisType = "identify",
+                        imageHash = encoded.sha256,
+                        languageCode = language.code,
+                        jsonPayload = jsonText,
+                        createdAtMillis = now
+                    )
                 )
-            )
+                cacheDao?.trimToMaxEntries(AiCachePolicy.MAX_CACHE_ENTRIES)
+            }
         }
 
         return enrichFromOfflineLibrary(parsed, climate, language)
@@ -213,31 +250,45 @@ class PlantIdentifierService(
         )
     }
 
-    private fun parseResult(jsonString: String, fromCache: Boolean): PlantIdentificationResult {
-        val json = JSONObject(jsonString)
-        val tipsArray = json.optJSONArray("tipsAndCommonProblems")
-        val tips = buildList {
-            if (tipsArray != null) {
-                for (i in 0 until tipsArray.length()) {
-                    val item = tipsArray.optString(i).trim()
-                    if (item.isNotEmpty()) add(item)
+    companion object {
+        fun parseResult(jsonString: String, fromCache: Boolean): PlantIdentificationResult {
+            val json = JSONObject(jsonString)
+            val tipsArray = json.optJSONArray("tipsAndCommonProblems")
+            val tips = buildList {
+                if (tipsArray != null) {
+                    for (i in 0 until tipsArray.length()) {
+                        val item = tipsArray.optString(i).trim()
+                        if (item.isNotEmpty()) add(item)
+                    }
                 }
             }
+            val altsArray = json.optJSONArray("alternativePossibilities")
+            val alternatives = buildList {
+                if (altsArray != null) {
+                    for (i in 0 until altsArray.length()) {
+                        val item = altsArray.optString(i).trim()
+                        if (item.isNotEmpty()) add(item)
+                    }
+                }
+            }
+            return PlantIdentificationResult(
+                isPlant = json.optBoolean("isPlant", true),
+                arabicName = json.optString("arabicName", "").trim(),
+                englishName = json.optString("englishName", "").trim(),
+                wateringMethod = json.optString("wateringMethod", "").trim(),
+                wateringIntervalDays = json.optInt("wateringIntervalDays", 3).coerceIn(1, 365),
+                sunExposure = json.optString("sunExposure", "").trim(),
+                soilType = json.optString("soilType", "").trim(),
+                fertilizingInfo = json.optString("fertilizingInfo", "").trim(),
+                fertilizingIntervalDays = json.optInt("fertilizingIntervalDays", 14).coerceIn(1, 365),
+                temperatureRange = json.optString("temperatureRange", "").trim(),
+                seasonalAdvice = json.optString("seasonalAdvice", "").trim(),
+                tipsAndCommonProblems = tips,
+                fromCache = fromCache,
+                confidenceLevel = json.optString("confidenceLevel", "").trim(),
+                alternativePossibilities = alternatives,
+                isImageBlurryOrUnclear = json.optBoolean("isImageBlurryOrUnclear", false)
+            )
         }
-        return PlantIdentificationResult(
-            isPlant = json.optBoolean("isPlant", true),
-            arabicName = json.optString("arabicName", "").trim(),
-            englishName = json.optString("englishName", "").trim(),
-            wateringMethod = json.optString("wateringMethod", "").trim(),
-            wateringIntervalDays = json.optInt("wateringIntervalDays", 3).coerceIn(1, 365),
-            sunExposure = json.optString("sunExposure", "").trim(),
-            soilType = json.optString("soilType", "").trim(),
-            fertilizingInfo = json.optString("fertilizingInfo", "").trim(),
-            fertilizingIntervalDays = json.optInt("fertilizingIntervalDays", 14).coerceIn(1, 365),
-            temperatureRange = json.optString("temperatureRange", "").trim(),
-            seasonalAdvice = json.optString("seasonalAdvice", "").trim(),
-            tipsAndCommonProblems = tips,
-            fromCache = fromCache
-        )
     }
 }
