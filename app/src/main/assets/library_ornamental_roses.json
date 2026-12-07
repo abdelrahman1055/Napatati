@@ -1,6 +1,7 @@
 [
   {
     "id": "p001_pothos",
+    "imageAsset": "p001_pothos.webp",
     "category": "ORNAMENTAL",
     "icon": "🪴",
     "name": {"arEg": "بوتس ذهبي", "arStd": "البوتس الذهبي", "en": "Golden Pothos"},
@@ -23,6 +24,7 @@
   },
   {
     "id": "p002_monstera",
+    "imageAsset": "p002_monstera.webp",
     "category": "ORNAMENTAL",
     "icon": "🌿",
     "name": {"arEg": "مونستيرا (قفص صدري)", "arStd": "مونستيرا القفص الصدري", "en": "Monstera Deliciosa"},
@@ -45,6 +47,7 @@
   },
   {
     "id": "p003_snake_plant",
+    "imageAsset": "p003_snake_plant.webp",
     "category": "ORNAMENTAL",
     "icon": "🗡️",
     "name": {"arEg": "جلد النمر", "arStd": "سانسيفيريا جلد النمر", "en": "Snake Plant"},
@@ -67,6 +70,7 @@
   },
   {
     "id": "p004_zz_plant",
+    "imageAsset": "p004_zz_plant.webp",
     "category": "ORNAMENTAL",
     "icon": "🌱",
     "name": {"arEg": "زاميا", "arStd": "نبات الزاميا", "en": "ZZ Plant"},
@@ -89,6 +93,7 @@
   },
   {
     "id": "p005_peace_lily",
+    "imageAsset": "p005_peace_lily.webp",
     "category": "ORNAMENTAL",
     "icon": "🤍",
     "name": {"arEg": "زنبق السلام", "arStd": "زنبق السلام (سباثيفيلوم)", "en": "Peace Lily"},
@@ -111,6 +116,7 @@
   },
   {
     "id": "p006_ficus_elastica",
+    "imageAsset": "p006_ficus_elastica.webp",
     "category": "ORNAMENTAL",
     "icon": "🌳",
     "name": {"arEg": "فيكس مطاط", "arStd": "فيكس نبات المطاط", "en": "Rubber Plant"},
@@ -133,6 +139,7 @@
   },
   {
     "id": "p007_ficus_lyrata",
+    "imageAsset": "p007_ficus_lyrata.webp",
     "category": "ORNAMENTAL",
     "icon": "🍃",
     "name": {"arEg": "فيكس ليرتا (ورق التين)", "arStd": "فيكس ليرتا الكمان", "en": "Fiddle Leaf Fig"},
@@ -155,6 +162,7 @@
   },
   {
     "id": "p008_areca_palm",
+    "imageAsset": "p008_areca_palm.webp",
     "category": "ORNAMENTAL",
     "icon": "🌴",
     "name": {"arEg": "نخيل أريكا", "arStd": "نخلة الأريكا", "en": "Areca Palm"},
@@ -177,6 +185,7 @@
   },
   {
     "id": "p009_chamaedorea",
+    "imageAsset": "p009_chamaedorea.webp",
     "category": "ORNAMENTAL",
     "icon": "🌴",
     "name": {"arEg": "شاميدوريا (نخيل الصالون)", "arStd": "شاميدوريا نخلة الصالون", "en": "Parlor Palm"},
@@ -199,6 +208,7 @@
   },
   {
     "id": "p010_spider_plant",
+    "imageAsset": "p010_spider_plant.webp",
     "category": "ORNAMENTAL",
     "icon": "🕸️",
     "name": {"arEg": "كلوروفيتم (نبات العنكبوت)", "arStd": "الكلوروفيتم العنكبوتي", "en": "Spider Plant"},
@@ -221,6 +231,7 @@
   },
   {
     "id": "p011_coleus",
+    "imageAsset": "p011_coleus.webp",
     "category": "ORNAMENTAL",
     "icon": "🎨",
     "name": {"arEg": "نبات السجادة (كوليوس)", "arStd": "السجادة (كوليوس)", "en": "Coleus"},
@@ -243,6 +254,7 @@
   },
   {
     "id": "p012_bougainvillea",
+    "imageAsset": "p012_bougainvillea.webp",
     "category": "ORNAMENTAL",
     "icon": "🌺",
     "name": {"arEg": "جهنمية", "arStd": "الجهنمية (المجنونة)", "en": "Bougainvillea"},
@@ -265,6 +277,7 @@
   },
   {
     "id": "p013_hibiscus",
+    "imageAsset": "p013_hibiscus.webp",
     "category": "ORNAMENTAL",
     "icon": "🌺",
     "name": {"arEg": "هيبسكس (ورد الجمال)", "arStd": "الهيبسكس الزينة", "en": "Tropical Hibiscus"},
@@ -287,6 +300,7 @@
   },
   {
     "id": "p014_geranium",
+    "imageAsset": "p014_geranium.webp",
     "category": "ORNAMENTAL",
     "icon": "🌸",
     "name": {"arEg": "جارونيا (خبيزة إفرنجي)", "arStd": "الجارونيا (البيلارجونيوم)", "en": "Geranium"},
@@ -309,6 +323,7 @@
   },
   {
     "id": "p015_petunia",
+    "imageAsset": "p015_petunia.webp",
     "category": "ORNAMENTAL",
     "icon": "🌷",
     "name": {"arEg": "بيتونيا", "arStd": "البيتونيا", "en": "Petunia"},
@@ -331,6 +346,7 @@
   },
   {
     "id": "p016_dracaena",
+    "imageAsset": "p016_dracaena.webp",
     "category": "ORNAMENTAL",
     "icon": "🎍",
     "name": {"arEg": "دراسينا مارجيناتا", "arStd": "الدراسينا الهامشية", "en": "Dragon Tree Dracaena"},
@@ -353,6 +369,7 @@
   },
   {
     "id": "p017_lucky_bamboo",
+    "imageAsset": "p017_lucky_bamboo.webp",
     "category": "ORNAMENTAL",
     "icon": "🎋",
     "name": {"arEg": "بامبو الحظ", "arStd": "بامبو الحظ (لاكي بامبو)", "en": "Lucky Bamboo"},
@@ -375,6 +392,7 @@
   },
   {
     "id": "p018_croton",
+    "imageAsset": "p018_croton.webp",
     "category": "ORNAMENTAL",
     "icon": "🍂",
     "name": {"arEg": "كروتون", "arStd": "الكروتون الملون", "en": "Croton"},
@@ -397,6 +415,7 @@
   },
   {
     "id": "p019_dieffenbachia",
+    "imageAsset": "p019_dieffenbachia.webp",
     "category": "ORNAMENTAL",
     "icon": "🪴",
     "name": {"arEg": "ديفنباخيا", "arStd": "الديفنباخيا", "en": "Dumb Cane (Dieffenbachia)"},
@@ -419,6 +438,7 @@
   },
   {
     "id": "p020_philodendron",
+    "imageAsset": "p020_philodendron.webp",
     "category": "ORNAMENTAL",
     "icon": "💚",
     "name": {"arEg": "فيلوديندرون قلب أخضر", "arStd": "فيلوديندرون متسلق", "en": "Heartleaf Philodendron"},
@@ -441,6 +461,7 @@
   },
   {
     "id": "p021_calathea",
+    "imageAsset": "p021_calathea.webp",
     "category": "ORNAMENTAL",
     "icon": "🦚",
     "name": {"arEg": "كلاثيا (نبتة الطاووس)", "arStd": "الكلاثيا المزخرفة", "en": "Calathea"},
@@ -463,6 +484,7 @@
   },
   {
     "id": "p022_spathiphyllum_mini",
+    "imageAsset": "p022_spathiphyllum_mini.webp",
     "category": "ORNAMENTAL",
     "icon": "🍃",
     "name": {"arEg": "أجلونيما (دائم الخضرة)", "arStd": "الأجلونيما الصينية", "en": "Chinese Evergreen"},
@@ -485,6 +507,7 @@
   },
   {
     "id": "p023_schefflera",
+    "imageAsset": "p023_schefflera.webp",
     "category": "ORNAMENTAL",
     "icon": "☂️",
     "name": {"arEg": "شفليرا", "arStd": "الشفليرا (شجرة المظلة)", "en": "Umbrella Plant"},
@@ -507,6 +530,7 @@
   },
   {
     "id": "p024_yucca",
+    "imageAsset": "p024_yucca.webp",
     "category": "ORNAMENTAL",
     "icon": "🌴",
     "name": {"arEg": "يوكا", "arStd": "نبات اليوكا", "en": "Yucca Cane"},
@@ -529,6 +553,7 @@
   },
   {
     "id": "p025_boston_fern",
+    "imageAsset": "p025_boston_fern.webp",
     "category": "ORNAMENTAL",
     "icon": "🌿",
     "name": {"arEg": "فوجير (سرخس بوسطن)", "arStd": "الفوجير (سرخس بوسطن)", "en": "Boston Fern"},
@@ -551,6 +576,7 @@
   },
   {
     "id": "p026_anthurium",
+    "imageAsset": "p026_anthurium.webp",
     "category": "ORNAMENTAL",
     "icon": "❤️",
     "name": {"arEg": "أنثوريوم", "arStd": "الأنثوريوم", "en": "Anthurium"},
@@ -573,6 +599,7 @@
   },
   {
     "id": "p027_orchid",
+    "imageAsset": "p027_orchid.webp",
     "category": "ORNAMENTAL",
     "icon": "🪻",
     "name": {"arEg": "أوركيد فالاينوبسيس", "arStd": "أوركيد الفالاينوبسيس", "en": "Moth Orchid"},
@@ -595,6 +622,7 @@
   },
   {
     "id": "p028_gerbera",
+    "imageAsset": "p028_gerbera.webp",
     "category": "ORNAMENTAL",
     "icon": "🌼",
     "name": {"arEg": "جيربيرا", "arStd": "زهرة الجيربيرا", "en": "Gerbera Daisy"},
@@ -617,6 +645,7 @@
   },
   {
     "id": "p029_marigold",
+    "imageAsset": "p029_marigold.webp",
     "category": "ORNAMENTAL",
     "icon": "🏵️",
     "name": {"arEg": "قطيفة", "arStd": "القطيفة (الأذريون)", "en": "Marigold"},
@@ -639,6 +668,7 @@
   },
   {
     "id": "p030_sunflower",
+    "imageAsset": "p030_sunflower.webp",
     "category": "ORNAMENTAL",
     "icon": "🌻",
     "name": {"arEg": "عباد الشمس", "arStd": "دوار الشمس", "en": "Sunflower"},
@@ -661,6 +691,7 @@
   },
   {
     "id": "p031_vinca",
+    "imageAsset": "p031_vinca.webp",
     "category": "ORNAMENTAL",
     "icon": "🌸",
     "name": {"arEg": "الونكا (عين البنت)", "arStd": "الونكا الصيفية", "en": "Madagascar Periwinkle (Vinca)"},
@@ -683,6 +714,7 @@
   },
   {
     "id": "p032_gazania",
+    "imageAsset": "p032_gazania.webp",
     "category": "ORNAMENTAL",
     "icon": "☀️",
     "name": {"arEg": "جازانيا", "arStd": "الجازانيا", "en": "Gazania"},
@@ -705,6 +737,7 @@
   },
   {
     "id": "p033_portulaca",
+    "imageAsset": "p033_portulaca.webp",
     "category": "ORNAMENTAL",
     "icon": "🌺",
     "name": {"arEg": "صباح الخير (رجلة الزهور)", "arStd": "رجلة الزهور (بورتولاكا)", "en": "Moss Rose (Portulaca)"},
@@ -727,6 +760,7 @@
   },
   {
     "id": "p034_bird_of_paradise",
+    "imageAsset": "p034_bird_of_paradise.webp",
     "category": "ORNAMENTAL",
     "icon": "🦜",
     "name": {"arEg": "عصفور الجنة", "arStd": "عصفور الجنة (ستريلتزيا)", "en": "Bird of Paradise"},
@@ -749,6 +783,7 @@
   },
   {
     "id": "p035_spath_ivy",
+    "imageAsset": "p035_spath_ivy.webp",
     "category": "ORNAMENTAL",
     "icon": "🍃",
     "name": {"arEg": "لبلاب إنجليزي (هيديرا)", "arStd": "اللبلاب المتسلق (هيديرا)", "en": "English Ivy"},
@@ -771,6 +806,7 @@
   },
   {
     "id": "p036_syngonium",
+    "imageAsset": "p036_syngonium.webp",
     "category": "ORNAMENTAL",
     "icon": "🪴",
     "name": {"arEg": "سينجونيوم (رجل الإوزة)", "arStd": "السينجونيوم", "en": "Arrowhead Plant"},
@@ -793,6 +829,7 @@
   },
   {
     "id": "p037_tradescantia",
+    "imageAsset": "p037_tradescantia.webp",
     "category": "ORNAMENTAL",
     "icon": "💜",
     "name": {"arEg": "ترادسكانتيا (المكحلة البنفسجي)", "arStd": "الترادسكانتيا المخططة", "en": "Wandering Jew (Tradescantia)"},
@@ -815,6 +852,7 @@
   },
   {
     "id": "p038_chrysanthemum",
+    "imageAsset": "p038_chrysanthemum.webp",
     "category": "ORNAMENTAL",
     "icon": "🌼",
     "name": {"arEg": "أراولا (كريزانثمم)", "arStd": "الأراولا (الأقحوان الخريفي)", "en": "Chrysanthemum"},
@@ -837,6 +875,7 @@
   },
   {
     "id": "p039_poinsettia",
+    "imageAsset": "p039_poinsettia.webp",
     "category": "ORNAMENTAL",
     "icon": "🌺",
     "name": {"arEg": "بنت القنصل", "arStd": "بنت القنصل (بوينسيتيا)", "en": "Poinsettia"},
@@ -859,6 +898,7 @@
   },
   {
     "id": "p040_spath_jasmine_star",
+    "imageAsset": "p040_spath_jasmine_star.webp",
     "category": "ORNAMENTAL",
     "icon": "🌿",
     "name": {"arEg": "فيكس بنجامينا", "arStd": "فيكس بنجامينا", "en": "Weeping Fig"},
@@ -881,6 +921,7 @@
   },
   {
     "id": "p041_rose_baladi",
+    "imageAsset": "p041_rose_baladi.webp",
     "category": "ROSES",
     "icon": "🌹",
     "name": {"arEg": "ورد بلدي مصري", "arStd": "الورد الجوري البلدي", "en": "Egyptian Damask Rose"},
@@ -903,6 +944,7 @@
   },
   {
     "id": "p042_jasmine_arabian",
+    "imageAsset": "p042_jasmine_arabian.webp",
     "category": "ROSES",
     "icon": "🤍",
     "name": {"arEg": "فل بلدي (مكبس / مجوز)", "arStd": "الفل العربي", "en": "Arabian Jasmine"},
@@ -925,6 +967,7 @@
   },
   {
     "id": "p043_jasmine_baladi",
+    "imageAsset": "p043_jasmine_baladi.webp",
     "category": "ROSES",
     "icon": "🌼",
     "name": {"arEg": "ياسمين بلدي", "arStd": "الياسمين البلدي الأبيض", "en": "Poet's Jasmine"},
@@ -947,6 +990,7 @@
   },
   {
     "id": "p044_gardenia",
+    "imageAsset": "p044_gardenia.webp",
     "category": "ROSES",
     "icon": "🤍",
     "name": {"arEg": "جاردينيا", "arStd": "الجاردينيا العطرية", "en": "Gardenia"},
@@ -969,6 +1013,7 @@
   },
   {
     "id": "p045_night_jasmine",
+    "imageAsset": "p045_night_jasmine.webp",
     "category": "ROSES",
     "icon": "🌙",
     "name": {"arEg": "مسك الليل (ملكة الليل)", "arStd": "مسك الليل (السيستروم)", "en": "Night-Blooming Jasmine"},
@@ -991,6 +1036,7 @@
   },
   {
     "id": "p046_jasmine_hindi",
+    "imageAsset": "p046_jasmine_hindi.webp",
     "category": "ROSES",
     "icon": "🌼",
     "name": {"arEg": "ياسمين هندي (فتنة / بلوميريا)", "arStd": "الياسمين الهندي (بلوميريا)", "en": "Frangipani (Plumeria)"},
@@ -1013,6 +1059,7 @@
   },
   {
     "id": "p047_carnations",
+    "imageAsset": "p047_carnations.webp",
     "category": "ROSES",
     "icon": "🌸",
     "name": {"arEg": "قرنفل بلدي", "arStd": "القرنفل", "en": "Carnation"},
@@ -1035,6 +1082,7 @@
   },
   {
     "id": "p048_lavender_rose",
+    "imageAsset": "p048_lavender_rose.webp",
     "category": "ROSES",
     "icon": "🌸",
     "name": {"arEg": "ورد قزم (ميني روز)", "arStd": "الورد القزمي", "en": "Miniature Rose"},
@@ -1057,6 +1105,7 @@
   },
   {
     "id": "p049_kalanchoe",
+    "imageAsset": "p049_kalanchoe.webp",
     "category": "ROSES",
     "icon": "🏵️",
     "name": {"arEg": "كلانشو مزهر", "arStd": "الكلانشو المزهر", "en": "Flaming Katy (Kalanchoe)"},
@@ -1079,6 +1128,7 @@
   },
   {
     "id": "p050_begonia",
+    "imageAsset": "p050_begonia.webp",
     "category": "ROSES",
     "icon": "🌺",
     "name": {"arEg": "بيجونيا", "arStd": "البيجونيا المزهرة", "en": "Wax Begonia"},
@@ -1101,6 +1151,7 @@
   },
   {
     "id": "p051_lantana",
+    "imageAsset": "p051_lantana.webp",
     "category": "ROSES",
     "icon": "💐",
     "name": {"arEg": "لانتانا كامارا (أم كلثوم)", "arStd": "اللانتانا المتلونة", "en": "Lantana"},
@@ -1123,6 +1174,7 @@
   },
   {
     "id": "p052_tecoma",
+    "imageAsset": "p052_tecoma.webp",
     "category": "ROSES",
     "icon": "🎺",
     "name": {"arEg": "تيكوما صفراء", "arStd": "التيكوما الصفراء", "en": "Yellow Bells (Tecoma)"},
@@ -1145,6 +1197,7 @@
   },
   {
     "id": "p053_passiflora",
+    "imageAsset": "p053_passiflora.webp",
     "category": "ROSES",
     "icon": "💠",
     "name": {"arEg": "زهرة الساعة (باسيفلورا)", "arStd": "زهرة الساعة المتسلقة", "en": "Passionflower"},
@@ -1167,6 +1220,7 @@
   },
   {
     "id": "p054_oleander",
+    "imageAsset": "p054_oleander.webp",
     "category": "ROSES",
     "icon": "🌺",
     "name": {"arEg": "دفلة مزهرة", "arStd": "الدفلة", "en": "Oleander"},
@@ -1189,6 +1243,7 @@
   },
   {
     "id": "p055_plumbago",
+    "imageAsset": "p055_plumbago.webp",
     "category": "ROSES",
     "icon": "💠",
     "name": {"arEg": "بلومباجو (ياسمين أزرق)", "arStd": "الياسمين الأزرق (بلومباجو)", "en": "Cape Leadwort (Plumbago)"},
