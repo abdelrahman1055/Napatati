@@ -65,6 +65,7 @@ data class HomeUiState(
     val appColorPalette: AppColorPalette = AppColorPalette.NATURE_GREEN,
     val dynamicPlantTheme: Boolean = false,
     val libraryPlants: List<LibraryPlant> = emptyList(),
+    val libraryImageAssets: Map<String, String> = emptyMap(),
     val problems: List<PlantProblemEntry> = emptyList(),
     val diagnosisHistory: List<DiagnosisHistoryEntity> = emptyList(),
     val identificationHistory: List<IdentificationHistoryEntity> = emptyList(),
@@ -113,6 +114,7 @@ class NabatatiViewModel(
 
     private val snackbarFlow = MutableStateFlow<String?>(null)
     private val libraryFlow = MutableStateFlow<List<LibraryPlant>>(emptyList())
+    private val libraryImageAssetsFlow = MutableStateFlow<Map<String, String>>(emptyMap())
     private val problemsFlow = MutableStateFlow<List<PlantProblemEntry>>(emptyList())
     private val autoBackupsFlow = MutableStateFlow<List<AutoBackupFileInfo>>(emptyList())
 
@@ -152,10 +154,11 @@ class NabatatiViewModel(
 
     private val catalogsAndSnackbarFlow = combine(
         libraryFlow,
+        libraryImageAssetsFlow,
         problemsFlow,
         snackbarFlow
-    ) { lib, probs, snack ->
-        CatalogsSnapshot(lib, probs, snack)
+    ) { lib, imageAssets, probs, snack ->
+        CatalogsSnapshot(lib, imageAssets, probs, snack)
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -189,6 +192,7 @@ class NabatatiViewModel(
             appColorPalette = settings.appearance.palette,
             dynamicPlantTheme = settings.appearance.dynamicPlantTheme,
             libraryPlants = catalogs.libraryPlants,
+            libraryImageAssets = catalogs.libraryImageAssets,
             problems = catalogs.problems,
             diagnosisHistory = diagHistory,
             identificationHistory = identHistory,
@@ -206,8 +210,15 @@ class NabatatiViewModel(
 
     init {
         viewModelScope.launch {
-            runCatching { libraryRepository.getAllPlants() }
-                .onSuccess { libraryFlow.value = it }
+            runCatching {
+                val plants = libraryRepository.getAllPlants()
+                val imageMap = libraryRepository.getPlantImageAssetMap()
+                plants to imageMap
+            }
+                .onSuccess { (plants, imageMap) ->
+                    libraryImageAssetsFlow.value = imageMap
+                    libraryFlow.value = plants
+                }
                 .onFailure { Log.e(TAG, "Failed loading offline plant library", it) }
         }
         viewModelScope.launch {
@@ -242,6 +253,7 @@ class NabatatiViewModel(
 
     private data class CatalogsSnapshot(
         val libraryPlants: List<LibraryPlant>,
+        val libraryImageAssets: Map<String, String>,
         val problems: List<PlantProblemEntry>,
         val snackbarMessage: String?
     )
