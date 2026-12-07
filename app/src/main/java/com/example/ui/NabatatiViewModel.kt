@@ -9,7 +9,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.NabatatiApplication
 import com.example.ai.AiExecutionStage
+import com.example.ai.AiKeySource
 import com.example.ai.GeminiRetryHelper
+import com.example.ai.LocalAiKeyStore
 import com.example.ai.PlantDiagnosisResult
 import com.example.ai.PlantDiseaseService
 import com.example.ai.PlantIdentificationResult
@@ -73,6 +75,7 @@ data class HomeUiState(
     val firstLaunchMillis: Long = 0L,
     val backupReminderDismissedAt: Long = 0L,
     val autoBackups: List<AutoBackupFileInfo> = emptyList(),
+    val aiKeySource: AiKeySource = AiKeySource.NONE,
     val snackbarMessage: String? = null
 ) {
     val totalCount: Int get() = plants.size
@@ -117,6 +120,7 @@ class NabatatiViewModel(
     private val libraryImageAssetsFlow = MutableStateFlow<Map<String, String>>(emptyMap())
     private val problemsFlow = MutableStateFlow<List<PlantProblemEntry>>(emptyList())
     private val autoBackupsFlow = MutableStateFlow<List<AutoBackupFileInfo>>(emptyList())
+    private val aiKeySourceFlow = MutableStateFlow(LocalAiKeyStore.getKeySource(application))
 
     private val _identifyState = MutableStateFlow<IdentifyUiState>(IdentifyUiState.Idle)
     val identifyState: StateFlow<IdentifyUiState> = _identifyState.asStateFlow()
@@ -156,9 +160,10 @@ class NabatatiViewModel(
         libraryFlow,
         libraryImageAssetsFlow,
         problemsFlow,
+        aiKeySourceFlow,
         snackbarFlow
-    ) { lib, imageAssets, probs, snack ->
-        CatalogsSnapshot(lib, imageAssets, probs, snack)
+    ) { lib, imageAssets, probs, keySource, snack ->
+        CatalogsSnapshot(lib, imageAssets, probs, keySource, snack)
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -200,6 +205,7 @@ class NabatatiViewModel(
             firstLaunchMillis = settings.backupMeta.firstLaunchMillis,
             backupReminderDismissedAt = settings.backupMeta.dismissedAt,
             autoBackups = settings.backupMeta.autoBackups,
+            aiKeySource = catalogs.aiKeySource,
             snackbarMessage = catalogs.snackbarMessage
         )
     }.stateIn(
@@ -255,6 +261,7 @@ class NabatatiViewModel(
         val libraryPlants: List<LibraryPlant>,
         val libraryImageAssets: Map<String, String>,
         val problems: List<PlantProblemEntry>,
+        val aiKeySource: AiKeySource,
         val snackbarMessage: String?
     )
 
@@ -331,7 +338,12 @@ class NabatatiViewModel(
                         )
                     }
                 )
-                if (!result.isPlant || result.arabicName.isBlank()) {
+                if (result.isImageBlurryOrUnclear) {
+                    _identifyState.value = IdentifyUiState.Error(
+                        message = strings.aiErrorBlurryImage,
+                        photoUri = photoUri
+                    )
+                } else if (!result.isPlant || result.arabicName.isBlank()) {
                     _identifyState.value = IdentifyUiState.Error(
                         message = strings.identifyNotAPlant,
                         photoUri = photoUri
@@ -344,7 +356,7 @@ class NabatatiViewModel(
                     )
                 }
             } catch (e: TimeoutCancellationException) {
-                Log.e(TAG, "Plant identification timed out", e)
+                Log.w(TAG, "Plant identification timed out: ${GeminiRetryHelper.redactSecrets(e.message)}")
                 _identifyState.value = IdentifyUiState.Error(
                     message = GeminiRetryHelper.toLocalizedErrorMessage(strings, e),
                     photoUri = photoUri
@@ -352,7 +364,7 @@ class NabatatiViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Plant identification failed", e)
+                Log.w(TAG, "Plant identification failed: ${GeminiRetryHelper.redactSecrets(e.message)}")
                 _identifyState.value = IdentifyUiState.Error(
                     message = GeminiRetryHelper.toLocalizedErrorMessage(strings, e),
                     photoUri = photoUri
@@ -365,7 +377,7 @@ class NabatatiViewModel(
         _identifyState.value = IdentifyUiState.Idle
     }
 
-    fun diagnosePlant(photoUri: Uri) {
+    fun diagnosePlant(photoUri: Uri, plantName: String = "") {
         if (_diagnoseState.value is DiagnoseUiState.Loading) return
         viewModelScope.launch {
             val language = uiState.value.appLanguage
@@ -380,6 +392,7 @@ class NabatatiViewModel(
                     imageUri = photoUri,
                     climate = climate,
                     language = language,
+                    plantName = plantName,
                     onStageChange = { stage, _ ->
                         _diagnoseState.value = DiagnoseUiState.Loading(
                             photoUri = photoUri,
@@ -387,7 +400,12 @@ class NabatatiViewModel(
                         )
                     }
                 )
-                if (!result.isPlantVisible || result.probableCause.isBlank()) {
+                if (result.isImageBlurryOrUnclear) {
+                    _diagnoseState.value = DiagnoseUiState.Error(
+                        message = strings.aiErrorBlurryImage,
+                        photoUri = photoUri
+                    )
+                } else if (!result.isPlantVisible || result.probableCause.isBlank()) {
                     _diagnoseState.value = DiagnoseUiState.Error(
                         message = strings.diagnoseNotClear,
                         photoUri = photoUri
@@ -400,7 +418,7 @@ class NabatatiViewModel(
                     )
                 }
             } catch (e: TimeoutCancellationException) {
-                Log.e(TAG, "Disease diagnosis timed out", e)
+                Log.w(TAG, "Disease diagnosis timed out: ${GeminiRetryHelper.redactSecrets(e.message)}")
                 _diagnoseState.value = DiagnoseUiState.Error(
                     message = GeminiRetryHelper.toLocalizedErrorMessage(strings, e),
                     photoUri = photoUri
@@ -408,7 +426,7 @@ class NabatatiViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Disease diagnosis failed", e)
+                Log.w(TAG, "Disease diagnosis failed: ${GeminiRetryHelper.redactSecrets(e.message)}")
                 _diagnoseState.value = DiagnoseUiState.Error(
                     message = GeminiRetryHelper.toLocalizedErrorMessage(strings, e),
                     photoUri = photoUri
@@ -421,6 +439,19 @@ class NabatatiViewModel(
         _diagnoseState.value = DiagnoseUiState.Idle
     }
 
+    fun savePersonalAiKey(rawKey: String) {
+        val cleaned = LocalAiKeyStore.sanitizeCandidateKey(rawKey) ?: return
+        LocalAiKeyStore.setLocalApiKey(getApplication(), cleaned)
+        aiKeySourceFlow.value = LocalAiKeyStore.getKeySource(getApplication())
+        snackbarFlow.value = currentStrings().settingsAiKeySavedSnackbar
+    }
+
+    fun clearPersonalAiKey() {
+        LocalAiKeyStore.clearLocalApiKey(getApplication())
+        aiKeySourceFlow.value = LocalAiKeyStore.getKeySource(getApplication())
+        snackbarFlow.value = currentStrings().settingsAiKeyClearedSnackbar
+    }
+
     fun saveDiagnosisToPlant(
         plant: PlantEntity,
         result: PlantDiagnosisResult,
@@ -428,10 +459,29 @@ class NabatatiViewModel(
     ) {
         viewModelScope.launch {
             val strings = currentStrings()
+            val differentialSummary = if (result.possibleCauses.isNotEmpty()) {
+                result.possibleCauses.joinToString("\n") { item ->
+                    "• ${item.cause} (${item.likelihoodPercent}%): ${item.reason}"
+                }
+            } else {
+                ""
+            }
+            val causeDetails = buildString {
+                if (result.confidenceLevel.isNotBlank()) {
+                    append("${strings.labelConfidenceLevel}: ${result.confidenceLevel}\n")
+                }
+                append(result.probableCause)
+                if (differentialSummary.isNotBlank()) {
+                    append("\n\n${strings.labelDifferentialCauses}:\n$differentialSummary")
+                }
+                if (result.safetyPrecaution.isNotBlank()) {
+                    append("\n\n${strings.labelSafetyPrecaution}: ${result.safetyPrecaution}")
+                }
+            }
             repository.saveDiagnosisToPlantLog(
                 plantId = plant.id,
                 issueTitle = result.issueTitle.ifBlank { strings.diagnoseDiseaseTitle },
-                probableCause = result.probableCause,
+                probableCause = causeDetails,
                 treatmentSteps = result.treatmentSteps,
                 preventionTip = result.preventionTip
             )
