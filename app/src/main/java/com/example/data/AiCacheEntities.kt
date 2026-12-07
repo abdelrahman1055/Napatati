@@ -26,6 +26,24 @@ interface AiAnalysisCacheDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entry: AiAnalysisCacheEntity)
 
+    @Query("DELETE FROM ai_analysis_cache WHERE cacheKey = :cacheKey")
+    suspend fun deleteByKey(cacheKey: String)
+
+    @Query("DELETE FROM ai_analysis_cache WHERE createdAtMillis < :cutoffMillis")
+    suspend fun deleteOlderThan(cutoffMillis: Long)
+
+    @Query(
+        """
+        DELETE FROM ai_analysis_cache
+        WHERE cacheKey NOT IN (
+            SELECT cacheKey FROM ai_analysis_cache
+            ORDER BY createdAtMillis DESC
+            LIMIT :maxEntries
+        )
+        """
+    )
+    suspend fun trimToMaxEntries(maxEntries: Int)
+
     @Query("DELETE FROM ai_analysis_cache")
     suspend fun clearAll()
 }
