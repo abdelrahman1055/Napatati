@@ -30,6 +30,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -391,7 +392,19 @@ class ExampleUnitTest {
             assertTrue("Missing en for ${plant.id}", plant.name.en.isNotBlank())
             assertTrue("Missing sci for ${plant.id}", plant.scientificName.isNotBlank())
             assertTrue("Invalid wateringDays for ${plant.id}", plant.wateringDays.summer >= 1)
+            assertEquals(
+                "Unexpected imageAsset for ${plant.id}",
+                "${plant.id}.webp",
+                plant.imageAsset
+            )
         }
+
+        val fallbackParsed = com.example.data.PlantLibraryRepository.parsePlantsFromJson(
+            """[{"id":"p_missing","icon":"🌿","name":{"arEg":"نبتة","arStd":"نبتة","en":"Plant"}},{"id":"p_null","imageAsset":null,"icon":"🌵","name":{"arEg":"صبار","arStd":"صبار","en":"Cactus"}}]"""
+        )
+        assertEquals(2, fallbackParsed.size)
+        assertNull(fallbackParsed[0].imageAsset)
+        assertNull(fallbackParsed[1].imageAsset)
 
         val mintMatch = com.example.data.PlantLibraryRepository.findBestMatchSync(
             all = plants,
@@ -569,5 +582,27 @@ class ExampleUnitTest {
         assertEquals("استيراد البيانات", egy.backupRestoreButton)
         assertEquals("ساق", egy.problemsCatStems)
         assertEquals("الأعراض", egy.problemsSymptomsLabel)
+    }
+
+    @Test
+    fun `runtime library image asset map matches plant IDs by prefix and handles missing files safely`() {
+        val assetFiles = arrayOf(
+            "library_fruits.json",
+            "p001_pothos.webp",
+            "p086.webp",
+            "p010.webp",
+            "p002.webp"
+        )
+        val map = com.example.data.PlantLibraryRepository.buildPlantImageAssetMap(
+            plantIds = listOf("p001", "p001_pothos", "p002_monstera", "p086", "p099", "p01"),
+            assetFileNames = assetFiles
+        )
+
+        assertEquals("p001_pothos.webp", map["p001"])
+        assertEquals("p001_pothos.webp", map["p001_pothos"])
+        assertEquals("p002.webp", map["p002_monstera"])
+        assertEquals("p086.webp", map["p086"])
+        assertNull(map["p099"])
+        assertNull(map["p01"])
     }
 }
