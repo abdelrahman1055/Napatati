@@ -1,6 +1,6 @@
 [
   {
-    "id": "p056", "category": "VEGETABLES", "icon": "🍅", "sci": "Solanum lycopersicum",
+    "id": "p056", "imageAsset": "p056.webp", "category": "VEGETABLES", "icon": "🍅", "sci": "Solanum lycopersicum",
     "name": {"arEg": "طماطم", "arStd": "طماطم", "en": "Tomato"},
     "kw": ["قوطة", "tomato", "cherry tomato"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 4},
@@ -18,7 +18,7 @@
     "lowWater": false, "color": "FFC62828"
   },
   {
-    "id": "p057", "category": "VEGETABLES", "icon": "🥒", "sci": "Cucumis sativus",
+    "id": "p057", "imageAsset": "p057.webp", "category": "VEGETABLES", "icon": "🥒", "sci": "Cucumis sativus",
     "name": {"arEg": "خيار", "arStd": "خيار", "en": "Cucumber"},
     "kw": ["خيار بلدي", "cucumber"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 4},
@@ -36,7 +36,7 @@
     "lowWater": false, "color": "FF2E7D32"
   },
   {
-    "id": "p058", "category": "VEGETABLES", "icon": "🌶️", "sci": "Capsicum annuum",
+    "id": "p058", "imageAsset": "p058.webp", "category": "VEGETABLES", "icon": "🌶️", "sci": "Capsicum annuum",
     "name": {"arEg": "فلفل رومي وحار", "arStd": "فلفل حلو وحار", "en": "Bell & Chili Pepper"},
     "kw": ["فلفل ألوان", "شطة", "pepper", "chili"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 5},
@@ -54,7 +54,7 @@
     "lowWater": false, "color": "FFD32F2F"
   },
   {
-    "id": "p059", "category": "VEGETABLES", "icon": "🍆", "sci": "Solanum melongena",
+    "id": "p059", "imageAsset": "p059.webp", "category": "VEGETABLES", "icon": "🍆", "sci": "Solanum melongena",
     "name": {"arEg": "بتنجان", "arStd": "باذنجان", "en": "Eggplant"},
     "kw": ["باذنجان رومي", "عروس", "eggplant", "aubergine"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 5},
@@ -72,7 +72,7 @@
     "lowWater": false, "color": "FF4A148C"
   },
   {
-    "id": "p060", "category": "VEGETABLES", "icon": "🥬", "sci": "Eruca vesicaria",
+    "id": "p060", "imageAsset": "p060.webp", "category": "VEGETABLES", "icon": "🥬", "sci": "Eruca vesicaria",
     "name": {"arEg": "جرجير", "arStd": "جرجير", "en": "Arugula (Rocket)"},
     "kw": ["جرجير بلدي", "arugula", "rocket"],
     "water": {"sp": 2, "su": 1, "au": 2, "wi": 3},
@@ -90,7 +90,7 @@
     "lowWater": false, "color": "FF33691E"
   },
   {
-    "id": "p061", "category": "VEGETABLES", "icon": "🥗", "sci": "Lactuca sativa",
+    "id": "p061", "imageAsset": "p061.webp", "category": "VEGETABLES", "icon": "🥗", "sci": "Lactuca sativa",
     "name": {"arEg": "خس", "arStd": "خس", "en": "Lettuce"},
     "kw": ["خس بلدي", "كابوتشي", "lettuce"],
     "water": {"sp": 2, "su": 1, "au": 2, "wi": 3},
@@ -108,7 +108,7 @@
     "lowWater": false, "color": "FF558B2F"
   },
   {
-    "id": "p062", "category": "VEGETABLES", "icon": "🌿", "sci": "Spinacia oleracea",
+    "id": "p062", "imageAsset": "p062.webp", "category": "VEGETABLES", "icon": "🌿", "sci": "Spinacia oleracea",
     "name": {"arEg": "سبانخ", "arStd": "سبانخ", "en": "Spinach"},
     "kw": ["سبانخ", "spinach"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 3},
@@ -126,7 +126,7 @@
     "lowWater": false, "color": "FF1B5E20"
   },
   {
-    "id": "p063", "category": "VEGETABLES", "icon": "🍃", "sci": "Corchorus olitorius",
+    "id": "p063", "imageAsset": "p063.webp", "category": "VEGETABLES", "icon": "🍃", "sci": "Corchorus olitorius",
     "name": {"arEg": "ملوخية", "arStd": "ملوخية", "en": "Molokhia (Jute Mallow)"},
     "kw": ["ملوخية خضراء", "molokhia", "jute"],
     "water": {"sp": 2, "su": 1, "au": 2, "wi": 4},
@@ -144,7 +144,7 @@
     "lowWater": false, "color": "FF2E7D32"
   },
   {
-    "id": "p064", "category": "VEGETABLES", "icon": "🫛", "sci": "Abelmoschus esculentus",
+    "id": "p064", "imageAsset": "p064.webp", "category": "VEGETABLES", "icon": "🫛", "sci": "Abelmoschus esculentus",
     "name": {"arEg": "بامية", "arStd": "بامية", "en": "Okra"},
     "kw": ["بامية بلدي", "okra"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 5},
@@ -162,7 +162,7 @@
     "lowWater": false, "color": "FF388E3C"
   },
   {
-    "id": "p065", "category": "VEGETABLES", "icon": "🎃", "sci": "Cucurbita pepo",
+    "id": "p065", "imageAsset": "p065.webp", "category": "VEGETABLES", "icon": "🎃", "sci": "Cucurbita pepo",
     "name": {"arEg": "كوسة", "arStd": "كوسة", "en": "Zucchini (Courgette)"},
     "kw": ["كوسا", "zucchini", "courgette"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 4},
@@ -180,7 +180,7 @@
     "lowWater": false, "color": "FF2E7D32"
   },
   {
-    "id": "p066", "category": "VEGETABLES", "icon": "🥕", "sci": "Daucus carota",
+    "id": "p066", "imageAsset": "p066.webp", "category": "VEGETABLES", "icon": "🥕", "sci": "Daucus carota",
     "name": {"arEg": "جزر", "arStd": "جزر", "en": "Carrot"},
     "kw": ["جزر بلدي", "carrot"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 4},
@@ -198,7 +198,7 @@
     "lowWater": false, "color": "FFEF6C00"
   },
   {
-    "id": "p067", "category": "VEGETABLES", "icon": "🧅", "sci": "Allium cepa",
+    "id": "p067", "imageAsset": "p067.webp", "category": "VEGETABLES", "icon": "🧅", "sci": "Allium cepa",
     "name": {"arEg": "بصل أخضر وناشف", "arStd": "بصل", "en": "Onion & Scallion"},
     "kw": ["بصل أخضر", "بصل أحمر", "onion", "green onion"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 5},
@@ -216,7 +216,7 @@
     "lowWater": false, "color": "FF8E24AA"
   },
   {
-    "id": "p068", "category": "VEGETABLES", "icon": "🧄", "sci": "Allium sativum",
+    "id": "p068", "imageAsset": "p068.webp", "category": "VEGETABLES", "icon": "🧄", "sci": "Allium sativum",
     "name": {"arEg": "توم", "arStd": "ثوم", "en": "Garlic"},
     "kw": ["ثوم بلدي", "garlic"],
     "water": {"sp": 3, "su": 3, "au": 4, "wi": 5},
@@ -234,7 +234,7 @@
     "lowWater": false, "color": "FF9E9D24"
   },
   {
-    "id": "p069", "category": "VEGETABLES", "icon": "🥔", "sci": "Solanum tuberosum",
+    "id": "p069", "imageAsset": "p069.webp", "category": "VEGETABLES", "icon": "🥔", "sci": "Solanum tuberosum",
     "name": {"arEg": "بطاطس", "arStd": "بطاطس", "en": "Potato"},
     "kw": ["بطاطا مالحة", "potato"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 5},
@@ -252,7 +252,7 @@
     "lowWater": false, "color": "FF8D6E63"
   },
   {
-    "id": "p070", "category": "VEGETABLES", "icon": "🍠", "sci": "Ipomoea batatas",
+    "id": "p070", "imageAsset": "p070.webp", "category": "VEGETABLES", "icon": "🍠", "sci": "Ipomoea batatas",
     "name": {"arEg": "بطاطا حلوة", "arStd": "بطاطا حلوة", "en": "Sweet Potato"},
     "kw": ["بطاطا مشوية", "sweet potato"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 6},
@@ -270,7 +270,7 @@
     "lowWater": false, "color": "FFE65100"
   },
   {
-    "id": "p071", "category": "VEGETABLES", "icon": "🥗", "sci": "Raphanus sativus",
+    "id": "p071", "imageAsset": "p071.webp", "category": "VEGETABLES", "icon": "🥗", "sci": "Raphanus sativus",
     "name": {"arEg": "فجل أحمر وأبيض", "arStd": "فجل", "en": "Radish"},
     "kw": ["فجل بلدي", "radish"],
     "water": {"sp": 2, "su": 1, "au": 2, "wi": 3},
@@ -288,7 +288,7 @@
     "lowWater": false, "color": "FFC2185B"
   },
   {
-    "id": "p072", "category": "VEGETABLES", "icon": "🌱", "sci": "Pisum sativum",
+    "id": "p072", "imageAsset": "p072.webp", "category": "VEGETABLES", "icon": "🌱", "sci": "Pisum sativum",
     "name": {"arEg": "بسلة", "arStd": "بازلاء", "en": "Green Peas"},
     "kw": ["بازلاء", "peas"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 3},
@@ -306,7 +306,7 @@
     "lowWater": false, "color": "FF43A047"
   },
   {
-    "id": "p073", "category": "VEGETABLES", "icon": "🫛", "sci": "Phaseolus vulgaris",
+    "id": "p073", "imageAsset": "p073.webp", "category": "VEGETABLES", "icon": "🫛", "sci": "Phaseolus vulgaris",
     "name": {"arEg": "فاصوليا خضراء", "arStd": "فاصولياء خضراء", "en": "Green Beans"},
     "kw": ["فاصوليا", "green beans"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 4},
@@ -324,7 +324,7 @@
     "lowWater": false, "color": "FF388E3C"
   },
   {
-    "id": "p074", "category": "VEGETABLES", "icon": "🫛", "sci": "Vicia faba",
+    "id": "p074", "imageAsset": "p074.webp", "category": "VEGETABLES", "icon": "🫛", "sci": "Vicia faba",
     "name": {"arEg": "فول أخضر", "arStd": "فول بلدي", "en": "Fava Bean (Broad Bean)"},
     "kw": ["فول بلدي", "فول حراتي", "fava bean"],
     "water": {"sp": 3, "su": 3, "au": 4, "wi": 4},
@@ -342,7 +342,7 @@
     "lowWater": false, "color": "FF2E7D32"
   },
   {
-    "id": "p075", "category": "VEGETABLES", "icon": "🥬", "sci": "Brassica oleracea",
+    "id": "p075", "imageAsset": "p075.webp", "category": "VEGETABLES", "icon": "🥬", "sci": "Brassica oleracea",
     "name": {"arEg": "كرنب", "arStd": "ملفوف (كرنب)", "en": "Cabbage"},
     "kw": ["ملفوف", "كرنب أحمر", "cabbage"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 3},
@@ -360,7 +360,7 @@
     "lowWater": false, "color": "FF388E3C"
   },
   {
-    "id": "p076", "category": "VEGETABLES", "icon": "🥦", "sci": "Brassica oleracea var. italica",
+    "id": "p076", "imageAsset": "p076.webp", "category": "VEGETABLES", "icon": "🥦", "sci": "Brassica oleracea var. italica",
     "name": {"arEg": "بروكلي", "arStd": "بروكلي", "en": "Broccoli"},
     "kw": ["بروكلى", "broccoli"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 3},
@@ -378,7 +378,7 @@
     "lowWater": false, "color": "FF1B5E20"
   },
   {
-    "id": "p077", "category": "VEGETABLES", "icon": "🥗", "sci": "Brassica oleracea var. botrytis",
+    "id": "p077", "imageAsset": "p077.webp", "category": "VEGETABLES", "icon": "🥗", "sci": "Brassica oleracea var. botrytis",
     "name": {"arEg": "قرنبيط", "arStd": "قرنبيط (زهرة)", "en": "Cauliflower"},
     "kw": ["زهرة", "قرنبيط", "cauliflower"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 3},
@@ -396,7 +396,7 @@
     "lowWater": false, "color": "FF7CB342"
   },
   {
-    "id": "p078", "category": "VEGETABLES", "icon": "🍓", "sci": "Fragaria × ananassa",
+    "id": "p078", "imageAsset": "p078.webp", "category": "VEGETABLES", "icon": "🍓", "sci": "Fragaria × ananassa",
     "name": {"arEg": "فراولة", "arStd": "فراولة", "en": "Strawberry"},
     "kw": ["شليك", "فريز", "strawberry"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 4},
@@ -414,7 +414,7 @@
     "lowWater": false, "color": "FFE53935"
   },
   {
-    "id": "p079", "category": "VEGETABLES", "icon": "🥬", "sci": "Beta vulgaris",
+    "id": "p079", "imageAsset": "p079.webp", "category": "VEGETABLES", "icon": "🥬", "sci": "Beta vulgaris",
     "name": {"arEg": "بنجر", "arStd": "شمندر (بنجر)", "en": "Beetroot"},
     "kw": ["شمندر", "بنجر", "beetroot", "beet"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 4},
@@ -432,7 +432,7 @@
     "lowWater": false, "color": "FF880E4F"
   },
   {
-    "id": "p080", "category": "VEGETABLES", "icon": "🌽", "sci": "Zea mays",
+    "id": "p080", "imageAsset": "p080.webp", "category": "VEGETABLES", "icon": "🌽", "sci": "Zea mays",
     "name": {"arEg": "ذرة سكري", "arStd": "ذرة حلوة", "en": "Sweet Corn"},
     "kw": ["درة", "ذرة مشوية", "sweet corn"],
     "water": {"sp": 2, "su": 1, "au": 3, "wi": 5},
@@ -450,7 +450,7 @@
     "lowWater": false, "color": "FFFBC02D"
   },
   {
-    "id": "p081", "category": "VEGETABLES", "icon": "🍉", "sci": "Citrullus lanatus",
+    "id": "p081", "imageAsset": "p081.webp", "category": "VEGETABLES", "icon": "🍉", "sci": "Citrullus lanatus",
     "name": {"arEg": "بطيخ", "arStd": "بطيخ أحمر", "en": "Watermelon"},
     "kw": ["بطيخ", "watermelon"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 6},
@@ -468,7 +468,7 @@
     "lowWater": false, "color": "FFD32F2F"
   },
   {
-    "id": "p082", "category": "VEGETABLES", "icon": "🍈", "sci": "Cucumis melo",
+    "id": "p082", "imageAsset": "p082.webp", "category": "VEGETABLES", "icon": "🍈", "sci": "Cucumis melo",
     "name": {"arEg": "كانتالوب وشمام", "arStd": "شمام (كنتالوب)", "en": "Cantaloupe (Melon)"},
     "kw": ["شمام", "كانتالوب", "شهد", "cantaloupe", "melon"],
     "water": {"sp": 3, "su": 2, "au": 4, "wi": 6},
@@ -486,7 +486,7 @@
     "lowWater": false, "color": "FFFF9800"
   },
   {
-    "id": "p083", "category": "VEGETABLES", "icon": "🫛", "sci": "Pisum / Vigna unguiculata",
+    "id": "p083", "imageAsset": "p083.webp", "category": "VEGETABLES", "icon": "🫛", "sci": "Pisum / Vigna unguiculata",
     "name": {"arEg": "لوبيا خضراء", "arStd": "لوبياء", "en": "Black-Eyed Pea (Cowpea)"},
     "kw": ["لوبيا", "cowpea"],
     "water": {"sp": 3, "su": 2, "au": 3, "wi": 5},
@@ -504,7 +504,7 @@
     "lowWater": false, "color": "FF558B2F"
   },
   {
-    "id": "p084", "category": "VEGETABLES", "icon": "🥬", "sci": "Beta vulgaris var. cicla",
+    "id": "p084", "imageAsset": "p084.webp", "category": "VEGETABLES", "icon": "🥬", "sci": "Beta vulgaris var. cicla",
     "name": {"arEg": "سلق", "arStd": "سلق", "en": "Swiss Chard"},
     "kw": ["سلق أخضر", "سلق ملون", "swiss chard"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 4},
@@ -522,7 +522,7 @@
     "lowWater": false, "color": "FF2E7D32"
   },
   {
-    "id": "p085", "category": "VEGETABLES", "icon": "🥬", "sci": "Brassica oleracea var. sabellica",
+    "id": "p085", "imageAsset": "p085.webp", "category": "VEGETABLES", "icon": "🥬", "sci": "Brassica oleracea var. sabellica",
     "name": {"arEg": "كيل", "arStd": "كرنب أجعد (كيل)", "en": "Kale"},
     "kw": ["كرنب أجعد", "كيل", "kale"],
     "water": {"sp": 2, "su": 2, "au": 3, "wi": 3},
