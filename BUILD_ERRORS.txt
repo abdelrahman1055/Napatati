@@ -1,9 +1,7 @@
 # build log (tail)
-> Task :app:compileDebugKotlin FAILED
-e: file:///home/runner/work/Napatati/Napatati/app/src/main/java/com/example/data/PlantTipsCatalog.kt:196:32 Operator '==' cannot be applied to 'String' and 'Long'.
-e: file:///home/runner/work/Napatati/Napatati/app/src/main/java/com/example/data/PlantTipsCatalog.kt:199:37 Argument type mismatch: actual type is 'Comparable<CapturedType(*)> & Serializable', but 'Long' was expected.
-Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Operator '==' cannot be applied to 'String' and 'Long'.
-BUILD FAILED in 46s
+Caused by: org.gradle.internal.resolve.ArtifactResolveException: Could not download nativeruntime-dist-compat-1.0.18.jar (org.robolectric:nativeruntime-dist-compat:1.0.18)
+Caused by: org.gradle.api.resources.ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.jar'.
+Caused by: org.gradle.internal.resource.transport.http.HttpErrorStatusCodeException: Could not GET 'https://repo.maven.apache.org/maven2/org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.jar'. Received status code 429 from server: Too Many Requests
+BUILD FAILED in 25s
 
 # test results
