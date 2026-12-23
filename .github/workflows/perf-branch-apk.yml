@@ -52,15 +52,37 @@ jobs:
           fi
           chmod +x ./gradlew
           set +e
-          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
-          status=$?
-          if [ $status -ne 0 ]; then
-            for f in app/build/test-results/testDebugUnitTest/*.xml; do
-              echo "===== $f"
-              sed -n '1,120p' "$f"
-            done
+          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            {
+              echo "# build log (tail)"
+              grep -E '^e: |FAILED|error:|Caused by|tests completed|AssertionError|expected:' /tmp/build.log | head -200
+              echo
+              echo "# test results"
+              for f in app/build/test-results/testDebugUnitTest/*.xml; do
+                [ -f "$f" ] || continue
+                echo "===== $f"
+                grep -oE '<failure[^>]*message="[^"]{0,600}' "$f" | head -20
+                grep -oE '<error[^>]*message="[^"]{0,600}' "$f" | head -20
+              done
+            } > BUILD_ERRORS.txt 2>&1 || true
+            grep -E '^e: ' /tmp/build.log | head -10 | while IFS= read -r line; do
+              echo "::error title=compile::${line}"
+            done || true
           fi
           exit $status
+
+      - name: Record build errors on the branch
+        if: failure()
+        run: |
+          if [ -f BUILD_ERRORS.txt ]; then
+            git config user.name "Nabatati Bot"
+            git config user.email "abdelrahman1055@gmail.com"
+            git add BUILD_ERRORS.txt
+            git commit -m "chore(ci): record build errors" || exit 0
+            git push origin "HEAD:${GITHUB_REF_NAME}" || exit 0
+          fi
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
