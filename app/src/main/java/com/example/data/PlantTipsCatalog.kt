@@ -180,8 +180,8 @@ object PlantTipsCatalog {
 
     /** Answers are cached in memory for a few minutes; cleared when the tips change. */
     private const val TIP_MATCH_CACHE_TTL_MS = 10L * 60L * 1000L
-    private val tipMatchCache = ExpiringCache<String, Long>(TIP_MATCH_CACHE_TTL_MS, maxEntries = 64)
-    private const val NO_TIP = -1L
+    private val tipMatchCache = ExpiringCache<String, String>(TIP_MATCH_CACHE_TTL_MS, maxEntries = 64)
+    private const val NO_TIP = ""
 
     fun clearMatchCache() {
         tipMatchCache.clear()
