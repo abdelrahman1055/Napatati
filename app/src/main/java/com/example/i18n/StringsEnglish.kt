@@ -159,6 +159,7 @@ internal fun englishStrings() = AppStrings(
     dateFilterMonth = "This Month",
     historyEmptyDiagnosis = "No saved diagnoses yet.\nEvery diagnosis will be saved here automatically with its photo and date.",
     historyEmptyIdentification = "No saved identifications yet.\nIdentified plants are saved here automatically.",
+    loadMore = "Load more",
     historyDeletedSnackbar = "Removed from history",
     historyClearedSnackbar = "History cleared",
 

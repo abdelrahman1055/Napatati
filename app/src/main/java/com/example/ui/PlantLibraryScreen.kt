@@ -85,6 +85,8 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.ui.components.LibraryListSkeleton
+import com.example.ui.components.rememberDebouncedValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,7 +97,8 @@ fun PlantLibraryScreen(
     onOpenProblemsForPlant: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    imageAssetMap: Map<String, String> = emptyMap()
+    imageAssetMap: Map<String, String> = emptyMap(),
+    isLoading: Boolean = false
 ) {
     BackHandler { onBack() }
 
@@ -108,15 +111,33 @@ fun PlantLibraryScreen(
     var filterLowWater by remember { mutableStateOf(false) }
     var selectedPlant by remember { mutableStateOf<LibraryPlant?>(null) }
 
+    // Normalising 150 plants' names and keywords on every keystroke was the most
+    // expensive thing this screen did while typing. The index is built once per
+    // library load, and the query itself waits 300 ms for typing to settle.
+    val normalizedSearchIndex = remember(plants) {
+        plants.associate { plant ->
+            plant.id to buildList {
+                add(plant.name.arEg)
+                add(plant.name.arStd)
+                add(plant.name.en)
+                add(plant.scientificName)
+                addAll(plant.keywords)
+            }.joinToString("\u0001") { PlantTipsCatalog.normalizeArabic(it) }
+        }
+    }
+
+    val debouncedQuery = rememberDebouncedValue(searchQuery)
+
     val filteredPlants = remember(
         plants,
-        searchQuery,
+        normalizedSearchIndex,
+        debouncedQuery,
         selectedCategory,
         filterNeedsSun,
         filterLowWater,
         language
     ) {
-        val normQuery = PlantTipsCatalog.normalizeArabic(searchQuery)
+        val normQuery = PlantTipsCatalog.normalizeArabic(debouncedQuery)
         plants.filter { plant ->
             val catMatch = selectedCategory == null || plant.category == selectedCategory
             val sunMatch = !filterNeedsSun || plant.needsDirectSun
@@ -124,14 +145,7 @@ fun PlantLibraryScreen(
             val queryMatch = if (normQuery.isBlank()) {
                 true
             } else {
-                val haystacks = buildList {
-                    add(plant.name.arEg)
-                    add(plant.name.arStd)
-                    add(plant.name.en)
-                    add(plant.scientificName)
-                    addAll(plant.keywords)
-                }
-                haystacks.any { PlantTipsCatalog.normalizeArabic(it).contains(normQuery) }
+                normalizedSearchIndex[plant.id]?.contains(normQuery) == true
             }
             catMatch && sunMatch && waterMatch && queryMatch
         }
@@ -255,7 +269,14 @@ fun PlantLibraryScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                if (filteredPlants.isEmpty()) {
+                if (isLoading) {
+                    LibraryListSkeleton(
+                        rows = 8,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 8.dp)
+                    )
+                } else if (filteredPlants.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -705,6 +726,7 @@ private fun LibraryPlantAvatar(
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data("file:///android_asset/$resolvedAssetFile")
+                    .size(256)
                     .crossfade(true)
                     .build(),
                 contentDescription = plantName,

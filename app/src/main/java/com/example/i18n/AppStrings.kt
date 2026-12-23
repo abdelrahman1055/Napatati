@@ -335,6 +335,7 @@ data class AppStrings(
     val dateFilterMonth: String,
     val historyEmptyDiagnosis: String,
     val historyEmptyIdentification: String,
+    val loadMore: String,
     val historyDeletedSnackbar: String,
     val historyClearedSnackbar: String,
 

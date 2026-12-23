@@ -20,6 +20,10 @@ interface PlantDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPlant(plant: PlantEntity): Long
 
+    /** One transaction for a whole restore instead of one insert per plant. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPlants(plants: List<PlantEntity>): List<Long>
+
     @Query("UPDATE plants SET lastWateredEpochDay = :epochDay WHERE id = :id")
     suspend fun markWatered(id: Long, epochDay: Long)
 

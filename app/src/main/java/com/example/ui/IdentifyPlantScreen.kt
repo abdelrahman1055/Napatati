@@ -47,7 +47,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -82,6 +81,7 @@ import coil.request.ImageRequest
 import com.example.ai.PlantIdentificationResult
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppStrings
+import com.example.ui.components.AnalysisResultSkeleton
 import com.example.ui.theme.DueTodayAmber
 import java.io.File
 
@@ -258,40 +258,19 @@ fun IdentifyPlantScreen(
 
                     is IdentifyUiState.Loading -> {
                         SelectedPhotoPreview(strings = strings, uri = identifyState.photoUri)
-                        Card(
-                            shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            ),
-                            border = BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(28.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                CircularProgressIndicator(
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = strings.analyzingPlant,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = identifyState.statusHint ?: strings.analyzingPlantHint,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
+                        Text(
+                            text = strings.analyzingPlant,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = identifyState.statusHint ?: strings.analyzingPlantHint,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        // Placeholder shaped like the result card that is on its way.
+                        AnalysisResultSkeleton(lines = 5)
                     }
 
                     is IdentifyUiState.Error -> {

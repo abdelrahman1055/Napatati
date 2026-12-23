@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         IdentificationHistoryEntity::class,
         AiAnalysisCacheEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class NabatatiDatabase : RoomDatabase() {
@@ -103,6 +103,40 @@ abstract class NabatatiDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Adds the indexes the hot queries need. Only indexes are touched here, so an
+         * installed copy keeps every plant, log and history row.
+         */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // care logs are read per plant, newest first
+                db.execSQL("DROP INDEX IF EXISTS index_care_logs_plantId")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_care_logs_plantId_timestampMillis " +
+                        "ON care_logs (plantId, timestampMillis)"
+                )
+                // the two history screens read the whole table newest first
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_diagnosis_history_timestampMillis " +
+                        "ON diagnosis_history (timestampMillis)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_identification_history_timestampMillis " +
+                        "ON identification_history (timestampMillis)"
+                )
+                // the plant list is ordered by creation time
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_plants_createdAtMillis " +
+                        "ON plants (createdAtMillis)"
+                )
+                // AI cache expiry sweep and trim
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_ai_analysis_cache_createdAtMillis " +
+                        "ON ai_analysis_cache (createdAtMillis)"
+                )
+            }
+        }
+
         fun getInstance(context: Context): NabatatiDatabase {
             return instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -110,7 +144,7 @@ abstract class NabatatiDatabase : RoomDatabase() {
                     NabatatiDatabase::class.java,
                     "nabatati.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { instance = it }
             }

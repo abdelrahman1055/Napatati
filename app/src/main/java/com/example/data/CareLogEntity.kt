@@ -22,7 +22,7 @@ enum class CareActionType {
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index(value = ["plantId"])]
+    indices = [Index(value = ["plantId", "timestampMillis"])]
 )
 data class CareLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
