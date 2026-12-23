@@ -52,8 +52,13 @@ jobs:
           fi
           chmod +x ./gradlew
           set +e
-          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
-          status=${PIPESTATUS[0]}
+          # Maven Central occasionally answers 429 to a cold runner; retry the download phase.
+          for attempt in 1 2 3; do
+            ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then break; fi
+            if grep -q 'status code 429' /tmp/build.log; then sleep 30; else break; fi
+          done
           if [ "$status" -ne 0 ]; then
             {
               echo "# build log (tail)"
@@ -85,7 +90,11 @@ jobs:
           fi
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew :app:assembleDebug --no-daemon --stacktrace; then break; fi
+            sleep 30
+          done
 
       - name: Stage APK and report sizes
         run: |
