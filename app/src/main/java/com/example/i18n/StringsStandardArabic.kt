@@ -159,6 +159,7 @@ internal fun standardArabicStrings() = AppStrings(
     dateFilterMonth = "هذا الشهر",
     historyEmptyDiagnosis = "لا يوجد سجل تشخيص حتى الآن.\nسيتم حفظ كل عملية تشخيص هنا تلقائياً بالصورة والتاريخ.",
     historyEmptyIdentification = "لا يوجد سجل تعرّف حتى الآن.\nسيتم حفظ كل نبتة تتعرف عليها هنا تلقائياً.",
+    loadMore = "عرض المزيد",
     historyDeletedSnackbar = "تم الحذف من السجل",
     historyClearedSnackbar = "تم مسح السجل بنجاح",
 

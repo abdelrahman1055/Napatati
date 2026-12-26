@@ -16,6 +16,7 @@ class PlantLibraryRepository(private val context: Context) {
 
     suspend fun getAllPlants(): List<LibraryPlant> = withContext(Dispatchers.IO) {
         cachedPlants?.let { return@withContext it }
+        clearMatchCache()
         val parsedPlants = ASSET_FILES.flatMap { assetName ->
             loadFromAsset(assetName)
         }
@@ -186,7 +187,43 @@ class PlantLibraryRepository(private val context: Context) {
             )
         }
 
+        /**
+         * Library lookups by plant name are read often (every detail screen, every
+         * identify result) and the bundled library never changes at runtime, so the
+         * answer is cached in memory for a few minutes. [clearMatchCache] drops it when
+         * the library is reloaded or the user's data changes.
+         */
+        private const val NO_MATCH = "\u0000none"
+        private const val MATCH_CACHE_TTL_MS = 10L * 60L * 1000L
+        private val matchCache = ExpiringCache<String, String>(MATCH_CACHE_TTL_MS, maxEntries = 64)
+
+        fun clearMatchCache() {
+            matchCache.clear()
+        }
+
         fun findBestMatchSync(
+            all: List<LibraryPlant>,
+            arabicName: String,
+            englishName: String = "",
+            scientificName: String = ""
+        ): LibraryPlant? {
+            if (all.isEmpty()) return null
+            val cacheKey = buildString {
+                append(all.size).append('|')
+                append(PlantTipsCatalog.normalizeArabic(scientificName)).append('|')
+                append(PlantTipsCatalog.normalizeArabic(englishName)).append('|')
+                append(PlantTipsCatalog.normalizeArabic(arabicName))
+            }
+            matchCache.get(cacheKey)?.let { cachedId ->
+                if (cachedId == NO_MATCH) return null
+                all.firstOrNull { it.id == cachedId }?.let { return it }
+            }
+            val resolved = computeBestMatchSync(all, arabicName, englishName, scientificName)
+            matchCache.put(cacheKey, resolved?.id ?: NO_MATCH)
+            return resolved
+        }
+
+        private fun computeBestMatchSync(
             all: List<LibraryPlant>,
             arabicName: String,
             englishName: String = "",

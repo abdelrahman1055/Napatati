@@ -1,0 +1,120 @@
+name: Perf branch build
+
+on:
+  push:
+    branches: ['nabatati-perf-dec23']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Robolectric 4.16 needs JDK 21 to run its SDK 36 tests (the app targets 36).
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle (with build cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -u
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/cmdline-tools/16.0/bin:$SDK/platform-tools:$PATH"
+          yes 2>/dev/null | sdkmanager --install "platform-tools" "platforms;android-36.1" "build-tools;36.1.0" > /tmp/sdk-install.log 2>&1 || true
+          tail -n 5 /tmp/sdk-install.log
+          if ! ls -d "$SDK"/platforms/android-36* > /dev/null 2>&1; then
+            echo "::error::Android platform 36.1 did not install"
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          chmod +x ./gradlew
+          set +e
+          # Maven Central occasionally answers 429 to a cold runner; retry the download phase.
+          for attempt in 1 2 3; do
+            ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then break; fi
+            if grep -q 'status code 429' /tmp/build.log; then sleep 30; else break; fi
+          done
+          if [ "$status" -ne 0 ]; then
+            {
+              echo "# build log (tail)"
+              grep -E '^e: |FAILED|error:|Caused by|tests completed|AssertionError|expected:' /tmp/build.log | head -200
+              echo
+              echo "# test results"
+              for f in app/build/test-results/testDebugUnitTest/*.xml; do
+                [ -f "$f" ] || continue
+                echo "===== $f"
+                grep -oE '<failure[^>]*message="[^"]{0,600}' "$f" | head -20
+                grep -oE '<error[^>]*message="[^"]{0,600}' "$f" | head -20
+              done
+            } > BUILD_ERRORS.txt 2>&1 || true
+            grep -E '^e: ' /tmp/build.log | head -10 | while IFS= read -r line; do
+              echo "::error title=compile::${line}"
+            done || true
+          fi
+          exit $status
+
+      - name: Record build errors on the branch
+        if: failure()
+        run: |
+          if [ -f BUILD_ERRORS.txt ]; then
+            git config user.name "Nabatati Bot"
+            git config user.email "abdelrahman1055@gmail.com"
+            git add BUILD_ERRORS.txt
+            git commit -m "chore(ci): record build errors" || exit 0
+            git push origin "HEAD:${GITHUB_REF_NAME}" || exit 0
+          fi
+
+      - name: Build debug APK
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew :app:assembleDebug --no-daemon --stacktrace; then break; fi
+            sleep 30
+          done
+
+      - name: Stage APK and report sizes
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk nabatati-perf.apk
+          echo "APK bytes: $(stat -c%s nabatati-perf.apk)"
+          ls -l nabatati-perf.apk
+          unzip -l nabatati-perf.apk | sort -k1 -n -r | head -15
+
+      - name: Keep APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nabatati-perf-apk
+          path: nabatati-perf.apk
+          retention-days: 30
+
+      - name: Publish perf release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nabatati-perf-before
+          name: نسخة اختبار الأداء
+          body: |
+            بناء تجريبي من فرع nabatati-perf-dec23.
+          files: nabatati-perf.apk

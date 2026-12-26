@@ -72,9 +72,11 @@ import com.example.data.PlantTipEntity
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.ui.components.CareLogListSkeleton
 import com.example.ui.components.CareTipsCard
 import com.example.ui.components.CustomPlantRemindersDialog
 import com.example.ui.components.DeletePlantDialog
+import com.example.ui.components.LoadMoreRow
 import com.example.ui.components.OptionalFertilizingTipDialog
 import com.example.ui.components.PlantPhotoThumbnail
 import com.example.ui.components.WateringStatusBadge
@@ -117,7 +119,10 @@ fun PlantDetailScreen(
     onDiagnosePlant: () -> Unit,
     onOpenCommonProblems: (String) -> Unit = {},
     onSnackbarShown: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    logsLoading: Boolean = false,
+    hasMoreLogs: Boolean = false,
+    onLoadMoreLogs: () -> Unit = {}
 ) {
     BackHandler { onBack() }
 
@@ -470,7 +475,11 @@ fun PlantDetailScreen(
                     }
                 }
 
-                if (filteredLogs.isEmpty()) {
+                if (logsLoading) {
+                    item(key = "logs_skeleton") {
+                        CareLogListSkeleton(rows = 4)
+                    }
+                } else if (filteredLogs.isEmpty()) {
                     item(key = "empty_logs") {
                         Surface(
                             shape = RoundedCornerShape(18.dp),
@@ -494,6 +503,11 @@ fun PlantDetailScreen(
                             log = log,
                             formattedTimestamp = dateFormatter.format(Date(log.timestampMillis))
                         )
+                    }
+                    if (hasMoreLogs) {
+                        item(key = "care_logs_load_more") {
+                            LoadMoreRow(label = strings.loadMore, onClick = onLoadMoreLogs)
+                        }
                     }
                 }
             }

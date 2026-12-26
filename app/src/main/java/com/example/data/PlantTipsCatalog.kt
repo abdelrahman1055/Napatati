@@ -178,9 +178,32 @@ object PlantTipsCatalog {
             .trim()
     }
 
+    /** Answers are cached in memory for a few minutes; cleared when the tips change. */
+    private const val TIP_MATCH_CACHE_TTL_MS = 10L * 60L * 1000L
+    private val tipMatchCache = ExpiringCache<String, String>(TIP_MATCH_CACHE_TTL_MS, maxEntries = 64)
+    private const val NO_TIP = ""
+
+    fun clearMatchCache() {
+        tipMatchCache.clear()
+    }
+
     fun findBestMatch(queryName: String, tips: List<PlantTipEntity>): PlantTipEntity? {
         val normalizedQuery = normalizeArabic(queryName)
-        if (normalizedQuery.length < 2) return null
+        if (normalizedQuery.length < 2 || tips.isEmpty()) return null
+        val cacheKey = "${tips.size}|$normalizedQuery"
+        tipMatchCache.get(cacheKey)?.let { cachedId ->
+            if (cachedId == NO_TIP) return null
+            tips.firstOrNull { it.id == cachedId }?.let { return it }
+        }
+        val resolved = computeBestMatch(normalizedQuery, tips)
+        tipMatchCache.put(cacheKey, resolved?.id ?: NO_TIP)
+        return resolved
+    }
+
+    private fun computeBestMatch(
+        normalizedQuery: String,
+        tips: List<PlantTipEntity>
+    ): PlantTipEntity? {
 
         // Exact keyword match first
         for (tip in tips) {

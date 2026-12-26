@@ -41,7 +41,9 @@ import com.example.i18n.AppStrings
 import com.example.i18n.AppThemeMode
 import com.example.notifications.NotificationHelper
 import com.example.notifications.ReminderScheduler
+import com.example.ui.components.DEFAULT_PAGE_SIZE
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,7 +70,9 @@ data class HomeUiState(
     val dynamicPlantTheme: Boolean = false,
     val libraryPlants: List<LibraryPlant> = emptyList(),
     val libraryImageAssets: Map<String, String> = emptyMap(),
+    val libraryLoading: Boolean = true,
     val problems: List<PlantProblemEntry> = emptyList(),
+    val problemsLoading: Boolean = true,
     val diagnosisHistory: List<DiagnosisHistoryEntity> = emptyList(),
     val identificationHistory: List<IdentificationHistoryEntity> = emptyList(),
     val lastBackupMillis: Long = 0L,
@@ -118,9 +122,14 @@ class NabatatiViewModel(
     private val snackbarFlow = MutableStateFlow<String?>(null)
     private val libraryFlow = MutableStateFlow<List<LibraryPlant>>(emptyList())
     private val libraryImageAssetsFlow = MutableStateFlow<Map<String, String>>(emptyMap())
+    private val libraryLoadingFlow = MutableStateFlow(true)
     private val problemsFlow = MutableStateFlow<List<PlantProblemEntry>>(emptyList())
+    private val problemsLoadingFlow = MutableStateFlow(true)
     private val autoBackupsFlow = MutableStateFlow<List<AutoBackupFileInfo>>(emptyList())
     private val aiKeySourceFlow = MutableStateFlow(LocalAiKeyStore.getKeySource(application))
+
+    private var identifyJob: Job? = null
+    private var diagnoseJob: Job? = null
 
     private val _identifyState = MutableStateFlow<IdentifyUiState>(IdentifyUiState.Idle)
     val identifyState: StateFlow<IdentifyUiState> = _identifyState.asStateFlow()
@@ -156,14 +165,31 @@ class NabatatiViewModel(
         SettingsSnapshot(daily, weekly, climate, appearance, backupMeta)
     }
 
+    private val catalogLoadingFlow = combine(
+        libraryLoadingFlow,
+        problemsLoadingFlow
+    ) { libraryLoading, problemsLoading ->
+        CatalogLoadingSnapshot(libraryLoading, problemsLoading)
+    }
+
     private val catalogsAndSnackbarFlow = combine(
         libraryFlow,
         libraryImageAssetsFlow,
         problemsFlow,
         aiKeySourceFlow,
-        snackbarFlow
-    ) { lib, imageAssets, probs, keySource, snack ->
-        CatalogsSnapshot(lib, imageAssets, probs, keySource, snack)
+        snackbarFlow,
+        catalogLoadingFlow
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val lib = values[0] as List<LibraryPlant>
+        @Suppress("UNCHECKED_CAST")
+        val imageAssets = values[1] as Map<String, String>
+        @Suppress("UNCHECKED_CAST")
+        val probs = values[2] as List<PlantProblemEntry>
+        val keySource = values[3] as AiKeySource
+        val snack = values[4] as String?
+        val loading = values[5] as CatalogLoadingSnapshot
+        CatalogsSnapshot(lib, imageAssets, probs, keySource, snack, loading)
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -198,7 +224,9 @@ class NabatatiViewModel(
             dynamicPlantTheme = settings.appearance.dynamicPlantTheme,
             libraryPlants = catalogs.libraryPlants,
             libraryImageAssets = catalogs.libraryImageAssets,
+            libraryLoading = catalogs.loading.libraryLoading,
             problems = catalogs.problems,
+            problemsLoading = catalogs.loading.problemsLoading,
             diagnosisHistory = diagHistory,
             identificationHistory = identHistory,
             lastBackupMillis = settings.backupMeta.lastBackupMillis,
@@ -226,11 +254,13 @@ class NabatatiViewModel(
                     libraryFlow.value = plants
                 }
                 .onFailure { Log.e(TAG, "Failed loading offline plant library", it) }
+            libraryLoadingFlow.value = false
         }
         viewModelScope.launch {
             runCatching { problemsRepository.getAllProblems() }
                 .onSuccess { problemsFlow.value = it }
                 .onFailure { Log.e(TAG, "Failed loading offline problems guide", it) }
+            problemsLoadingFlow.value = false
         }
         refreshAutoBackups()
     }
@@ -257,19 +287,25 @@ class NabatatiViewModel(
         val backupMeta: BackupMetaSnapshot
     )
 
+    private data class CatalogLoadingSnapshot(
+        val libraryLoading: Boolean,
+        val problemsLoading: Boolean
+    )
+
     private data class CatalogsSnapshot(
         val libraryPlants: List<LibraryPlant>,
         val libraryImageAssets: Map<String, String>,
         val problems: List<PlantProblemEntry>,
         val aiKeySource: AiKeySource,
-        val snackbarMessage: String?
+        val snackbarMessage: String?,
+        val loading: CatalogLoadingSnapshot = CatalogLoadingSnapshot(true, true)
     )
 
     private fun currentStrings(): AppStrings =
         AppStrings.forLanguage(uiState.value.appLanguage)
 
-    fun observeCareLogs(plantId: Long): Flow<List<CareLogEntity>> =
-        repository.observeCareLogs(plantId)
+    fun observeCareLogs(plantId: Long, limit: Int = DEFAULT_PAGE_SIZE): Flow<List<CareLogEntity>> =
+        repository.observeCareLogs(plantId, limit)
 
     fun findMatchingTip(plantName: String, tips: List<PlantTipEntity>): PlantTipEntity? =
         PlantTipsCatalog.findBestMatch(plantName, tips)
@@ -317,8 +353,10 @@ class NabatatiViewModel(
     }
 
     fun identifyPlant(photoUri: Uri) {
-        if (_identifyState.value is IdentifyUiState.Loading) return
-        viewModelScope.launch {
+        // Checked synchronously: reading the state inside the coroutine left a window
+        // where two quick taps both started a full analysis (and both paid quota).
+        if (identifyJob?.isActive == true) return
+        identifyJob = viewModelScope.launch {
             val language = uiState.value.appLanguage
             val strings = AppStrings.forLanguage(language)
             _identifyState.value = IdentifyUiState.Loading(
@@ -378,8 +416,8 @@ class NabatatiViewModel(
     }
 
     fun diagnosePlant(photoUri: Uri, plantName: String = "") {
-        if (_diagnoseState.value is DiagnoseUiState.Loading) return
-        viewModelScope.launch {
+        if (diagnoseJob?.isActive == true) return
+        diagnoseJob = viewModelScope.launch {
             val language = uiState.value.appLanguage
             val strings = AppStrings.forLanguage(language)
             _diagnoseState.value = DiagnoseUiState.Loading(
@@ -734,6 +772,8 @@ class NabatatiViewModel(
             val strings = currentStrings()
             backupManager.restoreFromPreview(preview, mode)
                 .onSuccess {
+                    PlantTipsCatalog.clearMatchCache()
+                    PlantLibraryRepository.clearMatchCache()
                     ReminderScheduler.rescheduleAll(getApplication())
                     refreshAutoBackups()
                     snackbarFlow.value = strings.backupRestoredSnackbar

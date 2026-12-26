@@ -56,7 +56,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,6 +75,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.CareLogEntity
 import com.example.data.PlantProblemsRepository
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppStrings
@@ -81,6 +84,8 @@ import com.example.ui.AddEditPlantScreen
 import com.example.ui.DiagnoseDiseaseScreen
 import com.example.ui.DiagnosisHistoryScreen
 import com.example.ui.EgyptCalendarScreen
+import com.example.ui.components.DEFAULT_PAGE_SIZE
+import com.example.ui.components.nextPageCount
 import com.example.ui.HomeScreen
 import com.example.ui.HomeUiState
 import com.example.ui.IdentificationHistoryScreen
@@ -364,6 +369,7 @@ private fun NabatatiAppContent(
                                     PlantLibraryScreen(
                                         plants = uiState.libraryPlants,
                                         imageAssetMap = uiState.libraryImageAssets,
+                                        isLoading = uiState.libraryLoading,
                                         currentSeason = uiState.climateSettings.activeSeason,
                                         onAddPlantFromLibrary = { libPlant ->
                                             viewModel.addPlantFromLibrary(libPlant)
@@ -387,6 +393,7 @@ private fun NabatatiAppContent(
                                         initialPlantFilter = null,
                                         initialProblemId = route.initialProblemId,
                                         showBackButton = false,
+                                        isLoading = uiState.problemsLoading,
                                         onClearPlantFilter = {},
                                         onConsumeInitialProblem = {
                                             onNavigate(route.copy(initialProblemId = null))
@@ -535,15 +542,23 @@ private fun NabatatiAppContent(
             if (plant == null) {
                 onNavigate(AppRoute.Tabs(AppTab.MY_PLANTS))
             } else {
-                val careLogs by viewModel.observeCareLogs(plant.entity.id)
-                    .collectAsStateWithLifecycle(initialValue = emptyList())
+                // One query per (plant, page size): the previous code built a new Flow on
+                // every recomposition, so the Room query restarted each time the screen
+                // redrew. The limit grows only when he asks for more.
+                var careLogsLimit by remember(plant.entity.id) { mutableIntStateOf(DEFAULT_PAGE_SIZE) }
+                val careLogsFlow = remember(plant.entity.id, careLogsLimit) {
+                    viewModel.observeCareLogs(plant.entity.id, careLogsLimit)
+                }
+                val careLogsState: State<List<CareLogEntity>?> = careLogsFlow
+                    .collectAsStateWithLifecycle<List<CareLogEntity>?>(initialValue = null)
+                val careLogs = careLogsState.value
                 val matchedTip = remember(plant.entity.name, uiState.tips) {
                     viewModel.findMatchingTip(plant.entity.name, uiState.tips)
                 }
 
                 PlantDetailScreen(
                     plant = plant,
-                    careLogs = careLogs,
+                    careLogs = careLogs ?: emptyList(),
                     matchedTip = matchedTip,
                     snackbarMessage = uiState.snackbarMessage,
                     onBack = { onNavigate(AppRoute.Tabs(AppTab.MY_PLANTS)) },
@@ -581,7 +596,10 @@ private fun NabatatiAppContent(
                             )
                         )
                     },
-                    onSnackbarShown = { viewModel.clearSnackbar() }
+                    onSnackbarShown = { viewModel.clearSnackbar() },
+                    logsLoading = careLogs == null,
+                    hasMoreLogs = (careLogs?.size ?: 0) >= careLogsLimit,
+                    onLoadMoreLogs = { careLogsLimit = nextPageCount(careLogsLimit) }
                 )
             }
         }
@@ -592,6 +610,7 @@ private fun NabatatiAppContent(
                 initialPlantFilter = route.plantName,
                 initialProblemId = route.initialProblemId,
                 showBackButton = true,
+                isLoading = uiState.problemsLoading,
                 onClearPlantFilter = {},
                 onConsumeInitialProblem = {
                     onNavigate(route.copy(initialProblemId = null))
@@ -681,7 +700,8 @@ private fun NabatatiAppContent(
                 items = uiState.diagnosisHistory,
                 onDeleteItem = { item -> viewModel.deleteDiagnosisHistoryItem(item) },
                 onClearAll = { viewModel.clearAllDiagnosisHistory() },
-                onBack = { onNavigate(AppRoute.Tabs(route.returnToTab)) }
+                onBack = { onNavigate(AppRoute.Tabs(route.returnToTab)) },
+                isLoading = uiState.isLoading
             )
         }
 
@@ -693,7 +713,8 @@ private fun NabatatiAppContent(
                 },
                 onDeleteItem = { item -> viewModel.deleteIdentificationHistoryItem(item) },
                 onClearAll = { viewModel.clearAllIdentificationHistory() },
-                onBack = { onNavigate(AppRoute.Tabs(route.returnToTab)) }
+                onBack = { onNavigate(AppRoute.Tabs(route.returnToTab)) },
+                isLoading = uiState.isLoading
             )
         }
 

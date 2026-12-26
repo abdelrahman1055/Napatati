@@ -10,6 +10,13 @@ interface CareLogDao {
     @Query("SELECT * FROM care_logs WHERE plantId = :plantId ORDER BY timestampMillis DESC")
     fun observeLogsForPlant(plantId: Long): Flow<List<CareLogEntity>>
 
+    /** Newest [limit] logs for one plant; the screen raises [limit] as the user asks for more. */
+    @Query(
+        "SELECT * FROM care_logs WHERE plantId = :plantId " +
+            "ORDER BY timestampMillis DESC LIMIT :limit"
+    )
+    fun observeRecentLogsForPlant(plantId: Long, limit: Int): Flow<List<CareLogEntity>>
+
     @Query("SELECT * FROM care_logs ORDER BY timestampMillis DESC")
     suspend fun getAllLogsOnce(): List<CareLogEntity>
 

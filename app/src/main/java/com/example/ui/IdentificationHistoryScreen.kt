@@ -50,6 +50,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +67,11 @@ import com.example.data.DateUtils
 import com.example.data.IdentificationHistoryEntity
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.ui.components.DEFAULT_PAGE_SIZE
+import com.example.ui.components.HistoryListSkeleton
+import com.example.ui.components.LoadMoreRow
+import com.example.ui.components.nextPageCount
+import com.example.ui.components.rememberDebouncedValue
 import com.example.ui.components.ConfirmClearAllDialog
 import com.example.ui.components.PlantPhotoThumbnail
 import java.io.File
@@ -79,7 +86,8 @@ fun IdentificationHistoryScreen(
     onDeleteItem: (IdentificationHistoryEntity) -> Unit,
     onClearAll: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false
 ) {
     BackHandler { onBack() }
 
@@ -89,14 +97,21 @@ fun IdentificationHistoryScreen(
     var dateFilter by remember { mutableStateOf(HistoryDateFilter.ALL) }
     var selectedItem by remember { mutableStateOf<IdentificationHistoryEntity?>(null) }
     var showClearAllConfirm by remember { mutableStateOf(false) }
+    var visibleCount by remember { mutableIntStateOf(DEFAULT_PAGE_SIZE) }
+    val debouncedQuery = rememberDebouncedValue(searchQuery)
+
+    // A new search or filter starts again from the first page.
+    LaunchedEffect(debouncedQuery, dateFilter) {
+        visibleCount = DEFAULT_PAGE_SIZE
+    }
 
     val dateFormatter = remember(language) {
         SimpleDateFormat("d MMM yyyy • hh:mm a", language.toLocale())
     }
 
-    val filteredItems = remember(items, searchQuery, dateFilter) {
+    val filteredItems = remember(items, debouncedQuery, dateFilter) {
         val today = DateUtils.todayEpochDay()
-        val query = searchQuery.trim()
+        val query = debouncedQuery.trim()
         items.filter { entry ->
             val matchesQuery = query.isEmpty() ||
                 entry.arabicName.contains(query, ignoreCase = true) ||
@@ -113,6 +128,10 @@ fun IdentificationHistoryScreen(
             }
             matchesQuery && matchesDate
         }
+    }
+
+    val visibleItems = remember(filteredItems, visibleCount) {
+        filteredItems.take(visibleCount)
     }
 
     Scaffold(
@@ -218,7 +237,9 @@ fun IdentificationHistoryScreen(
                     }
                 }
 
-                if (filteredItems.isEmpty()) {
+                if (isLoading) {
+                    HistoryListSkeleton(rows = 6)
+                } else if (filteredItems.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -237,7 +258,7 @@ fun IdentificationHistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        items(filteredItems, key = { it.id }) { item ->
+                        items(visibleItems, key = { it.id }) { item ->
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -302,6 +323,14 @@ fun IdentificationHistoryScreen(
                                         )
                                     }
                                 }
+                            }
+                        }
+                        if (visibleItems.size < filteredItems.size) {
+                            item(key = "identification_load_more") {
+                                LoadMoreRow(
+                                    label = strings.loadMore,
+                                    onClick = { visibleCount = nextPageCount(visibleCount) }
+                                )
                             }
                         }
                     }

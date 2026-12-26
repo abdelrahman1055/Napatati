@@ -144,16 +144,21 @@ class PlantIdentifierService(
             - في alternativePossibilities اذكر 0 إلى 2 أسماء بديلة قريبة إذا كانت الأوراق متشابهة أو الثقة غير عالية.
         """.trimIndent()
 
-        val jsonText = GeminiRetryHelper.executeWithSingleFallback(
-            onStageChange = onStageChange
-        ) { modelName ->
-            GeminiRetryHelper.generateJsonWithImage(
-                modelName = modelName,
-                prompt = prompt,
-                imageBase64Jpeg = encoded.base64Jpeg,
-                responseSchema = schema,
-                context = context
-            )
+        // One analysis per (image + season + weather + language) at a time: a second
+        // identical request for the same screen waits for this one instead of spending
+        // more of his free-tier quota.
+        val jsonText = SingleFlight.run("identify:$cacheKey") {
+            GeminiRetryHelper.executeWithSingleFallback(
+                onStageChange = onStageChange
+            ) { modelName ->
+                GeminiRetryHelper.generateJsonWithImage(
+                    modelName = modelName,
+                    prompt = prompt,
+                    imageBase64Jpeg = encoded.base64Jpeg,
+                    responseSchema = schema,
+                    context = context
+                )
+            }
         }
 
         val parsed = parseResult(jsonText, fromCache = false)

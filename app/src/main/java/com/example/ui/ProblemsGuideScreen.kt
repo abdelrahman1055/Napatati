@@ -87,6 +87,8 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.ui.components.LibraryRowSkeleton
+import com.example.ui.components.rememberDebouncedValue
 import com.example.ui.theme.DueTodayAmber
 import com.example.ui.theme.DueTodayContainer
 import com.example.ui.theme.OnDueTodayContainer
@@ -102,7 +104,8 @@ fun ProblemsGuideScreen(
     onConsumeInitialProblem: () -> Unit = {},
     onOpenAiDiagnose: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false
 ) {
     if (showBackButton) {
         BackHandler { onBack() }
@@ -134,13 +137,37 @@ fun ProblemsGuideScreen(
         }
     }
 
+    // The normalised search text for every problem is built once per guide load.
+    // Rebuilding it on each keystroke meant hundreds of normalisation passes per letter.
+    val normalizedSearchIndex = remember(problems) {
+        problems.associate { entry ->
+            entry.id to buildList {
+                add(entry.title.arEg)
+                add(entry.title.arStd)
+                add(entry.title.en)
+                add(entry.summary.arEg)
+                add(entry.summary.arStd)
+                add(entry.summary.en)
+                addAll(entry.keywords)
+                entry.probableCauses.forEach {
+                    add(it.arEg)
+                    add(it.arStd)
+                    add(it.en)
+                }
+            }.joinToString("\u0001") { PlantTipsCatalog.normalizeArabic(it) }
+        }
+    }
+
+    val debouncedQuery = rememberDebouncedValue(searchQuery)
+
     val filteredProblems = remember(
         problems,
-        searchQuery,
+        normalizedSearchIndex,
+        debouncedQuery,
         selectedCategory,
         activePlantFilter
     ) {
-        val normQuery = PlantTipsCatalog.normalizeArabic(searchQuery)
+        val normQuery = PlantTipsCatalog.normalizeArabic(debouncedQuery)
         problems.filter { entry ->
             val catMatch = selectedCategory == null || entry.category == selectedCategory
             val plantMatch = activePlantFilter.isNullOrBlank() ||
@@ -148,21 +175,7 @@ fun ProblemsGuideScreen(
             val queryMatch = if (normQuery.isBlank()) {
                 true
             } else {
-                val haystacks = buildList {
-                    add(entry.title.arEg)
-                    add(entry.title.arStd)
-                    add(entry.title.en)
-                    add(entry.summary.arEg)
-                    add(entry.summary.arStd)
-                    add(entry.summary.en)
-                    addAll(entry.keywords)
-                    entry.probableCauses.forEach {
-                        add(it.arEg)
-                        add(it.arStd)
-                        add(it.en)
-                    }
-                }
-                haystacks.any { PlantTipsCatalog.normalizeArabic(it).contains(normQuery) }
+                normalizedSearchIndex[entry.id]?.contains(normQuery) == true
             }
             catMatch && plantMatch && queryMatch
         }
@@ -404,13 +417,19 @@ fun ProblemsGuideScreen(
                     }
                 }
 
-                items(filteredProblems, key = { it.id }) { problem ->
-                    ProblemListCard(
-                        problem = problem,
-                        language = language,
-                        strings = strings,
-                        onClick = { selectedProblem = problem }
-                    )
+                if (isLoading) {
+                    items(6, key = { "problem_skeleton_$it" }) {
+                        LibraryRowSkeleton()
+                    }
+                } else {
+                    items(filteredProblems, key = { it.id }) { problem ->
+                        ProblemListCard(
+                            problem = problem,
+                            language = language,
+                            strings = strings,
+                            onClick = { selectedProblem = problem }
+                        )
+                    }
                 }
 
                 item { Spacer(Modifier.height(16.dp)) }

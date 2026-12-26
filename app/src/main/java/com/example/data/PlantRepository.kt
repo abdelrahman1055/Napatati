@@ -56,8 +56,8 @@ class PlantRepository(
 
     suspend fun getPlantById(id: Long): PlantEntity? = plantDao.getPlantById(id)
 
-    fun observeCareLogs(plantId: Long): Flow<List<CareLogEntity>> =
-        careLogDao.observeLogsForPlant(plantId)
+    fun observeCareLogs(plantId: Long, limit: Int = 20): Flow<List<CareLogEntity>> =
+        careLogDao.observeRecentLogsForPlant(plantId, limit)
 
     suspend fun getPlantsNeedingWaterToday(climate: ClimateSettings = ClimateSettings()): List<PlantItem> {
         val today = DateUtils.todayEpochDay()
@@ -394,8 +394,11 @@ class PlantRepository(
         val existingPlants = if (replaceAll) emptyList() else plantDao.getAllPlantsOnce()
         val idMapping = mutableMapOf<Long, Long>()
 
+        // Photos are written one by one (file IO), but the rows go in with one
+        // statement per table instead of one per record.
+        val newPlants = mutableListOf<PlantEntity>()
+        val newPlantOriginalIds = mutableListOf<Long>()
         plantsWithPhotos.forEach { (plant, photoBase64) ->
-            val oldId = plant.id
             val existingMatch = if (!replaceAll) {
                 existingPlants.firstOrNull {
                     it.name == plant.name && it.createdAtMillis == plant.createdAtMillis
@@ -403,13 +406,18 @@ class PlantRepository(
             } else null
 
             if (existingMatch != null) {
-                idMapping[oldId] = existingMatch.id
+                idMapping[plant.id] = existingMatch.id
             } else {
                 val restoredPath = photoStorage.savePlantPhotoFromBase64(photoBase64)
-                val insertedId = plantDao.upsertPlant(
-                    plant.copy(id = 0L, photoPath = restoredPath)
-                )
-                idMapping[oldId] = insertedId
+                newPlants.add(plant.copy(id = 0L, photoPath = restoredPath))
+                newPlantOriginalIds.add(plant.id)
+            }
+        }
+        if (newPlants.isNotEmpty()) {
+            val insertedIds = plantDao.upsertPlants(newPlants)
+            insertedIds.forEachIndexed { index, insertedId ->
+                val originalId = newPlantOriginalIds.getOrNull(index)
+                if (originalId != null) idMapping[originalId] = insertedId
             }
         }
 
@@ -421,14 +429,20 @@ class PlantRepository(
             careLogDao.insertAll(mappedLogs)
         }
 
-        diagnosesWithPhotos.forEach { (item, photoBase64) ->
-            val restoredPath = photoStorage.saveHistoryPhotoFromBase64(photoBase64)
-            diagnosisHistoryDao.insert(item.copy(id = 0L, photoPath = restoredPath))
+        if (diagnosesWithPhotos.isNotEmpty()) {
+            val restoredDiagnoses = diagnosesWithPhotos.map { (item, photoBase64) ->
+                val restoredPath = photoStorage.saveHistoryPhotoFromBase64(photoBase64)
+                item.copy(id = 0L, photoPath = restoredPath)
+            }
+            diagnosisHistoryDao.insertAll(restoredDiagnoses)
         }
 
-        identificationsWithPhotos.forEach { (item, photoBase64) ->
-            val restoredPath = photoStorage.saveHistoryPhotoFromBase64(photoBase64)
-            identificationHistoryDao.insert(item.copy(id = 0L, photoPath = restoredPath))
+        if (identificationsWithPhotos.isNotEmpty()) {
+            val restoredIdentifications = identificationsWithPhotos.map { (item, photoBase64) ->
+                val restoredPath = photoStorage.saveHistoryPhotoFromBase64(photoBase64)
+                item.copy(id = 0L, photoPath = restoredPath)
+            }
+            identificationHistoryDao.insertAll(restoredIdentifications)
         }
     }
 

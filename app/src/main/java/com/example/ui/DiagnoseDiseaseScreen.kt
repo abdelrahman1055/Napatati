@@ -52,7 +52,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -89,6 +88,7 @@ import com.example.data.PlantEntity
 import com.example.data.PlantItem
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppStrings
+import com.example.ui.components.AnalysisResultSkeleton
 import com.example.ui.components.PlantPhotoThumbnail
 import com.example.ui.theme.DueTodayAmber
 import com.example.ui.theme.DueTodayContainer
@@ -295,32 +295,18 @@ fun DiagnoseDiseaseScreen(
 
                     is DiagnoseUiState.Loading -> {
                         DiagnosePhotoPreview(strings = strings, uri = diagnoseState.photoUri)
-                        Card(
-                            shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(28.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                                Text(
-                                    text = strings.analyzingDisease,
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    text = diagnoseState.statusHint ?: strings.analyzingDiseaseHint,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
+                        Text(
+                            text = strings.analyzingDisease,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            text = diagnoseState.statusHint ?: strings.analyzingDiseaseHint,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        // Placeholder shaped like the diagnosis card that is on its way.
+                        AnalysisResultSkeleton(lines = 6)
                     }
 
                     is DiagnoseUiState.Error -> {

@@ -1,9 +1,13 @@
 package com.example.data
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "diagnosis_history")
+@Entity(
+    tableName = "diagnosis_history",
+    indices = [Index(value = ["timestampMillis"])]
+)
 data class DiagnosisHistoryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
     val photoPath: String? = null,
@@ -15,7 +19,10 @@ data class DiagnosisHistoryEntity(
     val timestampMillis: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "identification_history")
+@Entity(
+    tableName = "identification_history",
+    indices = [Index(value = ["timestampMillis"])]
+)
 data class IdentificationHistoryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
     val photoPath: String? = null,

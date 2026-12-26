@@ -159,6 +159,7 @@ internal fun egyptianArabicStrings() = AppStrings(
     dateFilterMonth = "الشهر ده",
     historyEmptyDiagnosis = "لسه مفيش تشخيصات محفوظة.\nأول ما تشخّص أي ورقة هيتحفظ هنا بالصورة والتاريخ.",
     historyEmptyIdentification = "لسه مفيش عمليات تعرّف محفوظة.\nلما تصوّر نبتة وتتعرف عليها هتتحفظ هنا تلقائي.",
+    loadMore = "عرض المزيد",
     historyDeletedSnackbar = "تم الحذف من السجل",
     historyClearedSnackbar = "تم مسح السجل بنجاح",
 

@@ -80,6 +80,7 @@ import com.example.data.PlantTipsCatalog
 import com.example.data.WeatherSeasonAdvisor
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppStrings
+import com.example.ui.components.rememberDebouncedValue
 import com.example.ui.components.PlantPhotoThumbnail
 import java.util.Locale
 
@@ -164,8 +165,11 @@ fun AddEditPlantScreen(
     val effectivePhotoPath = if (removePhoto) null else existingPlant?.photoPath
     val hasPhoto = selectedPhotoUri != null || !effectivePhotoPath.isNullOrBlank()
 
-    val matchedTip = remember(plantName, allTips) {
-        PlantTipsCatalog.findBestMatch(plantName, allTips)
+    // The name field is matched against the tips catalogue as he types; wait for
+    // typing to settle instead of re-matching on every keystroke.
+    val debouncedPlantName = rememberDebouncedValue(plantName)
+    val matchedTip = remember(debouncedPlantName, allTips) {
+        PlantTipsCatalog.findBestMatch(debouncedPlantName, allTips)
     }
 
     val activeSeason = climateSettings.activeSeason

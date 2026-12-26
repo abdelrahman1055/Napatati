@@ -149,16 +149,19 @@ class PlantDiseaseService(
             - في safetyPrecaution اكتب تنبيه أمان عملي (مثل عزل النبتة المصابة، أو تجربة الرش على ورقة واحدة أولاً).
         """.trimIndent()
 
-        val jsonText = GeminiRetryHelper.executeWithSingleFallback(
-            onStageChange = onStageChange
-        ) { modelName ->
-            GeminiRetryHelper.generateJsonWithImage(
-                modelName = modelName,
-                prompt = prompt,
-                imageBase64Jpeg = encoded.base64Jpeg,
-                responseSchema = schema,
-                context = context
-            )
+        // Same single-flight rule as identification: one diagnosis per image + context.
+        val jsonText = SingleFlight.run("diagnose:$cacheKey") {
+            GeminiRetryHelper.executeWithSingleFallback(
+                onStageChange = onStageChange
+            ) { modelName ->
+                GeminiRetryHelper.generateJsonWithImage(
+                    modelName = modelName,
+                    prompt = prompt,
+                    imageBase64Jpeg = encoded.base64Jpeg,
+                    responseSchema = schema,
+                    context = context
+                )
+            }
         }
 
         val result = parseDiagnosis(jsonText, fromCache = false)

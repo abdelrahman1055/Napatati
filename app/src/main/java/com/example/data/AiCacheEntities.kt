@@ -2,12 +2,16 @@ package com.example.data
 
 import androidx.room.Dao
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 
-@Entity(tableName = "ai_analysis_cache")
+@Entity(
+    tableName = "ai_analysis_cache",
+    indices = [Index(value = ["createdAtMillis"])]
+)
 data class AiAnalysisCacheEntity(
     @PrimaryKey
     val cacheKey: String,

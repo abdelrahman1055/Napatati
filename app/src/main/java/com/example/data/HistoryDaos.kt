@@ -16,6 +16,9 @@ interface DiagnosisHistoryDao {
     @Insert
     suspend fun insert(item: DiagnosisHistoryEntity): Long
 
+    @Insert
+    suspend fun insertAll(items: List<DiagnosisHistoryEntity>): List<Long>
+
     @Query("DELETE FROM diagnosis_history WHERE id = :id")
     suspend fun deleteById(id: Long)
 
@@ -33,6 +36,9 @@ interface IdentificationHistoryDao {
 
     @Insert
     suspend fun insert(item: IdentificationHistoryEntity): Long
+
+    @Insert
+    suspend fun insertAll(items: List<IdentificationHistoryEntity>): List<Long>
 
     @Query("DELETE FROM identification_history WHERE id = :id")
     suspend fun deleteById(id: Long)
