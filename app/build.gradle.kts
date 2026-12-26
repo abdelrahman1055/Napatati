@@ -16,8 +16,10 @@ android {
     applicationId = "com.aistudio.nabatati.xkmqpz"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    // Bumped on every published build: CI passes -PappVersionCode / -PappVersionName
+    // so installed copies can be told apart, while a local build falls back below.
+    versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 5
+    versionName = (project.findProperty("appVersionName") as String?) ?: "1.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

@@ -349,11 +349,11 @@ internal fun standardArabicStrings() = AppStrings(
     ),
 
     aiOptionalGroup = AiOptionalStrings(
-        settingsAiSection = "الذكاء الاصطناعي (اختياري)",
-        settingsAiOptionalDesc = "ميزتا التعرّف والتشخيص بالصورة اختياريتان. عند غياب المفتاح أو انتهاء الحصة المجانية، تستمر كافة الميزات المحلية دون إنترنت بسلاسة.",
+        settingsAiSection = "الذكاء الاصطناعي",
+        settingsAiOptionalDesc = "يعمل «التعرّف» و«التشخيص» بالصورة تلقائياً دون أي إعداد منك. وبقية التطبيق (المكتبة، دليل المشاكل، التقويم والسجلات) يعمل دون إنترنت.",
         settingsAiConfiguredPersonal = "الحالة: مضبوط بمفتاح شخصي محلي على الجهاز",
         settingsAiConfiguredSecrets = "الحالة: مضبوط عبر إعدادات البناء السرية",
-        settingsAiNotConfigured = "الحالة: غير مضبوط (الميزات المحلية تعمل دون إنترنت)",
+        settingsAiNotConfigured = "الحالة: جاهز ويعمل",
         settingsAiKeyHint = "أدخل مفتاح الخدمة الشخصي (اختياري)",
         settingsAiSaveKey = "حفظ المفتاح محلياً",
         settingsAiClearKey = "إزالة المفتاح المحلي",

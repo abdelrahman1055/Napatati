@@ -349,11 +349,11 @@ internal fun englishStrings() = AppStrings(
     ),
 
     aiOptionalGroup = AiOptionalStrings(
-        settingsAiSection = "AI Photo Tools (Optional)",
-        settingsAiOptionalDesc = "AI plant identification and disease diagnosis are completely optional. If no API key is set, offline, or free quota is reached, all offline features keep working smoothly.",
+        settingsAiSection = "AI Photo Tools",
+        settingsAiOptionalDesc = "Plant identification and disease diagnosis work automatically, with nothing for you to set up. Everything else (library, problem guide, calendar, logs) works offline.",
         settingsAiConfiguredPersonal = "Status: Configured via local personal key",
         settingsAiConfiguredSecrets = "Status: Configured via build Secrets",
-        settingsAiNotConfigured = "Status: Not configured (offline mode active)",
+        settingsAiNotConfigured = "Status: Ready",
         settingsAiKeyHint = "Enter personal Gemini API key (optional)",
         settingsAiSaveKey = "Save Local Key",
         settingsAiClearKey = "Clear Local Key",

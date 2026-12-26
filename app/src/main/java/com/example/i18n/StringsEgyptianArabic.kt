@@ -349,11 +349,11 @@ internal fun egyptianArabicStrings() = AppStrings(
     ),
 
     aiOptionalGroup = AiOptionalStrings(
-        settingsAiSection = "الذكاء الاصطناعي (اختياري)",
-        settingsAiOptionalDesc = "ميزات «تعرّف» و«تشخيص» بالصورة اختيارية تماماً. لو مفتاح الخدمة مش موجود أو خلصت الحصة المجانية، باقي التطبيق (المكتبة، دليل المشاكل، التقويم والسجلات) شغال بدون إنترنت.",
+        settingsAiSection = "الذكاء الاصطناعي",
+        settingsAiOptionalDesc = "«تعرّف» و«تشخيص» بالصورة شغالين تلقائياً من غير أي إعداد منك. وباقي التطبيق (المكتبة، دليل المشاكل، التقويم والسجلات) شغال أوفلاين.",
         settingsAiConfiguredPersonal = "الحالة: تم ضبط مفتاح شخصي محلي على الجهاز",
         settingsAiConfiguredSecrets = "الحالة: تم ضبط المفتاح من إعدادات البناء",
-        settingsAiNotConfigured = "الحالة: غير مضبوط (يعمل التطبيق بالكامل أوفلاين)",
+        settingsAiNotConfigured = "الحالة: جاهز وشغال",
         settingsAiKeyHint = "أدخل مفتاح الخدمة الشخصي (اختياري)",
         settingsAiSaveKey = "حفظ المفتاح محلياً",
         settingsAiClearKey = "مسح المفتاح المحلي",

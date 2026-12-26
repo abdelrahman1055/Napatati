@@ -7,6 +7,12 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
+/** Room schema version. A build from main must never be lower than what is already
+ *  installed on the phone: Room refuses to open a database it would have to downgrade. */
+internal object DbSchema {
+    const val VERSION = 5
+}
+
 @Database(
     entities = [
         PlantEntity::class,
@@ -16,7 +22,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         IdentificationHistoryEntity::class,
         AiAnalysisCacheEntity::class
     ],
-    version = 5,
+    version = DbSchema.VERSION,
     exportSchema = false
 )
 abstract class NabatatiDatabase : RoomDatabase() {

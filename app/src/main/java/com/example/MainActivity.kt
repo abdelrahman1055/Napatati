@@ -525,8 +525,6 @@ private fun NabatatiAppContent(
                                         onClearDiagnosisHistory = { viewModel.clearAllDiagnosisHistory() },
                                         onClearIdentificationHistory = { viewModel.clearAllIdentificationHistory() },
                                         onClearAllCareLogs = { viewModel.clearAllCareLogs() },
-                                        onSavePersonalAiKey = { key -> viewModel.savePersonalAiKey(key) },
-                                        onClearPersonalAiKey = { viewModel.clearPersonalAiKey() },
                                         onShowMessage = { msg -> viewModel.showSnackbarMessage(msg) }
                                     )
                                 }
