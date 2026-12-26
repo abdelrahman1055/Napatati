@@ -9,9 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.NabatatiApplication
 import com.example.ai.AiExecutionStage
-import com.example.ai.AiKeySource
 import com.example.ai.GeminiRetryHelper
-import com.example.ai.LocalAiKeyStore
 import com.example.ai.PlantDiagnosisResult
 import com.example.ai.PlantDiseaseService
 import com.example.ai.PlantIdentificationResult
@@ -79,7 +77,6 @@ data class HomeUiState(
     val firstLaunchMillis: Long = 0L,
     val backupReminderDismissedAt: Long = 0L,
     val autoBackups: List<AutoBackupFileInfo> = emptyList(),
-    val aiKeySource: AiKeySource = AiKeySource.NONE,
     val snackbarMessage: String? = null
 ) {
     val totalCount: Int get() = plants.size
@@ -126,7 +123,6 @@ class NabatatiViewModel(
     private val problemsFlow = MutableStateFlow<List<PlantProblemEntry>>(emptyList())
     private val problemsLoadingFlow = MutableStateFlow(true)
     private val autoBackupsFlow = MutableStateFlow<List<AutoBackupFileInfo>>(emptyList())
-    private val aiKeySourceFlow = MutableStateFlow(LocalAiKeyStore.getKeySource(application))
 
     private var identifyJob: Job? = null
     private var diagnoseJob: Job? = null
@@ -176,20 +172,10 @@ class NabatatiViewModel(
         libraryFlow,
         libraryImageAssetsFlow,
         problemsFlow,
-        aiKeySourceFlow,
         snackbarFlow,
         catalogLoadingFlow
-    ) { values ->
-        @Suppress("UNCHECKED_CAST")
-        val lib = values[0] as List<LibraryPlant>
-        @Suppress("UNCHECKED_CAST")
-        val imageAssets = values[1] as Map<String, String>
-        @Suppress("UNCHECKED_CAST")
-        val probs = values[2] as List<PlantProblemEntry>
-        val keySource = values[3] as AiKeySource
-        val snack = values[4] as String?
-        val loading = values[5] as CatalogLoadingSnapshot
-        CatalogsSnapshot(lib, imageAssets, probs, keySource, snack, loading)
+    ) { lib, imageAssets, probs, snack, loading ->
+        CatalogsSnapshot(lib, imageAssets, probs, snack, loading)
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -233,7 +219,6 @@ class NabatatiViewModel(
             firstLaunchMillis = settings.backupMeta.firstLaunchMillis,
             backupReminderDismissedAt = settings.backupMeta.dismissedAt,
             autoBackups = settings.backupMeta.autoBackups,
-            aiKeySource = catalogs.aiKeySource,
             snackbarMessage = catalogs.snackbarMessage
         )
     }.stateIn(
@@ -296,7 +281,6 @@ class NabatatiViewModel(
         val libraryPlants: List<LibraryPlant>,
         val libraryImageAssets: Map<String, String>,
         val problems: List<PlantProblemEntry>,
-        val aiKeySource: AiKeySource,
         val snackbarMessage: String?,
         val loading: CatalogLoadingSnapshot = CatalogLoadingSnapshot(true, true)
     )
@@ -475,19 +459,6 @@ class NabatatiViewModel(
 
     fun resetDiagnoseState() {
         _diagnoseState.value = DiagnoseUiState.Idle
-    }
-
-    fun savePersonalAiKey(rawKey: String) {
-        val cleaned = LocalAiKeyStore.sanitizeCandidateKey(rawKey) ?: return
-        LocalAiKeyStore.setLocalApiKey(getApplication(), cleaned)
-        aiKeySourceFlow.value = LocalAiKeyStore.getKeySource(getApplication())
-        snackbarFlow.value = currentStrings().settingsAiKeySavedSnackbar
-    }
-
-    fun clearPersonalAiKey() {
-        LocalAiKeyStore.clearLocalApiKey(getApplication())
-        aiKeySourceFlow.value = LocalAiKeyStore.getKeySource(getApplication())
-        snackbarFlow.value = currentStrings().settingsAiKeyClearedSnackbar
     }
 
     fun saveDiagnosisToPlant(

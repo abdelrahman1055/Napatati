@@ -77,7 +77,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.example.BuildConfig
-import com.example.ai.AiKeySource
 import com.example.data.AutoBackupFileInfo
 import com.example.data.BackupPreviewSummary
 import com.example.data.BackupRestoreMode
@@ -120,8 +119,6 @@ fun SettingsScreen(
     onClearDiagnosisHistory: () -> Unit,
     onClearIdentificationHistory: () -> Unit,
     onClearAllCareLogs: () -> Unit,
-    onSavePersonalAiKey: (String) -> Unit = {},
-    onClearPersonalAiKey: () -> Unit = {},
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -134,7 +131,6 @@ fun SettingsScreen(
     var pendingRestorePreview by remember { mutableStateOf<BackupPreviewSummary?>(null) }
     var pendingReplaceConfirmation by remember { mutableStateOf<BackupPreviewSummary?>(null) }
     var invalidBackupErrorMessage by remember { mutableStateOf<String?>(null) }
-    var personalKeyInput by remember { mutableStateOf("") }
 
     val dateFormatter = remember(language) {
         SimpleDateFormat("d MMM yyyy • hh:mm a", language.toLocale())
@@ -608,7 +604,8 @@ fun SettingsScreen(
                     }
                 }
 
-                // 7) Optional Personal AI Key Configuration
+                // 7) AI status (identification and diagnosis run through the app owner's
+                // Worker, so there is nothing for the user to configure)
                 item(key = "ai_optional_section") {
                     SettingsSectionCard(
                         icon = Icons.Rounded.AutoAwesome,
@@ -620,85 +617,21 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        val statusText = when (uiState.aiKeySource) {
-                            AiKeySource.PERSONAL_LOCAL -> strings.settingsAiConfiguredPersonal
-                            AiKeySource.BUILD_SECRETS -> strings.settingsAiConfiguredSecrets
-                            AiKeySource.NONE -> strings.settingsAiNotConfigured
-                        }
-                        val statusBg = if (uiState.aiKeySource == AiKeySource.NONE) {
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-                        } else {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                        }
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = statusBg,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("settings_ai_status_banner")
                         ) {
                             Text(
-                                text = statusText,
+                                text = strings.settingsAiNotConfigured,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(12.dp)
                             )
                         }
-
-                        OutlinedTextField(
-                            value = personalKeyInput,
-                            onValueChange = { personalKeyInput = it },
-                            placeholder = { Text(strings.settingsAiKeyHint) },
-                            visualTransformation = PasswordVisualTransformation(),
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("settings_ai_key_input")
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    onSavePersonalAiKey(personalKeyInput)
-                                    personalKeyInput = ""
-                                },
-                                enabled = personalKeyInput.isNotBlank(),
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                                    .testTag("settings_ai_save_key_button")
-                            ) {
-                                Text(strings.settingsAiSaveKey)
-                            }
-
-                            if (uiState.aiKeySource == AiKeySource.PERSONAL_LOCAL) {
-                                OutlinedButton(
-                                    onClick = {
-                                        personalKeyInput = ""
-                                        onClearPersonalAiKey()
-                                    },
-                                    shape = RoundedCornerShape(14.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(48.dp)
-                                        .testTag("settings_ai_clear_key_button")
-                                ) {
-                                    Text(strings.settingsAiClearKey)
-                                }
-                            }
-                        }
-
-                        Text(
-                            text = strings.settingsAiSecurityNote,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
 

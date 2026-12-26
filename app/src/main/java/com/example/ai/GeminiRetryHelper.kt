@@ -44,14 +44,20 @@ data class EncodedImageData(
 class UnreadableImageException : IllegalArgumentException()
 class BlurryOrUnclearImageException : IllegalArgumentException()
 class EmptyAiResponseException : IllegalStateException()
-class MissingApiKeyException : IllegalStateException()
 class InvalidApiKeyException(message: String = "Invalid API key") : IOException(message)
 class QuotaExhaustedException(message: String = "Quota exhausted") : IOException(message)
 class GeminiHttpException(val statusCode: Int, message: String) : IOException(message)
 
 object GeminiRetryHelper {
 
-    private const val TAG = "GeminiDirectClient"
+    private const val TAG = "GeminiProxyClient"
+
+    /**
+     * All Gemini calls go through the Cloudflare Worker on the app owner's account.
+     * The Worker holds the API key server-side and applies per-device / per-network
+     * limits, so no key is shipped in the APK and nobody has to configure one.
+     */
+    private const val PROXY_BASE_URL = "https://napatati-proxy.abdelrahman1055.workers.dev"
     private val requestMutex = Mutex()
     private val apiKeyPattern = Regex("AIza[0-9A-Za-z_\\-]{20,}")
     private val queryKeyPattern = Regex("([?&]key=)[^&\\s]+", RegexOption.IGNORE_CASE)
@@ -181,8 +187,7 @@ object GeminiRetryHelper {
                 lastError = e
                 runCatching { Log.w(TAG, "Model $modelName timed out after ${perModelTimeoutMs}ms") }
             } catch (e: Throwable) {
-                if (e is MissingApiKeyException ||
-                    e is InvalidApiKeyException ||
+                if (e is InvalidApiKeyException ||
                     e is UnreadableImageException ||
                     e is BlurryOrUnclearImageException
                 ) {
@@ -384,11 +389,8 @@ object GeminiRetryHelper {
         responseSchema: JSONObject,
         context: Context? = null
     ): String = withContext(Dispatchers.IO) {
-        val apiKey = LocalAiKeyStore.getEffectiveApiKey(context)
-            ?: throw MissingApiKeyException()
-
         val endpoint = URL(
-            "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
+            "$PROXY_BASE_URL/v1beta/models/$modelName:generateContent"
         )
 
         val requestPayload = JSONObject().apply {
@@ -429,7 +431,6 @@ object GeminiRetryHelper {
             readTimeout = 25_000
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-            setRequestProperty("x-goog-api-key", apiKey)
         }
 
         try {
@@ -447,7 +448,7 @@ object GeminiRetryHelper {
                     runCatching {
                         JSONObject(errBody).optJSONObject("error")?.optString("message")
                     }.getOrNull(),
-                    activeKey = apiKey
+                    activeKey = null
                 )
                 when {
                     code == 401 || code == 403 || invalidKeyKeywords.any {
@@ -480,9 +481,6 @@ object GeminiRetryHelper {
     private fun JSONObject.optArrayOrNull(name: String): JSONArray? = optJSONArray(name)
 
     fun toLocalizedErrorMessage(strings: AppStrings, error: Throwable): String {
-        if (hasCause<MissingApiKeyException>(error)) {
-            return strings.aiErrorMissingKey
-        }
         if (isInvalidApiKeyError(error)) {
             return strings.aiErrorInvalidKey
         }

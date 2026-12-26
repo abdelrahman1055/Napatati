@@ -213,7 +213,6 @@ class ExampleUnitTest {
             com.example.ai.BlurryOrUnclearImageException(),
             com.example.ai.UnreadableImageException(),
             com.example.ai.EmptyAiResponseException(),
-            com.example.ai.MissingApiKeyException(),
             RuntimeException("Unexpected internal error occurred")
         )
 
@@ -734,18 +733,7 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun `local ai key store prioritizes personal key ignores placeholder and helper redacts secrets`() {
-        assertNull(com.example.ai.LocalAiKeyStore.resolveEffectiveApiKey("", null))
-        assertNull(com.example.ai.LocalAiKeyStore.resolveEffectiveApiKey("MY_GEMINI_API_KEY", "  "))
-        assertEquals(
-            "build-secret-key",
-            com.example.ai.LocalAiKeyStore.resolveEffectiveApiKey("build-secret-key", null)
-        )
-        assertEquals(
-            "personal-local-key",
-            com.example.ai.LocalAiKeyStore.resolveEffectiveApiKey("build-secret-key", " personal-local-key ")
-        )
-
+    fun `helper redacts secrets from error text`() {
         val leakedUrl = "GET https://example.com/v1beta/models/flash:generateContent?key=AIzaSyDummyKeyToken1234567890ABCD"
         val redacted = GeminiRetryHelper.redactSecrets(leakedUrl, activeKey = "AIzaSyDummyKeyToken1234567890ABCD")
         assertFalse(redacted.contains("AIzaSyDummyKeyToken1234567890ABCD"))

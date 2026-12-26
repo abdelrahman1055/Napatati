@@ -328,7 +328,6 @@ class ExampleRobolectricTest {
             RuntimeException("HTTP 429 Too Many Requests"),
             com.example.ai.UnreadableImageException(),
             com.example.ai.EmptyAiResponseException(),
-            com.example.ai.MissingApiKeyException(),
             RuntimeException("Unexpected internal error occurred")
         )
 
