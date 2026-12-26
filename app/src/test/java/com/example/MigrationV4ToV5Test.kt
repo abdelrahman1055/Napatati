@@ -45,7 +45,7 @@ class MigrationV4ToV5Test {
     @Test
     fun `v4 database keeps plants care logs and history after migrating to v5`() {
         // 1. A v4 database with real rows, the way an installed copy has it.
-        val helper4 = open(name = dbName, version = 4, onUpgradeStep = { _, _ -> })
+        val helper4 = open(name = dbName, version = 4, onUpgradeStep = { _, _, _ -> })
         val db4 = helper4.writableDatabase
         seedV4(db4)
         helper4.close()
